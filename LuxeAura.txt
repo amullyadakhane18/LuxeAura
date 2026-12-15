@@ -1,7 +1,0 @@
-1.my order mein vahi product rahenge jo order placed hogye, it means payment ho gya hai
-
-2. without  payment voh product my order nahi aana chahiye 
-
-3. admin panel mein product ko permanently bhi delete kr shkte hai 
-
-4. if koi product shock  
