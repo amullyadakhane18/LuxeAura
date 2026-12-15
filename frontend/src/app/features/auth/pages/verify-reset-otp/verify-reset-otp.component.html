@@ -1,0 +1,113 @@
+<app-auth-layout
+  breadcrumbLabel="Verify Reset OTP"
+  kicker="PASSWORD RECOVERY"
+  title="Verify Reset OTP"
+  subtitle="Enter the 6-digit password reset code sent to your email address."
+  imageSrc="/images/products/diam-brac-01.jpg"
+  imageAlt="LuxeAura diamond tennis bracelet"
+  visualEyebrow="VERIFICATION STEP"
+  visualQuote="Protecting your private LuxeAura account with verified security."
+>
+  <div *ngIf="storedEmail()" class="auth-context-box">
+    <span class="auth-context-label">Reset Code Sent To</span>
+    <span class="auth-context-value">{{ storedEmail() }}</span>
+  </div>
+
+  <div *ngIf="successMessage()" class="auth-banner success" role="status" aria-live="polite">
+    <svg class="auth-banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M8 12l3 3 5-5" />
+    </svg>
+    <span>{{ successMessage() }}</span>
+  </div>
+
+  <div *ngIf="errorMessage()" class="auth-banner error" role="alert">
+    <svg class="auth-banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <line x1="12" y1="8" x2="12" y2="12" />
+      <line x1="12" y1="16" x2="12.01" y2="16" />
+    </svg>
+    <span>{{ errorMessage() }}</span>
+  </div>
+
+  <form
+    #resetOtpFormEl
+    [formGroup]="verifyResetForm"
+    (ngSubmit)="onSubmit()"
+    class="auth-form"
+    novalidate
+  >
+    <div *ngIf="!storedEmail()" class="auth-field" [class.has-error]="isFieldInvalid(emailControl)">
+      <div class="auth-label-row">
+        <label for="reset-otp-email" class="auth-label">Registered Email Address</label>
+        <span class="auth-hint">Required</span>
+      </div>
+      <div class="auth-input-wrap">
+        <input
+          id="reset-otp-email"
+          name="email"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          spellcheck="false"
+          enterkeyhint="next"
+          placeholder="you@example.com"
+          class="auth-input"
+          required
+          [attr.aria-invalid]="isFieldInvalid(emailControl) ? 'true' : 'false'"
+          [attr.aria-describedby]="isFieldInvalid(emailControl) ? 'reset-otp-email-error' : null"
+        />
+      </div>
+      <div *ngIf="isFieldInvalid(emailControl)" id="reset-otp-email-error" class="auth-error-msg">
+        <span *ngIf="emailControl?.errors?.['required']">Email address is required.</span>
+        <span *ngIf="emailControl?.errors?.['email']">Please enter a valid email address.</span>
+      </div>
+    </div>
+
+    <div class="auth-field" [class.has-error]="isFieldInvalid(otpControl)">
+      <div class="auth-label-row">
+        <label for="reset-otp-code" class="auth-label">6-Digit Reset OTP</label>
+        <span class="auth-hint">Valid for 5 minutes</span>
+      </div>
+      <div class="auth-input-wrap">
+        <input
+          id="reset-otp-code"
+          name="otp"
+          type="text"
+          formControlName="otp"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          spellcheck="false"
+          maxlength="6"
+          pattern="\d{6}"
+          enterkeyhint="done"
+          placeholder="••••••"
+          class="auth-input auth-input-otp"
+          required
+          [attr.aria-invalid]="isFieldInvalid(otpControl) ? 'true' : 'false'"
+          [attr.aria-describedby]="isFieldInvalid(otpControl) ? 'reset-otp-code-error' : null"
+        />
+      </div>
+      <div *ngIf="isFieldInvalid(otpControl)" id="reset-otp-code-error" class="auth-error-msg">
+        <span *ngIf="otpControl?.errors?.['required']">Please enter the 6-digit OTP.</span>
+        <span *ngIf="otpControl?.errors?.['pattern']">OTP must be exactly 6 numeric digits.</span>
+      </div>
+    </div>
+
+    <button type="submit" class="auth-submit-btn" [disabled]="isLoading()">
+      <span *ngIf="isLoading()" class="auth-spinner" aria-hidden="true"></span>
+      <span>{{ isLoading() ? 'Verifying OTP...' : 'Verify OTP' }}</span>
+    </button>
+  </form>
+
+  <div class="auth-divider" aria-hidden="true">
+    <span class="auth-divider-line"></span>
+    <span class="auth-divider-mark">✦</span>
+    <span class="auth-divider-line"></span>
+  </div>
+
+  <footer class="auth-footer-nav">
+    <span>Need a new code?</span>
+    <a [routerLink]="['/forgot-password']" class="auth-footer-link">Request Again</a>
+  </footer>
+</app-auth-layout>

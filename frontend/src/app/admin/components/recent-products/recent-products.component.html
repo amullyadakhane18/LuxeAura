@@ -1,0 +1,78 @@
+<div class="recent-products-card">
+  <div class="card-header">
+    <div class="header-titles">
+      <h3 class="header-title">Recent Products</h3>
+      <span class="header-sub">Latest additions to the LuxeAura catalog</span>
+    </div>
+    <a routerLink="/admin/products" class="view-all-link">
+      <span>View All Products</span>
+      <span aria-hidden="true">→</span>
+    </a>
+  </div>
+
+  @if (products().length === 0) {
+    <div class="empty-state">
+      <h4 class="empty-title">No products cataloged yet</h4>
+      <p class="empty-sub">Add your first jewellery piece to get started.</p>
+      <a routerLink="/admin/products/add" class="add-btn-empty">+ Add Product</a>
+    </div>
+  } @else {
+    <div class="table-responsive">
+      <table class="luxury-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Status</th>
+            <th class="text-right">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (prod of products(); track prod._id || prod.id) {
+            <tr class="table-row">
+              <td>
+                <div class="product-cell">
+                  <div class="img-thumb-frame">
+                    <img
+                      [src]="prod.image"
+                      [alt]="prod.title"
+                      class="product-thumb"
+                      loading="lazy"
+                      (error)="prod.image = 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=300&q=80'"
+                    />
+                  </div>
+                  <div class="product-title-wrap">
+                    <span class="product-title">{{ prod.title }}</span>
+                    <span class="product-sku">{{ prod.id }}</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="category-name">{{ prod.category }}</span>
+              </td>
+              <td>
+                <span class="price-val">{{ prod.formattedPrice || formatPrice(prod.priceINR) }}</span>
+              </td>
+              <td>
+                <span class="status-pill" [class.active]="prod.isActive" [class.inactive]="!prod.isActive">
+                  <span class="status-dot"></span>
+                  <span>{{ prod.isActive ? 'Active' : 'Inactive' }}</span>
+                </span>
+              </td>
+              <td class="text-right">
+                <a [routerLink]="['/admin/products/edit', prod.id]" class="edit-link" title="Edit Product">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                  </svg>
+                  <span>Edit</span>
+                </a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

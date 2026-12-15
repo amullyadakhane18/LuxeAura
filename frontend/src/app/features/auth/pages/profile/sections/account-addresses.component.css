@@ -1,0 +1,118 @@
+.address-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.address-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.5rem;
+  background: var(--c-beige-subtle);
+  border: 1px solid var(--c-beige);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.address-card.is-default {
+  border-color: var(--c-gold);
+  background: linear-gradient(180deg, #ffffff 0%, var(--c-beige-subtle) 100%);
+  box-shadow: 0 8px 24px rgba(41, 35, 30, 0.04);
+}
+
+.address-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.address-type-tag {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--c-espresso);
+}
+
+.address-name {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  color: var(--c-espresso);
+  margin-bottom: 0.35rem;
+}
+
+.address-lines {
+  font-size: 0.86rem;
+  color: var(--c-espresso-muted);
+  line-height: 1.6;
+}
+
+.address-phone {
+  margin-top: 0.55rem;
+  font-size: 0.82rem;
+  color: var(--c-espresso);
+}
+
+.address-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--c-beige);
+}
+
+.type-pill-row {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.type-radio-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--c-beige);
+  background: #ffffff;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: var(--t-smooth);
+}
+
+.type-radio-label.selected {
+  border-color: var(--c-gold-deep);
+  background: var(--c-beige-light);
+  color: var(--c-espresso);
+  font-weight: 500;
+}
+
+.type-radio-label input {
+  accent-color: var(--c-gold-deep);
+}
+
+.checkbox-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+  color: var(--c-espresso);
+  cursor: pointer;
+}
+
+.checkbox-inline input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--c-gold-deep);
+}
+
+@media (max-width: 820px) {
+  .address-grid {
+    grid-template-columns: 1fr;
+  }
+}

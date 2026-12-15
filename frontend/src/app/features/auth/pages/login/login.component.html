@@ -1,0 +1,128 @@
+<app-auth-layout
+  breadcrumbLabel="Client Sign In"
+  kicker="MAISON LUXEAURA"
+  title="Welcome Back"
+  subtitle="Sign in to access your LuxeAura profile, curated pieces, and private salon services."
+  imageSrc="/images/products/neck-01.jpg"
+  imageAlt="LuxeAura 22K handcrafted Indian heritage gold necklace"
+  visualEyebrow="CLIENTELE CONCIERGE"
+  visualQuote="Timeless Indian artistry, authenticated for your private collection."
+>
+  <div *ngIf="errorMessage()" class="auth-banner error" role="alert">
+    <svg class="auth-banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <line x1="12" y1="8" x2="12" y2="12" />
+      <line x1="12" y1="16" x2="12.01" y2="16" />
+    </svg>
+    <div>
+      <span>{{ errorMessage() }}</span>
+      <div *ngIf="needsEmailVerification()" style="margin-top: 0.45rem;">
+        <a [routerLink]="['/verify-email']" class="auth-inline-link">Verify Email with OTP</a>
+      </div>
+    </div>
+  </div>
+
+  <form
+    #loginFormEl
+    [formGroup]="loginForm"
+    (ngSubmit)="onSubmit()"
+    class="auth-form"
+    novalidate
+  >
+    <!-- Email Address -->
+    <div class="auth-field" [class.has-error]="isFieldInvalid(emailControl)">
+      <div class="auth-label-row">
+        <label for="login-email" class="auth-label">Email Address</label>
+        <span class="auth-hint">Required</span>
+      </div>
+      <div class="auth-input-wrap">
+        <input
+          id="login-email"
+          name="email"
+          type="email"
+          formControlName="email"
+          autocomplete="username"
+          spellcheck="false"
+          enterkeyhint="next"
+          placeholder="you@example.com"
+          class="auth-input"
+          required
+          [attr.aria-invalid]="isFieldInvalid(emailControl) ? 'true' : 'false'"
+          [attr.aria-describedby]="isFieldInvalid(emailControl) ? 'login-email-error' : null"
+        />
+      </div>
+      <div *ngIf="isFieldInvalid(emailControl)" id="login-email-error" class="auth-error-msg">
+        <span *ngIf="emailControl?.errors?.['required']">Email address is required.</span>
+        <span *ngIf="emailControl?.errors?.['email']">Please enter a valid email address.</span>
+      </div>
+    </div>
+
+    <!-- Password -->
+    <div class="auth-field" [class.has-error]="isFieldInvalid(passwordControl)">
+      <div class="auth-label-row">
+        <label for="login-password" class="auth-label">Password</label>
+        <span class="auth-hint">Required</span>
+      </div>
+      <div class="auth-input-wrap has-toggle">
+        <input
+          id="login-password"
+          name="password"
+          [type]="showPassword() ? 'text' : 'password'"
+          formControlName="password"
+          autocomplete="current-password"
+          enterkeyhint="done"
+          placeholder="Enter your password"
+          class="auth-input"
+          required
+          [attr.aria-invalid]="isFieldInvalid(passwordControl) ? 'true' : 'false'"
+          [attr.aria-describedby]="isFieldInvalid(passwordControl) ? 'login-password-error' : null"
+        />
+        <button
+          type="button"
+          class="auth-toggle-btn"
+          (click)="togglePasswordVisibility()"
+          [attr.aria-pressed]="showPassword()"
+          [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+        >
+          <svg *ngIf="!showPassword()" class="auth-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <svg *ngIf="showPassword()" class="auth-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+            <line x1="1" y1="1" x2="23" y2="23" />
+          </svg>
+        </button>
+      </div>
+      <div *ngIf="isFieldInvalid(passwordControl)" id="login-password-error" class="auth-error-msg">
+        <span *ngIf="passwordControl?.errors?.['required']">Password is required.</span>
+      </div>
+    </div>
+
+    <!-- Remember Me & Forgot Password -->
+    <div class="auth-aux-row">
+      <label class="auth-checkbox-label">
+        <input type="checkbox" formControlName="rememberMe" class="auth-checkbox-input" />
+        <span>Remember Me</span>
+      </label>
+
+      <a [routerLink]="['/forgot-password']" class="auth-inline-link">Forgot Password?</a>
+    </div>
+
+    <button type="submit" class="auth-submit-btn" [disabled]="isLoading()">
+      <span *ngIf="isLoading()" class="auth-spinner" aria-hidden="true"></span>
+      <span>{{ isLoading() ? 'Signing In...' : 'Sign In' }}</span>
+    </button>
+  </form>
+
+  <div class="auth-divider" aria-hidden="true">
+    <span class="auth-divider-line"></span>
+    <span class="auth-divider-mark">✦</span>
+    <span class="auth-divider-line"></span>
+  </div>
+
+  <footer class="auth-footer-nav">
+    <span>New to LuxeAura?</span>
+    <a [routerLink]="['/register']" class="auth-footer-link">Create Account</a>
+  </footer>
+</app-auth-layout>

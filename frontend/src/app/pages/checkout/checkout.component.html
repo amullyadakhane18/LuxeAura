@@ -1,0 +1,340 @@
+<div class="checkout-page-wrapper">
+  <div class="editorial-container">
+    <!-- Preface Strip -->
+    <div class="checkout-preface-row">
+      <nav class="editorial-breadcrumbs" aria-label="Breadcrumb">
+        <a [routerLink]="['/']" class="crumb-link">Home</a>
+        <span class="crumb-separator" aria-hidden="true">/</span>
+        <a [routerLink]="['/cart']" class="crumb-link">Shopping Bag</a>
+        <span class="crumb-separator" aria-hidden="true">/</span>
+        <span class="crumb-current">Checkout</span>
+      </nav>
+      <div class="preface-divider-line" aria-hidden="true"></div>
+      <span class="checkout-edition-tag">INSURED ACQUISITION · MAISON LUXEAURA</span>
+    </div>
+
+    <!-- Header -->
+    <header class="checkout-header-section">
+      <span class="editorial-kicker">Client Acquisition</span>
+      <h1 class="checkout-page-title">Secure Checkout</h1>
+      <p class="checkout-subtitle">
+        Complete your delivery destination and payment preference. Final pricing and stock are verified securely by Maison LuxeAura.
+      </p>
+    </header>
+
+    <!-- Empty Bag Guard -->
+    @if (bagItems().length === 0) {
+      <section class="checkout-empty-card" aria-label="Empty shopping bag">
+        <span class="empty-crest-glyph" aria-hidden="true">✦</span>
+        <h2 class="empty-heading">Your Shopping Bag is Empty</h2>
+        <p class="empty-desc">
+          Select a handcrafted creation before proceeding to checkout.
+        </p>
+        <div class="empty-actions">
+          <a [routerLink]="['/jewellery/gold']" class="btn-editorial-dark">
+            Explore Gold Collection →
+          </a>
+          <a [routerLink]="['/orders']" class="btn-editorial-outline">
+            View My Orders
+          </a>
+        </div>
+      </section>
+    } @else {
+      <!-- Error Banner -->
+      @if (errorMessage() || hasOutOfStockItems()) {
+        <div class="checkout-error-banner" role="alert">
+          <span class="error-icon" aria-hidden="true">!</span>
+          <span>
+            {{ errorMessage() || ('Out of Stock: ' + outOfStockTitles().join(', ') + '. Please remove out-of-stock items from your Shopping Bag to place your order.') }}
+          </span>
+        </div>
+      }
+
+      <div class="checkout-layout">
+        <!-- LEFT COLUMN: Shipping Address + Payment Method -->
+        <div class="checkout-form-column">
+          <!-- Saved Addresses Quick Selector -->
+          @if (savedAddresses().length > 0) {
+            <section class="checkout-card saved-addresses-box" aria-label="Saved Addresses">
+              <div class="card-section-head">
+                <span class="section-kicker">Saved Destinations</span>
+                <h2 class="section-title">Select a Saved Address</h2>
+              </div>
+              <div class="saved-address-pills">
+                @for (addr of savedAddresses(); track addr.id) {
+                  <button
+                    type="button"
+                    class="saved-address-pill"
+                    [class.active]="selectedAddressId() === addr.id"
+                    (click)="applySavedAddress(addr)"
+                  >
+                    <span class="pill-type">{{ addr.addressType }}</span>
+                    <strong class="pill-name">{{ addr.fullName }}</strong>
+                    <span class="pill-city">{{ addr.city }} · {{ addr.pinCode }}</span>
+                  </button>
+                }
+              </div>
+            </section>
+          }
+
+          <!-- Shipping Address Form -->
+          <section class="checkout-card" aria-label="Shipping Address">
+            <div class="card-section-head">
+              <span class="section-kicker">Step 1</span>
+              <h2 class="section-title">Insured Delivery Address</h2>
+            </div>
+
+            <form [formGroup]="shippingForm" (ngSubmit)="placeOrder()" novalidate class="shipping-form">
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="recipientName" class="field-label">Recipient Full Name *</label>
+                  <input
+                    id="recipientName"
+                    type="text"
+                    formControlName="recipientName"
+                    placeholder="e.g., Ananya Sharma"
+                    class="field-input"
+                    [class.invalid]="hasFieldError('recipientName')"
+                  />
+                  @if (hasFieldError('recipientName')) {
+                    <span class="field-error">{{ getFieldError('recipientName') }}</span>
+                  }
+                </div>
+
+                <div class="form-field">
+                  <label for="mobile" class="field-label">10-Digit Mobile Number *</label>
+                  <input
+                    id="mobile"
+                    type="tel"
+                    inputmode="numeric"
+                    maxlength="10"
+                    formControlName="mobile"
+                    placeholder="e.g., 9876543210"
+                    class="field-input"
+                    [class.invalid]="hasFieldError('mobile')"
+                  />
+                  @if (hasFieldError('mobile')) {
+                    <span class="field-error">{{ getFieldError('mobile') }}</span>
+                  }
+                </div>
+
+                <div class="form-field full-width">
+                  <label for="address" class="field-label">Street Address, Suite / Residence *</label>
+                  <textarea
+                    id="address"
+                    rows="2"
+                    formControlName="address"
+                    placeholder="House / Flat No., Building, Street, Locality"
+                    class="field-input field-textarea"
+                    [class.invalid]="hasFieldError('address')"
+                  ></textarea>
+                  @if (hasFieldError('address')) {
+                    <span class="field-error">{{ getFieldError('address') }}</span>
+                  }
+                </div>
+
+                <div class="form-field">
+                  <label for="city" class="field-label">City *</label>
+                  <input
+                    id="city"
+                    type="text"
+                    formControlName="city"
+                    placeholder="e.g., Jaipur"
+                    class="field-input"
+                    [class.invalid]="hasFieldError('city')"
+                  />
+                  @if (hasFieldError('city')) {
+                    <span class="field-error">{{ getFieldError('city') }}</span>
+                  }
+                </div>
+
+                <div class="form-field">
+                  <label for="state" class="field-label">State *</label>
+                  <input
+                    id="state"
+                    type="text"
+                    formControlName="state"
+                    placeholder="e.g., Rajasthan"
+                    class="field-input"
+                    [class.invalid]="hasFieldError('state')"
+                  />
+                  @if (hasFieldError('state')) {
+                    <span class="field-error">{{ getFieldError('state') }}</span>
+                  }
+                </div>
+
+                <div class="form-field">
+                  <label for="pincode" class="field-label">Pincode *</label>
+                  <input
+                    id="pincode"
+                    type="text"
+                    maxlength="10"
+                    formControlName="pincode"
+                    placeholder="e.g., 302001"
+                    class="field-input"
+                    [class.invalid]="hasFieldError('pincode')"
+                  />
+                  @if (hasFieldError('pincode')) {
+                    <span class="field-error">{{ getFieldError('pincode') }}</span>
+                  }
+                </div>
+
+                <div class="form-field">
+                  <label for="country" class="field-label">Country *</label>
+                  <input
+                    id="country"
+                    type="text"
+                    formControlName="country"
+                    placeholder="India"
+                    class="field-input"
+                    [class.invalid]="hasFieldError('country')"
+                  />
+                  @if (hasFieldError('country')) {
+                    <span class="field-error">{{ getFieldError('country') }}</span>
+                  }
+                </div>
+              </div>
+            </form>
+          </section>
+
+          <!-- Payment Method Selection -->
+          <section class="checkout-card" aria-label="Payment Method">
+            <div class="card-section-head">
+              <span class="section-kicker">Step 2</span>
+              <h2 class="section-title">Payment Preference</h2>
+            </div>
+
+            <div class="payment-options">
+              <button
+                type="button"
+                class="payment-option-card"
+                [class.selected]="selectedPaymentMethod() === 'COD'"
+                (click)="selectPaymentMethod('COD')"
+                [disabled]="isSubmitting()"
+              >
+                <div class="option-radio" [class.checked]="selectedPaymentMethod() === 'COD'"></div>
+                <div class="option-content">
+                  <div class="option-title-row">
+                    <strong>Cash on Delivery (COD)</strong>
+                    <span class="option-badge">Available</span>
+                  </div>
+                  <p class="option-desc">
+                    Pay upon insured vault delivery at your doorstep.
+                  </p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                class="payment-option-card"
+                [class.selected]="selectedPaymentMethod() === 'Online'"
+                (click)="selectPaymentMethod('Online')"
+                [disabled]="isSubmitting()"
+              >
+                <div class="option-radio" [class.checked]="selectedPaymentMethod() === 'Online'"></div>
+                <div class="option-content">
+                  <div class="option-title-row">
+                    <strong>Online Payment (Razorpay)</strong>
+                    <span class="option-badge razorpay">Razorpay Secure Checkout</span>
+                  </div>
+                  <p class="option-desc">
+                    Pay securely via Razorpay Checkout (Cards, UPI, NetBanking, Wallets). Payment is verified server-side.
+                  </p>
+                </div>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- RIGHT COLUMN: Bag Items & Order Summary -->
+        <aside class="checkout-summary-column" aria-label="Order Summary">
+          <div class="summary-card">
+            <div class="summary-card-header">
+              <span class="summary-crest" aria-hidden="true">✦</span>
+              <h2 class="summary-heading">Order Summary</h2>
+              <span class="summary-count">{{ itemCount() }} {{ itemCount() === 1 ? 'Item' : 'Items' }}</span>
+            </div>
+
+            <!-- Cart Items -->
+            <ul class="summary-items-list">
+              @for (item of bagItems(); track item.product.id + (item.selectedSize || '')) {
+                <li class="summary-item-row">
+                  <img [src]="item.product.image" [alt]="item.product.title" class="summary-item-img" />
+                  <div class="summary-item-info">
+                    <h3 class="summary-item-name">{{ item.product.title }}</h3>
+                    <div class="summary-item-meta">
+                      <span>Qty: {{ item.quantity }}</span>
+                      <span>·</span>
+                      <span>{{ formatPrice(item.product.priceINR) }} each</span>
+                    </div>
+                    @if (item.selectedSize) {
+                      <div class="summary-item-variant">Size: {{ item.selectedSize }}</div>
+                    }
+                    @if (isItemOutOfStock(item)) {
+                      <div class="summary-stock-warning" role="status">Out of Stock</div>
+                    } @else if (isItemStockExceeded(item)) {
+                      <div class="summary-stock-warning" role="status">Only {{ getLiveStock(item) }} available</div>
+                    }
+                  </div>
+                  <div class="summary-item-subtotal">
+                    {{ formatPrice(getLineSubtotal(item)) }}
+                  </div>
+                </li>
+              }
+            </ul>
+
+            <div class="summary-divider"></div>
+
+            <!-- Totals -->
+            <div class="summary-breakdown">
+              <div class="summary-row">
+                <span class="row-label">Subtotal</span>
+                <span class="row-val">{{ formatPrice(subtotalINR()) }}</span>
+              </div>
+              <div class="summary-row">
+                <span class="row-label">Insured Shipping</span>
+                <span class="row-val text-gold">
+                  {{ shippingChargeINR === 0 ? 'Complimentary' : formatPrice(shippingChargeINR) }}
+                </span>
+              </div>
+            </div>
+
+            <div class="summary-divider"></div>
+
+            <div class="summary-total-row">
+              <span class="total-label">Final Payable Amount</span>
+              <span class="total-amount">{{ formatPrice(totalPayableINR()) }}</span>
+            </div>
+
+            <p class="summary-note">
+              All statutory taxes, hallmark certifications, and insured armored delivery are included.
+            </p>
+
+            <button
+              type="button"
+              class="btn-place-order"
+              [disabled]="isSubmitting() || hasOutOfStockItems() || hasStockExceededItems()"
+              [attr.aria-busy]="isSubmitting()"
+              (click)="placeOrder()"
+            >
+              @if (isSubmitting()) {
+                <span class="btn-spinner" aria-hidden="true"></span>
+                <span>{{ loadingMessage() }}</span>
+              } @else if (hasOutOfStockItems()) {
+                <span>Out of Stock Item in Bag</span>
+              } @else if (selectedPaymentMethod() === 'Online') {
+                <span>Pay Now · {{ formatPrice(totalPayableINR()) }}</span>
+              } @else {
+                <span>Place Order · {{ formatPrice(totalPayableINR()) }}</span>
+              }
+            </button>
+
+            <a [routerLink]="['/cart']" class="back-to-cart-link">
+              ← Return to Shopping Bag
+            </a>
+          </div>
+        </aside>
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,262 @@
+<div class="dashboard-page">
+  <!-- Compact Welcome Header -->
+  <section class="welcome-bar">
+    <div class="welcome-left">
+      <h2 class="welcome-heading">Welcome back, {{ currentUser()?.name || 'Administrator' }}</h2>
+      <p class="welcome-subtitle">{{ currentDate() }} · Atelier inventory, orders & revenue overview</p>
+    </div>
+
+    <div class="quick-actions-group">
+      <a routerLink="/admin/orders" class="btn-quick secondary">
+        <span>Manage Orders</span>
+      </a>
+      <a routerLink="/admin/products/add" class="btn-quick primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+        <span>Add Product</span>
+      </a>
+      <a routerLink="/admin/categories/add" class="btn-quick secondary">
+        <span>Add Category</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Date Range Filter Bar -->
+  <section class="date-filter-bar" aria-label="Dashboard Date Filters">
+    <div class="range-pills">
+      <button type="button" class="range-pill" [class.active]="selectedRange() === 'all'" (click)="selectRange('all')">
+        All Time
+      </button>
+      <button type="button" class="range-pill" [class.active]="selectedRange() === '7d'" (click)="selectRange('7d')">
+        Last 7 Days
+      </button>
+      <button type="button" class="range-pill" [class.active]="selectedRange() === '30d'" (click)="selectRange('30d')">
+        Last 30 Days
+      </button>
+      <button type="button" class="range-pill" [class.active]="selectedRange() === '90d'" (click)="selectRange('90d')">
+        Last 90 Days
+      </button>
+    </div>
+
+    <div class="custom-date-inputs">
+      <label class="date-label">
+        <span>From</span>
+        <input type="date" [ngModel]="startDate()" (ngModelChange)="startDate.set($event)" class="date-input" />
+      </label>
+      <label class="date-label">
+        <span>To</span>
+        <input type="date" [ngModel]="endDate()" (ngModelChange)="endDate.set($event)" class="date-input" />
+      </label>
+      <button type="button" class="btn-apply-range" (click)="applyCustomDateRange()">
+        Apply Range
+      </button>
+    </div>
+  </section>
+
+  <!-- Inventory Setup & Late Payment Attention Strip -->
+  @if (!isLoading() && ((stats().unconfiguredInventoryProducts || 0) > 0 || (stats().outOfStockProducts || 0) > 0 || orderStats().latePaymentReviews > 0)) {
+    <section class="attention-strip" aria-label="Operational Alerts">
+      @if ((stats().unconfiguredInventoryProducts || 0) > 0) {
+        <a routerLink="/admin/products" class="attention-chip warning">
+          {{ stats().unconfiguredInventoryProducts }} product(s) require initial inventory setup →
+        </a>
+      }
+      @if ((stats().outOfStockProducts || 0) > 0) {
+        <a routerLink="/admin/products" class="attention-chip muted">
+          {{ stats().outOfStockProducts }} product(s) out of stock
+        </a>
+      }
+      @if (orderStats().latePaymentReviews > 0) {
+        <a routerLink="/admin/orders" class="attention-chip danger">
+          {{ orderStats().latePaymentReviews }} late payment(s) flagged for refund review →
+        </a>
+      }
+    </section>
+  }
+
+  <!-- Error State with Retry -->
+  @if (errorMessage()) {
+    <div class="dashboard-alert error" role="alert">
+      <div class="alert-content">
+        <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        <div class="alert-text">
+          <span class="alert-title">Unable to Load Dashboard Data</span>
+          <span class="alert-msg">{{ errorMessage() }}</span>
+        </div>
+      </div>
+      <button type="button" class="retry-btn" (click)="loadDashboardData()">
+        Retry
+      </button>
+    </div>
+  }
+
+  <!-- Loading Skeleton State -->
+  @if (isLoading()) {
+    <div class="stats-grid-skeleton">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="skeleton-card">
+          <div class="skeleton-line line-small"></div>
+          <div class="skeleton-line line-large"></div>
+          <div class="skeleton-line line-med"></div>
+        </div>
+      }
+    </div>
+
+    <div class="recent-skeleton">
+      <div class="skeleton-header"></div>
+      @for (i of [1, 2, 3, 4, 5]; track i) {
+        <div class="skeleton-table-row"></div>
+      }
+    </div>
+  } @else {
+    <!-- Revenue Distinction Cards -->
+    <section class="section-block" aria-label="Revenue Summary">
+      <h3 class="section-heading">Revenue & Financial Integrity</h3>
+      <div class="stats-grid">
+        <app-admin-stat-card
+          title="Net Revenue"
+          [value]="formatPrice(revenueStats().netRevenue)"
+          icon="gem"
+          subtitle="Paid revenue minus active refunds"
+          accent="emerald"
+        />
+        <app-admin-stat-card
+          title="Paid Revenue"
+          [value]="formatPrice(revenueStats().paidRevenue)"
+          icon="check-circle"
+          [subtitle]="'Online: ' + formatPrice(revenueStats().paidOnlineRevenue) + ' · COD: ' + formatPrice(revenueStats().codCollectedRevenue)"
+          accent="gold"
+        />
+        <app-admin-stat-card
+          title="Gross Order Value"
+          [value]="formatPrice(revenueStats().orderValue)"
+          icon="layers"
+          subtitle="Excludes cancelled orders"
+          accent="slate"
+        />
+        <app-admin-stat-card
+          title="Completed Refunds"
+          [value]="formatPrice(revenueStats().completedRefundsAmount)"
+          icon="pause-circle"
+          [subtitle]="orderStats().completedRefunds + ' refund(s) · ' + orderStats().pendingRefunds + ' pending'"
+          accent="amber"
+        />
+      </div>
+    </section>
+
+    <!-- Order Lifecycle & Payment KPIs -->
+    <section class="section-block" aria-label="Order & Payment Metrics">
+      <h3 class="section-heading">Order Lifecycle & Payment Breakdown</h3>
+      <div class="mini-kpi-grid">
+        <div class="mini-kpi"><span class="k-label">Total Orders</span><strong class="k-val">{{ orderStats().totalOrders }}</strong></div>
+        <div class="mini-kpi"><span class="k-label">Pending</span><strong class="k-val">{{ orderStats().pendingOrders }}</strong></div>
+        <div class="mini-kpi"><span class="k-label">Confirmed</span><strong class="k-val">{{ orderStats().confirmedOrders }}</strong></div>
+        <div class="mini-kpi"><span class="k-label">Processing</span><strong class="k-val">{{ orderStats().processingOrders }}</strong></div>
+        <div class="mini-kpi"><span class="k-label">Shipped</span><strong class="k-val">{{ orderStats().shippedOrders }}</strong></div>
+        <div class="mini-kpi"><span class="k-label">Delivered</span><strong class="k-val">{{ orderStats().deliveredOrders }}</strong></div>
+        <div class="mini-kpi"><span class="k-label">Cancelled</span><strong class="k-val danger">{{ orderStats().cancelledOrders }}</strong></div>
+        <div class="mini-kpi"><span class="k-label">Pending Payments</span><strong class="k-val amber">{{ orderStats().pendingPayments }}</strong></div>
+        <div class="mini-kpi"><span class="k-label">Paid Online</span><strong class="k-val emerald">{{ orderStats().paidOnlineOrders }}</strong></div>
+        <div class="mini-kpi"><span class="k-label">COD Collections</span><strong class="k-val emerald">{{ orderStats().codCollections }}</strong></div>
+        <div class="mini-kpi"><span class="k-label">Pending Refunds</span><strong class="k-val amber">{{ orderStats().pendingRefunds }}</strong></div>
+        <div class="mini-kpi"><span class="k-label">Completed Refunds</span><strong class="k-val">{{ orderStats().completedRefunds }}</strong></div>
+      </div>
+    </section>
+
+    <!-- Charts Section -->
+    <section class="charts-grid" aria-label="Order and Revenue Charts">
+      <div class="chart-card">
+        <div class="chart-head">
+          <h4>Daily Order Value vs Paid Revenue</h4>
+          <span class="chart-sub">Last {{ recentTrend().length }} active day(s)</span>
+        </div>
+        @if (recentTrend().length === 0) {
+          <div class="chart-empty">No order activity in selected date range.</div>
+        } @else {
+          <div class="bar-chart-wrap">
+            @for (pt of recentTrend(); track pt.date) {
+              <div class="bar-col" [title]="pt.date + ' · Orders: ' + pt.orderCount + ' · Value: ' + formatPrice(pt.orderValue) + ' · Paid: ' + formatPrice(pt.paidRevenue)">
+                <div class="bar-pair">
+                  <div class="bar value-bar" [style.height.%]="getTrendHeightPct(pt.orderValue)"></div>
+                  <div class="bar paid-bar" [style.height.%]="getTrendHeightPct(pt.paidRevenue)"></div>
+                </div>
+                <span class="bar-date">{{ pt.date.slice(5) }}</span>
+              </div>
+            }
+          </div>
+          <div class="chart-legend">
+            <span><i class="swatch value"></i>Order Value</span>
+            <span><i class="swatch paid"></i>Paid Revenue</span>
+          </div>
+        }
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-head">
+          <h4>Order Status Distribution</h4>
+          <span class="chart-sub">{{ orderStats().totalOrders }} total</span>
+        </div>
+        <div class="horiz-bars">
+          @for (row of charts().statusBreakdown; track row.status) {
+            <div class="horiz-row">
+              <span class="horiz-label">{{ row.status }}</span>
+              <div class="horiz-track">
+                <div class="horiz-fill" [style.width.%]="getStatusWidthPct(row.count)"></div>
+              </div>
+              <span class="horiz-count">{{ row.count }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Catalog KPI Cards -->
+    <section class="section-block" aria-label="Atelier Catalog Metrics">
+      <h3 class="section-heading">Catalog & Inventory Summary</h3>
+      <div class="stats-grid">
+        <app-admin-stat-card
+          title="Total Products"
+          [value]="stats().totalProducts"
+          icon="gem"
+          subtitle="All cataloged pieces"
+          accent="gold"
+        ></app-admin-stat-card>
+
+        <app-admin-stat-card
+          title="Active Products"
+          [value]="stats().activeProducts"
+          icon="check-circle"
+          subtitle="Visible in boutique"
+          accent="emerald"
+        ></app-admin-stat-card>
+
+        <app-admin-stat-card
+          title="Inactive Products"
+          [value]="stats().inactiveProducts"
+          icon="pause-circle"
+          subtitle="Vaulted / archived"
+          accent="amber"
+        ></app-admin-stat-card>
+
+        <app-admin-stat-card
+          title="Total Categories"
+          [value]="stats().totalCategories"
+          icon="layers"
+          subtitle="Curated collections"
+          accent="slate"
+        ></app-admin-stat-card>
+      </div>
+    </section>
+
+    <!-- Recent Products Table -->
+    <section class="recent-section">
+      <app-admin-recent-products [products]="recentProducts()"></app-admin-recent-products>
+    </section>
+  }
+</div>

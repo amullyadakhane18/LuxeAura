@@ -1,0 +1,154 @@
+<div class="sec-head">
+  <div>
+    <span class="sec-kicker">Protection &amp; Access</span>
+    <h2 class="sec-title">Account Security</h2>
+    <p class="sec-subtitle">
+      Manage your password, email verification status, and active session controls.
+    </p>
+  </div>
+</div>
+
+<div *ngIf="feedback() as fb" class="inline-feedback" [ngClass]="fb.type" role="status">
+  <span>{{ fb.message }}</span>
+</div>
+
+<!-- Change Password Panel -->
+<form class="atelier-panel" [formGroup]="passwordForm" (ngSubmit)="submitPassword()" novalidate>
+  <div class="panel-head">
+    <h3 class="panel-title">Change Password</h3>
+    <button type="button" class="panel-link" (click)="forgotPassword.emit()">
+      Reset via Email OTP
+    </button>
+  </div>
+
+  <div class="form-grid-2">
+    <div class="field-group form-span-full">
+      <label class="field-label" for="sec-current">Current Password</label>
+      <div class="password-input-wrap">
+        <input
+          id="sec-current"
+          [type]="showCurrent() ? 'text' : 'password'"
+          class="field-input"
+          [class.is-invalid]="hasError('currentPassword')"
+          formControlName="currentPassword"
+          autocomplete="current-password"
+          required
+        />
+        <button type="button" class="pw-toggle-btn" (click)="showCurrent.set(!showCurrent())">
+          {{ showCurrent() ? 'Hide' : 'Show' }}
+        </button>
+      </div>
+      <span class="field-error" *ngIf="hasError('currentPassword')">
+        Please enter your current password.
+      </span>
+    </div>
+
+    <div class="field-group form-span-full">
+      <label class="field-label" for="sec-new">New Password</label>
+      <ul id="sec-pw-rules" class="pw-rules">
+        <li>At least 8 characters</li>
+        <li>One uppercase letter</li>
+        <li>One lowercase letter</li>
+        <li>One number</li>
+        <li>One special character</li>
+      </ul>
+      <div class="password-input-wrap">
+        <input
+          id="sec-new"
+          [type]="showNext() ? 'text' : 'password'"
+          class="field-input"
+          [class.is-invalid]="hasError('newPassword')"
+          formControlName="newPassword"
+          autocomplete="new-password"
+          aria-describedby="sec-pw-rules"
+          required
+        />
+        <button type="button" class="pw-toggle-btn" (click)="showNext.set(!showNext())">
+          {{ showNext() ? 'Hide' : 'Show' }}
+        </button>
+      </div>
+      <span class="field-error" *ngIf="hasError('newPassword')">
+        New password must meet all complexity requirements listed above.
+      </span>
+    </div>
+
+    <div class="field-group form-span-full">
+      <label class="field-label" for="sec-confirm">Confirm New Password</label>
+      <div class="password-input-wrap">
+        <input
+          id="sec-confirm"
+          [type]="showConfirm() ? 'text' : 'password'"
+          class="field-input"
+          [class.is-invalid]="hasError('confirmPassword') || (passwordForm.hasError('passwordMismatch') && passwordForm.get('confirmPassword')?.touched)"
+          formControlName="confirmPassword"
+          autocomplete="new-password"
+          required
+        />
+        <button type="button" class="pw-toggle-btn" (click)="showConfirm.set(!showConfirm())">
+          {{ showConfirm() ? 'Hide' : 'Show' }}
+        </button>
+      </div>
+      <span
+        class="field-error"
+        *ngIf="passwordForm.hasError('passwordMismatch') && passwordForm.get('confirmPassword')?.touched"
+      >
+        Passwords do not match.
+      </span>
+    </div>
+  </div>
+
+  <div class="form-actions-row">
+    <button type="button" class="la-btn la-btn-outline" (click)="forgotPassword.emit()">
+      Forgot Password?
+    </button>
+    <button type="submit" class="la-btn la-btn-primary" [disabled]="isSubmitting()">
+      {{ isSubmitting() ? 'Checking...' : 'Update Password' }}
+    </button>
+  </div>
+</form>
+
+<!-- Verification, Session & Account Closure -->
+<div class="atelier-panel">
+  <div class="panel-head">
+    <h3 class="panel-title">Verification &amp; Session Controls</h3>
+  </div>
+
+  <div class="security-action-row">
+    <div>
+      <div class="security-action-title">Email Verification</div>
+      <p class="security-action-desc">
+        {{ profile?.email }} —
+        {{ profile?.isEmailVerified ? 'Verified via LuxeAura OTP.' : 'Verification pending.' }}
+      </p>
+    </div>
+    <span class="status-pill" [class.verified]="profile?.isEmailVerified" [class.pending]="!profile?.isEmailVerified">
+      {{ profile?.isEmailVerified ? 'Verified' : 'Pending' }}
+    </span>
+  </div>
+
+  <div class="security-action-row">
+    <div>
+      <div class="security-action-title">Sign Out</div>
+      <p class="security-action-desc">End your authenticated session on this device.</p>
+    </div>
+    <button type="button" class="la-btn la-btn-outline la-btn-sm" (click)="requestLogout.emit()">
+      Sign Out
+    </button>
+  </div>
+
+  <div class="security-action-row">
+    <div>
+      <div class="security-action-title">Delete Account Request</div>
+      <p class="security-action-desc">
+        Permanent closure requires concierge verification to safeguard archival records and warranties.
+      </p>
+    </div>
+    <button
+      type="button"
+      class="la-btn la-btn-danger-outline la-btn-sm"
+      (click)="requestDeleteAccount.emit()"
+    >
+      Request Deletion
+    </button>
+  </div>
+</div>

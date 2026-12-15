@@ -1,0 +1,440 @@
+[
+  {
+    "id": "ear-01",
+    "title": "Zambian Emerald & Rose-Cut Cascade Drops",
+    "category": "Earrings",
+    "categorySlug": "earrings",
+    "materialCategory": "diamond",
+    "subCategory": "Drop Earrings",
+    "priceINR": 645000,
+    "formattedPrice": "₹6,45,000",
+    "material": "18K White & Yellow Gold with Natural Diamonds",
+    "gemstone": "12.4 ct Unheated Zambian Emeralds, F-G VS Rose Cuts",
+    "karat": "18K / 750 Gold",
+    "image": "/images/products/ear-01.jpg",
+    "secondaryImage": "/images/products/ear-01.jpg",
+    "gallery": [
+      "/images/products/ear-01.jpg"
+    ],
+    "description": "Matched teardrop emerald beryls suspended from delicate diamond florets. Crafted to sway with effortless grace.",
+    "longDescription": "Selected from private gem vaults, these vivid green emeralds are paired with antique rose-cut diamonds mounted in handcrafted dual-metal settings.",
+    "badge": "Bestseller",
+    "availability": "In Stock",
+    "isEditorialChoice": true,
+    "availableSizes": [
+      "Standard Post & Screw Back"
+    ],
+    "specifications": [
+      {
+        "label": "Emerald Weight",
+        "value": "12.40 carats (Unheated Zambian)"
+      },
+      {
+        "label": "Diamond Weight",
+        "value": "3.10 carats Rose-Cut Natural Diamonds"
+      },
+      {
+        "label": "Metal Setting",
+        "value": "18K Two-Tone Gold (Hallmarked)"
+      }
+    ],
+    "careInstructions": [
+      "Wipe clean with a soft dry cloth. Store in bespoke velvet case."
+    ],
+    "relatedProductIds": [
+      "neck-08",
+      "ring-01",
+      "diam-brac-01"
+    ]
+  },
+  {
+    "id": "ear-03",
+    "title": "Aura Hammered 22K Gold Arch Huggies",
+    "category": "Earrings",
+    "categorySlug": "earrings",
+    "materialCategory": "gold",
+    "subCategory": "Hoop Earrings",
+    "priceINR": 185000,
+    "formattedPrice": "₹1,85,000",
+    "material": "22K Hand-Hammered Gold",
+    "gemstone": "Pure Solid 22K Gold",
+    "karat": "22K / 916 Hallmark",
+    "image": "/images/products/ear-03.jpg",
+    "secondaryImage": "/images/products/ear-03.jpg",
+    "gallery": [
+      "/images/products/ear-03.jpg"
+    ],
+    "description": "Tapered arch huggies featuring hand-hammered planar facets that reflect light with an undulating warm glow.",
+    "longDescription": "Contemporary daily luxury conceived for seamless transition from day salon to evening reception. Features a concealed hinge and comfort click-closure.",
+    "badge": "New Arrival",
+    "availability": "In Stock",
+    "isEditorialChoice": false,
+    "availableSizes": [
+      "One Size (16mm Diameter)"
+    ],
+    "specifications": [
+      {
+        "label": "Gold Purity",
+        "value": "22K / 916 BIS Hallmarked"
+      },
+      {
+        "label": "Gross Weight",
+        "value": "16.80 grams"
+      },
+      {
+        "label": "Closure Mechanism",
+        "value": "Concealed Russian Hinge"
+      }
+    ],
+    "careInstructions": [
+      "Avoid exposure to perfumes and ultrasonic cleaning."
+    ],
+    "relatedProductIds": [
+      "neck-01",
+      "ring-03",
+      "gold-brac-01"
+    ]
+  },
+  {
+    "id": "silv-ear-01",
+    "title": "Chandi Lotus Drop 925 Sterling Silver Earrings",
+    "category": "Earrings",
+    "categorySlug": "earrings",
+    "materialCategory": "silver",
+    "subCategory": "Drop Earrings",
+    "priceINR": 26000,
+    "formattedPrice": "₹26,000",
+    "material": "925 Sterling Silver",
+    "gemstone": "Pure Silver with Subtle Rhodium Sheen",
+    "karat": "925 Hallmarked",
+    "image": "/images/products/silv-ear-01.jpg",
+    "secondaryImage": "/images/products/silv-ear-01.jpg",
+    "gallery": [
+      "/images/products/silv-ear-01.jpg"
+    ],
+    "description": "Tiered sacred lotus silhouettes sculpted in pure 925 sterling silver with a satin matte face.",
+    "longDescription": "Lightweight, articulated earrings that mimic sacred temple lotus petals swaying on tranquil dawn waters. Finished with secure hypoallergenic silver posts.",
+    "badge": "Bestseller",
+    "availability": "In Stock",
+    "isEditorialChoice": true,
+    "availableSizes": [
+      "Standard Post Back"
+    ],
+    "specifications": [
+      {
+        "label": "Silver Purity",
+        "value": "925 Sterling Silver (Hallmarked)"
+      },
+      {
+        "label": "Gross Weight",
+        "value": "14.20 grams"
+      },
+      {
+        "label": "Length",
+        "value": "48 mm Drop"
+      }
+    ],
+    "careInstructions": [
+      "Store dry in sealed anti-oxidation pouch."
+    ],
+    "relatedProductIds": [
+      "silv-neck-01",
+      "silv-ring-01",
+      "silv-brac-01"
+    ]
+  },
+  {
+    "id": "neck-01",
+    "title": "The Noor-e-Kundan Choker Suite",
+    "category": "Necklaces",
+    "categorySlug": "necklaces",
+    "materialCategory": "gold",
+    "subCategory": "Statement Necklaces",
+    "priceINR": 1480000,
+    "formattedPrice": "₹14,80,000",
+    "material": "22K Hallmarked Yellow Gold",
+    "gemstone": "Syndicate Polki Diamonds & Natural Basra Seed Pearls",
+    "karat": "22K / 916 Pure",
+    "image": "/images/products/neck-01.jpg",
+    "secondaryImage": "/images/products/neck-01.jpg",
+    "gallery": [
+      "/images/products/neck-01.jpg"
+    ],
+    "description": "An architectural collar featuring open-set syndicate polki diamonds accented with rare natural Basra seed pearl tassels and concealed hand-painted Meenakari reverse.",
+    "longDescription": "Masterpiece ceremonial collar requiring over four hundred hours of karigar artistry in our Jaipur salon. Each uncut polki diamond is set in pure 24K gold foil.",
+    "badge": "Pièce Unique",
+    "availability": "Available in Salon",
+    "isEditorialChoice": true,
+    "layoutVariant": "featured-wide",
+    "availableSizes": [
+      "Adjustable Silk Dori Tie"
+    ],
+    "specifications": [
+      {
+        "label": "Gold Purity",
+        "value": "22K Yellow Gold (BIS 916)"
+      },
+      {
+        "label": "Polki Diamond Weight",
+        "value": "38.50 carats (Syndicate Uncut)"
+      },
+      {
+        "label": "Pearl Provenance",
+        "value": "Natural Basra Seed Pearls (Grade AAA)"
+      },
+      {
+        "label": "Reverse Enamel",
+        "value": "Jaipur Gulabi Meenakari"
+      }
+    ],
+    "careInstructions": [
+      "Store flat in suede-lined casket; avoid direct contact with fragrances."
+    ],
+    "relatedProductIds": [
+      "ear-03",
+      "ring-03",
+      "gold-bang-01"
+    ]
+  },
+  {
+    "id": "ring-01",
+    "title": "Chandrakala Cushion Solitaire (3.2 ct)",
+    "category": "Rings",
+    "categorySlug": "rings",
+    "materialCategory": "diamond",
+    "subCategory": "Solitaire Rings",
+    "priceINR": 1890000,
+    "formattedPrice": "₹18,90,000",
+    "material": "Platinum 950 with Natural Diamond",
+    "gemstone": "GIA Certified Cushion-Cut Natural Diamond, VVS1, D-Color",
+    "karat": "Pt 950",
+    "image": "/images/products/ring-01.jpg",
+    "secondaryImage": "/images/products/ring-01.jpg",
+    "gallery": [
+      "/images/products/ring-01.jpg"
+    ],
+    "description": "A museum-grade cushion solitaire nestled in our signature eight-claw lotus basket, finished with micro-pavé bridge detail.",
+    "longDescription": "An heirloom solitaire representing pure luminescence. Sourced from conflict-free rough and cut in Antwerp with triple excellent symmetry and polish.",
+    "badge": "Pièce Unique",
+    "availability": "In Stock",
+    "isEditorialChoice": true,
+    "layoutVariant": "compact-offset",
+    "availableSizes": [
+      "Bespoke Sizing (US 4 - 9 / Indian 8 - 20)"
+    ],
+    "specifications": [
+      {
+        "label": "Center Stone",
+        "value": "3.20 ct Natural Diamond (GIA #221498701)"
+      },
+      {
+        "label": "Color / Clarity",
+        "value": "D / VVS1 (Fluorescence: None)"
+      },
+      {
+        "label": "Mounting",
+        "value": "Platinum 950 with 0.45 ct Pavé Shoulders"
+      }
+    ],
+    "careInstructions": [
+      "Clean with lukewarm water and mild organic soap using a soft brush."
+    ],
+    "relatedProductIds": [
+      "ear-01",
+      "neck-08",
+      "diam-brac-01"
+    ]
+  },
+  {
+    "id": "ring-03",
+    "title": "The Padmavati Mirror Polki Aarsi Ring",
+    "category": "Rings",
+    "categorySlug": "rings",
+    "materialCategory": "gold",
+    "subCategory": "Statement Rings",
+    "priceINR": 760000,
+    "formattedPrice": "₹7,60,000",
+    "material": "22K Yellow Gold",
+    "gemstone": "Natural Polki Mirror Slice & Seed Pearl Halo",
+    "karat": "22K / 916 Royal Edition",
+    "image": "/images/products/ring-03.jpg",
+    "secondaryImage": "/images/products/ring-03.jpg",
+    "gallery": [
+      "/images/products/ring-03.jpg"
+    ],
+    "description": "Grand royal portrait ring centering an unbroken syndicate diamond slice reflecting the morning dawn.",
+    "longDescription": "Inspired by the historic Aarsi thumb rings worn by Rajput queens, this monumental cocktail ring features delicate micro-pearl seed framing.",
+    "badge": "Pièce Unique",
+    "availability": "In Stock",
+    "isEditorialChoice": false,
+    "availableSizes": [
+      "Free Sizing with Internal Spring Guard"
+    ],
+    "specifications": [
+      {
+        "label": "Gold Purity",
+        "value": "22K / 916 BIS Hallmark"
+      },
+      {
+        "label": "Polki Diamond",
+        "value": "7.80 carats Natural Syndicate Slice"
+      },
+      {
+        "label": "Pearl Halo",
+        "value": "Natural Basra Seed Micro-Pearls"
+      }
+    ],
+    "careInstructions": [
+      "Do not immerse in liquid; polish gold surfaces gently."
+    ],
+    "relatedProductIds": [
+      "ear-03",
+      "neck-01",
+      "gold-bang-01"
+    ]
+  },
+  {
+    "id": "neck-08",
+    "title": "Rajvilas Emerald & Diamond Guluband Choker",
+    "category": "Necklaces",
+    "categorySlug": "necklaces",
+    "materialCategory": "diamond",
+    "subCategory": "Statement Necklaces",
+    "priceINR": 1850000,
+    "formattedPrice": "₹18,50,000",
+    "material": "18K White & Yellow Dual Gold with Natural Diamonds",
+    "gemstone": "28 ct Panjshir Emerald Cabochons & Brilliant Diamonds",
+    "karat": "18K / Pt 950",
+    "image": "/images/products/neck-08.jpg",
+    "secondaryImage": "/images/products/neck-08.jpg",
+    "gallery": [
+      "/images/products/neck-08.jpg"
+    ],
+    "description": "Imperial collar featuring five graduated natural emerald cabochons surrounded by articulated ribbons of brilliant-cut diamonds.",
+    "longDescription": "Created as a tribute to the royal jewelry vaults of Jaipur and Hyderabad, this museum masterpiece commands attention in every grand ballroom.",
+    "badge": "Pièce Unique",
+    "availability": "Made to Order",
+    "isEditorialChoice": true,
+    "availableSizes": [
+      "Tailored Bespoke Fit to Client Measurements"
+    ],
+    "specifications": [
+      {
+        "label": "Emerald Total",
+        "value": "28.40 carats Natural Certified Panjshir"
+      },
+      {
+        "label": "Diamond Total",
+        "value": "9.80 carats VVS-VS"
+      },
+      {
+        "label": "Gold Purity",
+        "value": "18K White & Yellow Dual Gold"
+      }
+    ],
+    "careInstructions": [
+      "Annual inspection and steam servicing by LuxeAura atelier."
+    ],
+    "relatedProductIds": [
+      "ear-01",
+      "ring-01",
+      "diam-pend-01"
+    ]
+  },
+  {
+    "id": "silv-neck-01",
+    "title": "Nilambari 925 Sterling Silver Gemstone Collar",
+    "category": "Necklaces",
+    "categorySlug": "necklaces",
+    "materialCategory": "silver",
+    "subCategory": "Statement Necklaces",
+    "priceINR": 48000,
+    "formattedPrice": "₹48,000",
+    "material": "925 Sterling Silver",
+    "gemstone": "Natural Lapis Lazuli & Rose Quartz Inlay",
+    "karat": "925 Silver",
+    "image": "/images/products/silv-neck-01.jpg",
+    "secondaryImage": "/images/products/silv-neck-01.jpg",
+    "gallery": [
+      "/images/products/silv-neck-01.jpg"
+    ],
+    "description": "Sculptural crescent collar in brushed sterling silver punctuated with calibrated natural lapis lazuli cabochons.",
+    "longDescription": "An ode to twilight in Mewar. The collar rests smoothly against the collarbone with articulated silver links ensuring comfortable articulation.",
+    "badge": "Bestseller",
+    "availability": "In Stock",
+    "isEditorialChoice": false,
+    "availableSizes": [
+      "Adjustable 14 - 16 inches"
+    ],
+    "specifications": [
+      {
+        "label": "Silver Purity",
+        "value": "925 Hallmarked"
+      },
+      {
+        "label": "Gemstone Weight",
+        "value": "18.20 ct Lapis Lazuli"
+      },
+      {
+        "label": "Finish",
+        "value": "Rhodium-Plated Matte Brushed"
+      }
+    ],
+    "careInstructions": [
+      "Wipe with silver-polishing cloth after every wear."
+    ],
+    "relatedProductIds": [
+      "silv-ear-01",
+      "silv-ring-01",
+      "silv-pend-01"
+    ]
+  },
+  {
+    "id": "silv-ring-01",
+    "title": "Shunya Fluted 925 Sterling Silver Band",
+    "category": "Rings",
+    "categorySlug": "rings",
+    "materialCategory": "silver",
+    "subCategory": "Everyday Rings",
+    "priceINR": 14500,
+    "formattedPrice": "₹14,500",
+    "material": "925 Sterling Silver",
+    "gemstone": "Pure Silver with Rhodium Luster",
+    "karat": "925 Silver",
+    "image": "/images/products/silv-ring-01.jpg",
+    "secondaryImage": "/images/products/silv-ring-01.jpg",
+    "gallery": [
+      "/images/products/silv-ring-01.jpg"
+    ],
+    "description": "Precision radial fluting sculptured along a substantial comfort-fit silver contour.",
+    "longDescription": "Minimalist architecture translated into personal adornment. Heavy gauge silver ensures durability and pleasant heft.",
+    "badge": "Bestseller",
+    "availability": "In Stock",
+    "isEditorialChoice": false,
+    "availableSizes": [
+      "Indian Size 10 - 24 (Custom upon request)"
+    ],
+    "specifications": [
+      {
+        "label": "Silver Purity",
+        "value": "925 Sterling Silver"
+      },
+      {
+        "label": "Band Width",
+        "value": "6.5 mm"
+      },
+      {
+        "label": "Profile",
+        "value": "Comfort-Fit Domed Interior"
+      }
+    ],
+    "careInstructions": [
+      "Safe for daily wear; store in enclosed jewel pouch."
+    ],
+    "relatedProductIds": [
+      "silv-ear-01",
+      "silv-neck-01",
+      "silv-brac-01"
+    ]
+  }
+]

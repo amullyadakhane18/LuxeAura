@@ -1,0 +1,580 @@
+<div class="orders-admin-page">
+  <!-- Header -->
+  <header class="page-header">
+    <div class="header-text">
+      <h2 class="page-title">Orders & Commissions</h2>
+      <p class="page-subtitle">
+        Review client orders, manage lifecycle transitions, payments, refunds, and insured tracking updates.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="btn-refresh"
+      (click)="fetchOrders()"
+      [disabled]="isLoading()"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        [class.spinning]="isLoading()"
+        aria-hidden="true"
+      >
+        <polyline points="23 4 23 10 17 10" />
+        <polyline points="1 20 1 14 7 14" />
+        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+      </svg>
+      <span>Refresh</span>
+    </button>
+  </header>
+
+  <!-- Summary Cards -->
+  <section class="stats-grid" aria-label="Order Summary Metrics">
+    <app-admin-stat-card
+      [title]="checkoutStateFilter() === 'unpaid_online' ? 'Unpaid / Abandoned Checkouts' : (checkoutStateFilter() === 'all' ? 'All Orders' : 'Confirmed & COD Orders')"
+      [value]="checkoutStateFilter() === 'unpaid_online' ? unpaidOnlineSummaryCount() : (checkoutStateFilter() === 'confirmed' ? confirmedSummaryCount() : totalOrders())"
+      icon="shopping-bag"
+      [subtitle]="checkoutStateFilter() === 'unpaid_online' ? 'Hidden from Customer My Orders' : (checkoutStateFilter() === 'all' ? 'Confirmed, COD & unpaid checkouts' : 'Active customer-visible orders')"
+      accent="gold"
+    />
+    <app-admin-stat-card
+      title="Pending on Page"
+      [value]="pendingOnPageCount()"
+      icon="clock"
+      [subtitle]="checkoutStateFilter() === 'unpaid_online' ? 'Awaiting online payment' : 'Awaiting confirmation'"
+      accent="amber"
+    />
+    <app-admin-stat-card
+      title="Page Valuation"
+      [value]="pageRevenue()"
+      icon="gem"
+      subtitle="Orders on current page"
+      accent="emerald"
+    />
+  </section>
+
+  <!-- Checkout Separation Tabs -->
+  <section class="scope-tabs-bar" aria-label="Order Checkout Separation">
+    <div class="scope-tabs" role="tablist" aria-label="Checkout visibility scope">
+      <button
+        type="button"
+        role="tab"
+        class="scope-tab"
+        [class.active]="checkoutStateFilter() === 'confirmed'"
+        [attr.aria-selected]="checkoutStateFilter() === 'confirmed'"
+        (click)="onCheckoutStateChange('confirmed')"
+      >
+        <span>Confirmed &amp; COD</span>
+        <span class="scope-count">{{ confirmedSummaryCount() }}</span>
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        class="scope-tab"
+        [class.active]="checkoutStateFilter() === 'unpaid_online'"
+        [attr.aria-selected]="checkoutStateFilter() === 'unpaid_online'"
+        (click)="onCheckoutStateChange('unpaid_online')"
+      >
+        <span>Pending Payment / Abandoned</span>
+        <span class="scope-count warn">{{ unpaidOnlineSummaryCount() }}</span>
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        class="scope-tab"
+        [class.active]="checkoutStateFilter() === 'all'"
+        [attr.aria-selected]="checkoutStateFilter() === 'all'"
+        (click)="onCheckoutStateChange('all')"
+      >
+        <span>All Orders</span>
+        <span class="scope-count">{{ totalAllSummaryCount() }}</span>
+      </button>
+    </div>
+
+    @if (checkoutStateFilter() === 'confirmed' && unpaidOnlineSummaryCount() > 0) {
+      <div class="scope-notice">
+        <span>
+          {{ unpaidOnlineSummaryCount() }} unpaid / abandoned online checkout(s) are separated from this list and hidden from Customer My Orders.
+        </span>
+        <button type="button" class="scope-notice-link" (click)="onCheckoutStateChange('unpaid_online')">
+          Review Unpaid Checkouts →
+        </button>
+      </div>
+    } @else if (checkoutStateFilter() === 'unpaid_online') {
+      <div class="scope-notice warn">
+        <span>
+          Showing unpaid or failed online checkouts only. These orders are hidden from Customer My Orders and cannot be fulfilled unless payment succeeds.
+        </span>
+      </div>
+    }
+  </section>
+
+  <!-- Toolbar: Search & Advanced Filters -->
+  <section class="toolbar-card" aria-label="Order Filters">
+    <div class="toolbar-top-row">
+      <div class="search-box">
+        <label for="admin-order-search" class="sr-only">Search orders</label>
+        <input
+          id="admin-order-search"
+          type="search"
+          [ngModel]="searchTerm()"
+          (ngModelChange)="onSearchInput($event)"
+          placeholder="Search order #, customer name, email, or mobile..."
+          class="search-input"
+        />
+      </div>
+
+      <div class="advanced-filters">
+        <label class="filter-field">
+          <span>Payment Method</span>
+          <select
+            [ngModel]="paymentMethodFilter()"
+            (ngModelChange)="onPaymentMethodChange($event)"
+            class="filter-select"
+          >
+            @for (method of paymentMethodOptions; track method) {
+              <option [value]="method">{{ method === 'All' ? 'All Methods' : method }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>Payment Status</span>
+          <select
+            [ngModel]="paymentStatusFilter()"
+            (ngModelChange)="onPaymentStatusChange($event)"
+            class="filter-select"
+          >
+            @for (ps of paymentStatusOptions; track ps) {
+              <option [value]="ps">
+                {{ ps === 'All' ? 'All Payment Statuses' : (ps === 'Pending,Failed' ? 'Pending / Failed' : ps) }}
+              </option>
+            }
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>From</span>
+          <input
+            type="date"
+            [ngModel]="startDateFilter()"
+            (ngModelChange)="startDateFilter.set($event); onDateFilterChange()"
+            class="filter-select"
+          />
+        </label>
+
+        <label class="filter-field">
+          <span>To</span>
+          <input
+            type="date"
+            [ngModel]="endDateFilter()"
+            (ngModelChange)="endDateFilter.set($event); onDateFilterChange()"
+            class="filter-select"
+          />
+        </label>
+
+        <button
+          type="button"
+          class="filter-pill"
+          [class.active]="paymentStatusFilter() === 'Pending,Failed'"
+          (click)="togglePendingFailedPayments()"
+          title="Filter orders with Pending or Failed payments within the active scope"
+        >
+          Pending / Failed Payments
+        </button>
+
+        <button
+          type="button"
+          class="filter-pill"
+          [class.active]="latePaymentOnly()"
+          (click)="toggleLatePaymentOnly()"
+          title="Filter orders flagged for late payment refund review"
+        >
+          Late Payment Review
+        </button>
+
+        @if (hasActiveFilters()) {
+          <button type="button" class="btn-clear-filters" (click)="resetFilters()">
+            Clear Filters
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="filter-pills" role="tablist" aria-label="Order status filter">
+      @for (status of statusOptions; track status) {
+        <button
+          type="button"
+          role="tab"
+          class="filter-pill"
+          [class.active]="statusFilter() === status"
+          [attr.aria-selected]="statusFilter() === status"
+          (click)="onStatusFilterChange(status)"
+        >
+          {{ status }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- Error / Feedback Banners -->
+  @if (quickTrackSuccess()) {
+    <div class="alert-banner success" role="status">
+      <span>{{ quickTrackSuccess() }}</span>
+    </div>
+  }
+  @if (errorMessage()) {
+    <div class="alert-banner error" role="alert">
+      <span>{{ errorMessage() }}</span>
+      <button type="button" class="btn-retry" (click)="fetchOrders()">Retry</button>
+    </div>
+  }
+
+  <!-- Table Card -->
+  <section class="table-card" aria-label="Orders Table">
+    @if (isLoading()) {
+      <div class="table-skeleton">
+        @for (row of [1, 2, 3, 4, 5]; track row) {
+          <div class="skeleton-row"></div>
+        }
+      </div>
+    } @else if (orders().length === 0) {
+      <div class="empty-state">
+        <h3>
+          @if (checkoutStateFilter() === 'unpaid_online') {
+            No Pending Payment or Abandoned Checkouts
+          } @else {
+            No Orders Found
+          }
+        </h3>
+        <p>
+          @if (checkoutStateFilter() === 'confirmed' && !hasActiveFilters() && unpaidOnlineSummaryCount() > 0) {
+            No confirmed or COD orders yet. There are {{ unpaidOnlineSummaryCount() }} unpaid / abandoned online checkout(s) in the separate tab.
+          } @else {
+            No orders match your current search or filter criteria.
+          }
+        </p>
+        @if (hasActiveFilters()) {
+          <button type="button" class="btn-reset" (click)="resetFilters()">
+            Clear Filters
+          </button>
+        } @else if (checkoutStateFilter() === 'confirmed' && unpaidOnlineSummaryCount() > 0) {
+          <button type="button" class="btn-reset" (click)="onCheckoutStateChange('unpaid_online')">
+            View Pending Payment / Abandoned
+          </button>
+        }
+      </div>
+    } @else {
+      <div class="table-responsive">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>Order #</th>
+              <th>Date</th>
+              <th>Customer</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Payment</th>
+              <th>Status</th>
+              <th>Tracking</th>
+              <th class="text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of orders(); track order._id) {
+              <tr [class.row-unpaid-online]="isUnpaidCheckout(order)">
+                <td>
+                  <a [routerLink]="['/admin/orders', order._id]" class="order-link">
+                    #{{ order.orderNumber }}
+                  </a>
+                  @if (getUnpaidCheckoutBadge(order); as unpaidLabel) {
+                    <div
+                      class="unpaid-chip"
+                      [class.failed]="order.paymentStatus === 'Failed'"
+                      title="Unpaid online checkout — hidden from Customer My Orders"
+                    >
+                      {{ unpaidLabel }}
+                    </div>
+                  }
+                  @if (order.latePaymentReview?.flagged && !order.latePaymentReview?.resolved) {
+                    <div class="flag-chip">Late Pay Review</div>
+                  }
+                </td>
+                <td class="cell-muted">{{ order.createdAt | date: 'mediumDate' }}</td>
+                <td>
+                  <div class="customer-cell">
+                    <span class="customer-name">{{ getCustomerName(order) }}</span>
+                    @if (getCustomerEmail(order)) {
+                      <span class="customer-email">{{ getCustomerEmail(order) }}</span>
+                    }
+                    @if (getCustomerMobile(order)) {
+                      <span class="customer-email">{{ getCustomerMobile(order) }}</span>
+                    }
+                  </div>
+                </td>
+                <td>{{ getItemCount(order.items) }}</td>
+                <td class="cell-amount">{{ formatPrice(order.totalAmount) }}</td>
+                <td>
+                  <div class="payment-cell">
+                    <span class="payment-method">{{ order.paymentMethod }}</span>
+                    <span class="payment-badge" [ngClass]="getPaymentStatusClass(order.paymentStatus)">
+                      {{ order.paymentStatus }}
+                    </span>
+                    @if (order.refundStatus && order.refundStatus !== 'Not Required') {
+                      <span class="refund-chip">Refund: {{ order.refundStatus }}</span>
+                    }
+                  </div>
+                </td>
+                <td>
+                  <div class="status-cell">
+                    <span class="status-badge" [ngClass]="getStatusClass(order.orderStatus)">
+                      {{ isRefundCompletedOrder(order) ? 'Refunded' : (isRefundInitiatedOrder(order) ? 'Refund Initiated' : order.orderStatus) }}
+                    </span>
+                    @if (isOrderLocked(order)) {
+                      <div class="locked-order-banner" role="status">
+                        @if (canCompleteRefundOrder(order)) {
+                          <strong>Order Cancelled / Refund Initiated</strong>
+                          @if (getOrderRefundId(order); as refId) {
+                            <span class="mono"> · {{ refId }}</span>
+                          }
+                          <span> · {{ formatPrice(getOrderRefundAmount(order)) }}</span>
+                        } @else if (isRefundCompletedOrder(order)) {
+                          <strong>Order Cancelled / Refund Credited</strong>
+                          @if (getOrderRefundId(order); as refId) {
+                            <span class="mono"> · {{ refId }}</span>
+                          }
+                          <span> · {{ formatPrice(getOrderRefundAmount(order)) }}</span>
+                        } @else {
+                          <strong>Order Cancelled</strong> · Shipping locked
+                        }
+                      </div>
+                    } @else if (isUnpaidCheckout(order)) {
+                      <span class="status-subhint">
+                        {{ order.paymentStatus === 'Failed' ? 'Checkout abandoned' : 'Awaiting Razorpay payment' }}
+                      </span>
+                    }
+                  </div>
+                </td>
+                <td class="cell-muted">
+                  @if (order.tracking?.trackingId || order.tracking?.trackingNumber) {
+                    <span>{{ order.tracking.courierName || 'Courier' }} · {{ order.tracking.trackingId || order.tracking.trackingNumber }}</span>
+                  } @else {
+                    <span>—</span>
+                  }
+                </td>
+                <td class="text-right">
+                  <div class="row-actions-group">
+                    @if (canCompleteRefundOrder(order)) {
+                      <button
+                        type="button"
+                        class="btn-complete-refund"
+                        (click)="openQuickTrackModal(order)"
+                      >
+                        Complete Refund
+                      </button>
+                    } @else if (canQuickTrackOrder(order)) {
+                      <button
+                        type="button"
+                        class="btn-quick-track"
+                        (click)="openQuickTrackModal(order)"
+                      >
+                        Quick Track
+                      </button>
+                    }
+                    <a [routerLink]="['/admin/orders', order._id]" class="btn-manage">
+                      Manage →
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <footer class="pagination-bar">
+        <div class="pagination-info">
+          Showing {{ paginationRange().start }}–{{ paginationRange().end }} of {{ totalOrders() }} orders
+        </div>
+
+        <div class="pagination-controls">
+          <label class="page-size-label">
+            <span>Rows:</span>
+            <select
+              [ngModel]="pageSize()"
+              (ngModelChange)="onPageSizeChange($event)"
+              class="page-size-select"
+            >
+              @for (size of pageSizeOptions; track size) {
+                <option [value]="size">{{ size }}</option>
+              }
+            </select>
+          </label>
+
+          <button
+            type="button"
+            class="page-btn"
+            [disabled]="currentPage() <= 1"
+            (click)="goToPage(currentPage() - 1)"
+          >
+            Prev
+          </button>
+
+          @for (p of visiblePages(); track p) {
+            <button
+              type="button"
+              class="page-btn"
+              [class.active]="p === currentPage()"
+              (click)="goToPage(p)"
+            >
+              {{ p }}
+            </button>
+          }
+
+          <button
+            type="button"
+            class="page-btn"
+            [disabled]="currentPage() >= totalPages()"
+            (click)="goToPage(currentPage() + 1)"
+          >
+            Next
+          </button>
+        </div>
+      </footer>
+    }
+  </section>
+
+  <!-- Quick Status & Tracking Update / Complete Refund Modal -->
+  @if (quickTrackOrder(); as qtOrder) {
+    <div class="quick-modal-backdrop" (click)="closeQuickTrackModal()"></div>
+    <div class="quick-modal" role="dialog" aria-modal="true" aria-labelledby="quick-track-title">
+      <div class="quick-modal-head">
+        <h3 id="quick-track-title">
+          {{ canCompleteRefundOrder(qtOrder) ? 'Complete Refund' : 'Update Tracking' }} · #{{ qtOrder.orderNumber }}
+        </h3>
+        <button type="button" class="btn-close-modal" aria-label="Close modal" (click)="closeQuickTrackModal()">×</button>
+      </div>
+
+      @if (quickTrackError()) {
+        <div class="alert-banner error" role="alert">{{ quickTrackError() }}</div>
+      }
+
+      @if (canCompleteRefundOrder(qtOrder)) {
+        <div class="locked-order-modal-banner" role="status">
+          <strong>Order Cancelled / Refund Initiated</strong>
+          <div>
+            @if (getOrderRefundId(qtOrder); as refId) {
+              <span>Refund ID: <span class="mono">{{ refId }}</span> · </span>
+            }
+            <span>Amount: <strong>{{ formatPrice(getOrderRefundAmount(qtOrder)) }}</strong></span>
+          </div>
+          @if (qtOrder.cancellation?.reason) {
+            <div class="status-subhint">Reason: {{ qtOrder.cancellation?.reason }}</div>
+          }
+          <div class="status-subhint">Shipment controls are locked for cancelled orders.</div>
+        </div>
+
+        <div class="quick-form">
+          <div class="quick-field">
+            <label for="qt-message">Refund Completion Note (Optional)</label>
+            <input
+              id="qt-message"
+              type="text"
+              [ngModel]="quickTrackMessage()"
+              (ngModelChange)="quickTrackMessage.set($event)"
+              placeholder="e.g., Bank settlement confirmed"
+              class="quick-input"
+            />
+          </div>
+        </div>
+
+        <div class="quick-modal-actions">
+          <button type="button" class="btn-manage" (click)="closeQuickTrackModal()" [disabled]="isSavingQuickTrack()">
+            Cancel
+          </button>
+          <button type="button" class="btn-quick-save" (click)="submitQuickTrackUpdate()" [disabled]="isSavingQuickTrack()">
+            {{ isSavingQuickTrack() ? 'Completing...' : 'Complete Refund' }}
+          </button>
+        </div>
+      } @else {
+        <div class="quick-form">
+          <div class="quick-field">
+            <label for="qt-status">Order Status</label>
+            <select
+              id="qt-status"
+              [ngModel]="quickTrackStatus()"
+              (ngModelChange)="quickTrackStatus.set($event)"
+              class="quick-input"
+            >
+              @for (opt of quickTrackStatusOptions(); track opt.value) {
+                <option [value]="opt.value">{{ opt.label }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="quick-field">
+            <label for="qt-tracking-id">Tracking ID</label>
+            <input
+              id="qt-tracking-id"
+              type="text"
+              [ngModel]="quickTrackId()"
+              (ngModelChange)="quickTrackId.set($event)"
+              placeholder="Auto-generates JST-TRK-... on Shipped if empty"
+              class="quick-input"
+            />
+          </div>
+
+          <div class="quick-field">
+            <label for="qt-courier">Courier Partner</label>
+            <input
+              id="qt-courier"
+              type="text"
+              [ngModel]="quickTrackCourier()"
+              (ngModelChange)="quickTrackCourier.set($event)"
+              placeholder="e.g., BlueDart / Sequel Logistics"
+              class="quick-input"
+            />
+          </div>
+
+          <div class="quick-field">
+            <label for="qt-location">Current Location</label>
+            <input
+              id="qt-location"
+              type="text"
+              [ngModel]="quickTrackLocation()"
+              (ngModelChange)="quickTrackLocation.set($event)"
+              placeholder="e.g., Jaipur Dispatch Hub"
+              class="quick-input"
+            />
+          </div>
+
+          <div class="quick-field">
+            <label for="qt-message">Status Note / Message</label>
+            <input
+              id="qt-message"
+              type="text"
+              [ngModel]="quickTrackMessage()"
+              (ngModelChange)="quickTrackMessage.set($event)"
+              placeholder="e.g., Dispatched via insured courier"
+              class="quick-input"
+            />
+          </div>
+        </div>
+
+        <div class="quick-modal-actions">
+          <button type="button" class="btn-manage" (click)="closeQuickTrackModal()" [disabled]="isSavingQuickTrack()">
+            Cancel
+          </button>
+          <button type="button" class="btn-quick-save" (click)="submitQuickTrackUpdate()" [disabled]="isSavingQuickTrack()">
+            {{ isSavingQuickTrack() ? 'Updating...' : 'Save Status & Tracking' }}
+          </button>
+        </div>
+      }
+    </div>
+  }
+</div>

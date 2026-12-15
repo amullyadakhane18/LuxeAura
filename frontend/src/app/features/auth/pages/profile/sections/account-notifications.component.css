@@ -1,0 +1,75 @@
+.notif-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.notif-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--c-beige);
+}
+
+.notif-row:first-child {
+  padding-top: 0;
+}
+
+.notif-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.notif-title {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  color: var(--c-espresso);
+}
+
+.notif-desc {
+  font-size: 0.83rem;
+  color: var(--c-espresso-muted);
+  margin-top: 0.2rem;
+  max-width: 56ch;
+}
+
+/* Native <input type="checkbox" switch> with accent-color + focus-visible */
+.la-switch {
+  accent-color: var(--c-gold-deep);
+  width: 2.4rem;
+  height: 1.35rem;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.la-switch:focus-visible {
+  outline: 2px solid var(--c-gold-deep);
+  outline-offset: 4px;
+}
+
+.la-switch:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.whatsapp-consent-box {
+  margin-top: 1rem;
+  padding: 0.95rem 1.1rem;
+  background: var(--c-ivory);
+  border: 1px solid var(--c-beige);
+}
+
+.whatsapp-consent-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  font-size: 0.82rem;
+  color: var(--c-espresso);
+  cursor: pointer;
+}
+
+.whatsapp-consent-label input {
+  margin-top: 0.2rem;
+  accent-color: var(--c-gold-deep);
+}

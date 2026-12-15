@@ -1,0 +1,47 @@
+<div class="auth-page-shell">
+  <div class="auth-breadcrumb-strip">
+    <nav class="auth-breadcrumb-nav" aria-label="Breadcrumb">
+      <a [routerLink]="['/']" class="auth-crumb-link">Maison</a>
+      <span class="auth-crumb-sep" aria-hidden="true">/</span>
+      <span class="auth-crumb-current">{{ breadcrumbLabel }}</span>
+    </nav>
+  </div>
+
+  <section class="auth-editorial-frame" [attr.aria-label]="title || breadcrumbLabel">
+    <!-- Left Column: Curated Jewellery Visual -->
+    <aside class="auth-visual-panel" aria-label="LuxeAura Jewellery Showcase">
+      <div class="auth-visual-media">
+        <img
+          [src]="imageSrc"
+          [alt]="imageAlt"
+          class="auth-visual-img"
+          loading="eager"
+        />
+        <div class="auth-visual-scrim" aria-hidden="true"></div>
+      </div>
+
+      <div class="auth-visual-caption">
+        <span class="auth-visual-brand">LUXEAURA</span>
+        <span class="auth-visual-eyebrow">{{ visualEyebrow }}</span>
+        <p class="auth-visual-quote">{{ visualQuote }}</p>
+      </div>
+    </aside>
+
+    <!-- Right Column: Form Surface -->
+    <div class="auth-form-panel">
+      <div class="auth-form-inner">
+        <div class="auth-brand-kicker">
+          <span class="auth-kicker-line" aria-hidden="true"></span>
+          <span class="auth-kicker-text">{{ kicker }}</span>
+        </div>
+
+        <header class="auth-header">
+          <h1 class="auth-title">{{ title }}</h1>
+          <p class="auth-subtitle" *ngIf="subtitle">{{ subtitle }}</p>
+        </header>
+
+        <ng-content></ng-content>
+      </div>
+    </div>
+  </section>
+</div>

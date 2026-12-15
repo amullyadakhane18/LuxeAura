@@ -1,0 +1,524 @@
+<header class="luxury-header" [class.scrolled]="isScrolled()">
+  
+  <!-- 1. SLIM ANNOUNCEMENT BAR (TOP) -->
+  <aside class="slim-announcement-bar" role="region" aria-label="Announcement">
+    <div class="announcement-container">
+      
+      <!-- Left: Hallmark Assurance -->
+      <div class="announcement-left">
+        <span class="hallmark-symbol">✦</span>
+        <span class="hallmark-text">BIS 916 HALLMARKED GOLD · GIA CERTIFIED</span>
+      </div>
+
+      <!-- Center: Key Message -->
+      <div class="announcement-center">
+        <span class="delivery-promo">Complimentary Insured Shipping Across India</span>
+      </div>
+
+      <!-- Right: Live Gold Rate Indicator -->
+      <div class="announcement-right">
+        <span class="rate-pulse"></span>
+        <span class="rate-text">Today's 22K Gold: <strong class="rate-strong">₹7,850/g</strong></span>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- 2. PRIMARY BRAND ROW (CENTERED WORDMARK + UTILITIES + ICONS) -->
+  <div class="primary-brand-row">
+    <div class="brand-row-container">
+      
+      <!-- Mobile Hamburger Button -->
+      <button 
+        type="button" 
+        class="mobile-menu-trigger" 
+        (click)="toggleMobileMenu()" 
+        [attr.aria-expanded]="isMobileMenuOpen()"
+        aria-label="Toggle Navigation Menu">
+        <span class="hamburger-bar" [class.open]="isMobileMenuOpen()"></span>
+        <span class="hamburger-bar" [class.open]="isMobileMenuOpen()"></span>
+      </button>
+
+      <!-- Left Utility (Desktop): Currency & Salons -->
+      <div class="brand-row-left">
+        <span class="locale-indicator">INDIA (INR ₹)</span>
+        <span class="utility-pipe">|</span>
+        <button type="button" class="salon-direct-btn" (click)="openAppointment()">
+          Ateliers: New Delhi · Mumbai · Jaipur
+        </button>
+      </div>
+
+      <!-- Centered LuxeAura Wordmark -->
+      <div class="brand-center-wordmark">
+        <a [routerLink]="['/']" (click)="scrollToTop()" class="wordmark-link">
+          <span class="wordmark-main">LUXEAURA</span>
+          <span class="wordmark-tagline">HAUTE JOAILLERIE · NEW DELHI</span>
+        </a>
+      </div>
+
+      <!-- Right Action Icons: Search, Account, Wishlist, Shopping Bag -->
+      <div class="brand-row-right">
+        
+        <!-- 1. Search Icon -->
+        <button 
+          type="button" 
+          class="nav-icon-action" 
+          (click)="toggleSearch()" 
+          title="Search Jewels & Collections" 
+          aria-label="Search">
+          <svg class="action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="16.5" y1="16.5" x2="22" y2="22" />
+          </svg>
+          <span class="icon-text-desktop">Search</span>
+        </button>
+
+        <!-- 2. Account Icon -->
+        <a 
+          [routerLink]="isCustomerAuthenticated ? ['/profile'] : ['/login']" 
+          class="nav-icon-action" 
+          [title]="isCustomerAuthenticated ? 'My LuxeAura Account' : 'My Account & Client Sign In'" 
+          aria-label="Account">
+          <svg class="action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25">
+            <circle cx="12" cy="7" r="4" />
+            <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
+          </svg>
+          <span class="icon-text-desktop">Account</span>
+        </a>
+
+        <!-- 3. Wishlist Icon with Active Counter -->
+        <button 
+          type="button" 
+          class="nav-icon-action" 
+          (click)="toggleWishlistDrawer()" 
+          title="Curated Wishlist" 
+          aria-label="Wishlist">
+          <div class="badge-wrapper">
+            <svg class="action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+            </svg>
+            <span class="action-counter-badge" *ngIf="wishlistCount > 0">{{ wishlistCount }}</span>
+          </div>
+          <span class="icon-text-desktop">Wishlist</span>
+        </button>
+
+        <!-- 4. Shopping Bag Icon with Active Counter -->
+        <button 
+          type="button" 
+          class="nav-icon-action bag-action" 
+          (click)="toggleBagDrawer()" 
+          title="Shopping Bag" 
+          aria-label="Shopping Bag">
+          <div class="badge-wrapper">
+            <svg class="action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+            <span class="action-counter-badge">{{ bagCount }}</span>
+          </div>
+          <span class="icon-text-desktop">Bag</span>
+        </button>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- EXPANDABLE SEARCH SLIDE BAR -->
+  <div class="search-slide-panel" [class.open]="isSearchOpen()">
+    <div class="search-panel-container">
+      <svg class="search-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25">
+        <circle cx="11" cy="11" r="7" />
+        <line x1="16.5" y1="16.5" x2="22" y2="22" />
+      </svg>
+      <input 
+        type="text" 
+        [ngModel]="searchQuery()" 
+        (ngModelChange)="searchQuery.set($event)"
+        (keyup.enter)="onSearchSubmit()" 
+        placeholder="Search 22K Gold, Polki Chokers, Solitaire Rings, Temple Haslis, Bridal Trousseau..." 
+        class="search-input-field" 
+        aria-label="Search LuxeAura jewellery"
+      />
+      <button type="button" class="btn-search-close" (click)="toggleSearch()" aria-label="Close search">✕</button>
+    </div>
+  </div>
+
+  <!-- 3. SEPARATE NAVIGATION ROW -->
+  <nav class="secondary-nav-row" aria-label="Primary Categories">
+    <div class="nav-row-container">
+      <ul class="nav-links-list">
+        
+        <!-- Home -->
+        <li class="nav-item">
+          <a [routerLink]="['/']" (click)="scrollToTop()" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" class="menu-link">Home</a>
+        </li>
+
+        <!-- Collections with Premium Mega Dropdown -->
+        <li 
+          class="nav-item has-dropdown" 
+          (mouseenter)="openDropdown()" 
+          (mouseleave)="closeDropdown()">
+          <button 
+            type="button" 
+            class="menu-link dropdown-btn" 
+            (click)="toggleDropdown()" 
+            [attr.aria-expanded]="isCollectionsDropdownOpen()"
+            aria-haspopup="true">
+            <span>Collections</span>
+            <span class="chevron-glyph" [class.flipped]="isCollectionsDropdownOpen()">▾</span>
+          </button>
+
+          <!-- LUXURY EDITORIAL FULL-WIDTH MEGA DROPDOWN MENU -->
+          <div 
+            class="mega-dropdown-panel" 
+            [class.visible]="isCollectionsDropdownOpen()"
+            role="region"
+            aria-label="Collections Mega Menu">
+            
+            <div class="mega-menu-container">
+              <div class="mega-menu-layout">
+                
+                <!-- Left Side: Neatly Aligned Text-Based Category Columns -->
+                <div class="mega-categories-columns">
+                  <div *ngFor="let col of megaCategories" class="mega-category-column">
+                    <h4 class="mega-column-title">{{ col.title }}</h4>
+                    <ul class="mega-column-links">
+                      <li *ngFor="let item of col.items" class="mega-link-item">
+                        <a 
+                          class="mega-category-link" 
+                          (click)="navigateTo(item.targetId, $event, item.route)"
+                          tabindex="0"
+                          role="button">
+                          {{ item.name }}
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+                <!-- Right Side: Two Editorial Promotional Image Sections -->
+                <div class="mega-editorial-promos">
+                  <div 
+                    *ngFor="let promo of editorialPromos" 
+                    class="editorial-promo-item"
+                    (click)="navigateTo(promo.targetId, $event, promo.route)"
+                    tabindex="0"
+                    role="button">
+                    <div class="editorial-image-frame">
+                      <img 
+                        [src]="promo.image" 
+                        [alt]="promo.alt" 
+                        class="editorial-promo-img" 
+                        loading="lazy"
+                      />
+                    </div>
+                    <div class="editorial-promo-meta">
+                      <span class="editorial-promo-label">{{ promo.label }}</span>
+                      <h4 class="editorial-promo-title">{{ promo.title }}</h4>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+        </li>
+
+        <!-- Gold Jewellery -->
+        <li class="nav-item">
+          <a [routerLink]="['/jewellery/gold']" (click)="scrollToTop()" routerLinkActive="active" class="menu-link">Gold Jewellery</a>
+        </li>
+
+        <!-- Diamond Jewellery -->
+        <li class="nav-item">
+          <a [routerLink]="['/jewellery/diamond']" (click)="scrollToTop()" routerLinkActive="active" class="menu-link">Diamond Jewellery</a>
+        </li>
+
+        <!-- Silver Jewellery -->
+        <li class="nav-item">
+          <a [routerLink]="['/jewellery/silver']" (click)="scrollToTop()" routerLinkActive="active" class="menu-link">Silver Jewellery</a>
+        </li>
+
+        <!-- Bridal -->
+        <li class="nav-item">
+          <a [routerLink]="['/collection/best-sellers']" (click)="scrollToTop()" routerLinkActive="active" class="menu-link">Bridal</a>
+        </li>
+
+        <!-- Our Story -->
+        <li class="nav-item">
+          <a [routerLink]="['/about']" (click)="scrollToTop()" routerLinkActive="active" class="menu-link">Our Story</a>
+        </li>
+
+      </ul>
+    </div>
+  </nav>
+
+  <!-- MOBILE SLIDE DRAWER -->
+  <div class="mobile-navigation-drawer" [class.open]="isMobileMenuOpen()">
+    <div class="mobile-drawer-inner">
+      
+      <!-- Drawer Header -->
+      <div class="drawer-header-row">
+        <span class="drawer-brand-title">LUXEAURA</span>
+        <button type="button" class="drawer-btn-close" (click)="closeMobileMenu()" aria-label="Close menu">✕</button>
+      </div>
+
+      <!-- Drawer Links Matrix -->
+      <div class="drawer-links-body">
+        <ul class="drawer-menu-list">
+          
+          <li>
+            <a [routerLink]="['/']" (click)="scrollToTop()" class="drawer-main-link">Home</a>
+          </li>
+
+          <!-- Expandable Collections Accordion in Mobile -->
+          <li class="drawer-accordion-item">
+            <button 
+              type="button" 
+              class="drawer-main-link drawer-accordion-trigger" 
+              (click)="toggleMobileCollectionsAccordion()"
+              [attr.aria-expanded]="mobileCollectionsAccordionOpen()">
+              <span>Collections</span>
+              <span class="accordion-symbol">{{ mobileCollectionsAccordionOpen() ? '—' : '+' }}</span>
+            </button>
+
+            <!-- Responsive Mobile Layout with Collapsible Categories -->
+            <div class="drawer-mega-panel" *ngIf="mobileCollectionsAccordionOpen()">
+              
+              <!-- 3 Collapsible Category Groups -->
+              <div 
+                *ngFor="let col of megaCategories" 
+                class="drawer-category-group">
+                
+                <button 
+                  type="button" 
+                  class="drawer-cat-toggle-btn"
+                  (click)="toggleMobileCategory(col.title, $event)"
+                  [attr.aria-expanded]="isMobileCategoryOpen(col.title)">
+                  <span class="drawer-cat-title">{{ col.title }}</span>
+                  <span class="drawer-cat-indicator">{{ isMobileCategoryOpen(col.title) ? '−' : '+' }}</span>
+                </button>
+
+                <ul class="drawer-cat-items-list" *ngIf="isMobileCategoryOpen(col.title)">
+                  <li *ngFor="let item of col.items">
+                    <a 
+                      class="drawer-sub-link" 
+                      (click)="navigateTo(item.targetId, $event, item.route)"
+                      role="button"
+                      tabindex="0">
+                      {{ item.name }}
+                    </a>
+                  </li>
+                </ul>
+
+              </div>
+
+              <!-- Editorial Highlights in Mobile Drawer -->
+              <div class="drawer-editorial-promos">
+                <div 
+                  *ngFor="let promo of editorialPromos" 
+                  class="drawer-promo-item"
+                  (click)="navigateTo(promo.targetId, $event, promo.route)"
+                  role="button"
+                  tabindex="0">
+                  <img [src]="promo.image" [alt]="promo.alt" class="drawer-promo-img" loading="lazy" />
+                  <div class="drawer-promo-info">
+                    <span class="drawer-promo-label">{{ promo.label }}</span>
+                    <h5 class="drawer-promo-title">{{ promo.title }}</h5>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </li>
+
+          <li>
+            <a [routerLink]="['/jewellery/gold']" (click)="scrollToTop()" class="drawer-main-link">Gold Jewellery</a>
+          </li>
+
+          <li>
+            <a [routerLink]="['/jewellery/diamond']" (click)="scrollToTop()" class="drawer-main-link">Diamond Jewellery</a>
+          </li>
+
+          <li>
+            <a [routerLink]="['/jewellery/silver']" (click)="scrollToTop()" class="drawer-main-link">Silver Jewellery</a>
+          </li>
+
+          <li>
+            <a (click)="scrollToCategory('bridal-elegance')" class="drawer-main-link">Bridal</a>
+          </li>
+
+          <li>
+            <a (click)="scrollToSection('brand-story')" class="drawer-main-link">Our Story</a>
+          </li>
+
+          <li>
+            <a [routerLink]="isCustomerAuthenticated ? ['/profile'] : ['/login']" (click)="closeMobileMenu()" class="drawer-main-link">{{ isCustomerAuthenticated ? 'My Account' : 'Sign In / Account' }}</a>
+          </li>
+
+        </ul>
+
+        <!-- Drawer Footer Info -->
+        <div class="drawer-footer-actions">
+          <button type="button" class="btn-drawer-salon" (click)="openAppointment()">
+            Book Private Salon Viewing
+          </button>
+          
+          <div class="drawer-contact-info">
+            <span class="info-label">Customer Concierge</span>
+            <a href="tel:+911145678900" class="info-val">+91 (011) 4567 8900</a>
+            <span class="info-sub">New Delhi · Mumbai · Jaipur</span>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- INTERACTIVE WISHLIST DRAWER -->
+  <div class="side-drawer-backdrop" *ngIf="isWishlistDrawerOpen()" (click)="closeWishlistDrawer()">
+    <div class="side-drawer-card" (click)="$event.stopPropagation()">
+      
+      <div class="side-drawer-header">
+        <div class="drawer-title-group">
+          <span class="drawer-kicker">Curated Selection</span>
+          <h3 class="drawer-heading">Your Wishlist ({{ wishlistCount }})</h3>
+        </div>
+        <button type="button" class="drawer-close" (click)="closeWishlistDrawer()">✕</button>
+      </div>
+
+      <div class="side-drawer-body">
+        <div *ngIf="wishlistProducts.length === 0" class="drawer-empty-state">
+          <p>Your curated wishlist is currently empty.</p>
+          <button type="button" class="btn-empty-action" (click)="scrollToCategory('the-gold-edit'); closeWishlistDrawer()">
+            Explore Collections →
+          </button>
+        </div>
+
+        <ul class="wishlist-entries-list" *ngIf="wishlistProducts.length > 0">
+          <li *ngFor="let prod of wishlistProducts" class="wishlist-product-card">
+            <div class="wishlist-thumb" (click)="viewProduct(prod.id)">
+              <img [src]="prod.image" [alt]="prod.title" />
+            </div>
+            <div class="wishlist-details">
+              <span class="entry-provenance">{{ prod.karat || 'BIS 916 Hallmarked' }}</span>
+              <h4 class="entry-name" (click)="viewProduct(prod.id)">{{ prod.title }}</h4>
+              <span class="entry-price">{{ prod.formattedPrice }} INR</span>
+              <div class="wishlist-item-actions">
+                <button
+                  type="button"
+                  class="btn-wishlist-bag"
+                  [disabled]="isProductOutOfStock(prod)"
+                  (click)="moveWishlistToBag(prod)"
+                >
+                  {{ isProductOutOfStock(prod) ? 'Out of Stock' : 'Add to Bag' }}
+                </button>
+                <button type="button" class="entry-btn-remove" (click)="removeFromWishlist(prod.title)" title="Remove item">
+                  Remove
+                </button>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="side-drawer-footer" *ngIf="wishlistProducts.length > 0">
+        <a [routerLink]="['/wishlist']" (click)="closeWishlistDrawer()" class="btn-drawer-secondary-link">
+          View Full Wishlist Gallery →
+        </a>
+        <button type="button" class="btn-drawer-checkout" (click)="openAppointment(); closeWishlistDrawer()">
+          Inquire Selection with Salon Concierge
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- INTERACTIVE SHOPPING BAG DRAWER -->
+  <div class="side-drawer-backdrop" *ngIf="isBagDrawerOpen()" (click)="closeBagDrawer()">
+    <div class="side-drawer-card" (click)="$event.stopPropagation()">
+      
+      <div class="side-drawer-header">
+        <div class="drawer-title-group">
+          <span class="drawer-kicker">Shopping Bag</span>
+          <h3 class="drawer-heading">Your Bag ({{ bagCount }} Items)</h3>
+        </div>
+        <button type="button" class="drawer-close" (click)="closeBagDrawer()">✕</button>
+      </div>
+
+      <div class="side-drawer-body">
+        <div *ngIf="bagItems.length === 0" class="drawer-empty-state">
+          <p>Your shopping bag is empty.</p>
+          <button type="button" class="btn-empty-action" (click)="scrollToCategory('the-gold-edit'); closeBagDrawer()">
+            Discover Masterpieces →
+          </button>
+        </div>
+
+        <ul class="bag-items-list" *ngIf="bagItems.length > 0">
+          <li *ngFor="let item of bagItems" class="bag-item-card">
+            <div class="bag-item-thumb" (click)="viewProduct(item.product.id)">
+              <img [src]="item.product.image" [alt]="item.product.title" />
+            </div>
+            <div class="bag-item-details">
+              <span class="bag-item-purity">{{ item.product.karat }}</span>
+              <h4 class="bag-item-title" (click)="viewProduct(item.product.id)">{{ item.product.title }}</h4>
+              <span class="bag-item-size" *ngIf="item.selectedSize">Size / Variant: {{ item.selectedSize }}</span>
+              <span class="bag-item-oos" *ngIf="isProductOutOfStock(item.product)" role="status">Out of Stock — remove to proceed</span>
+              <span class="bag-item-price">{{ item.product.formattedPrice }} INR</span>
+              <div class="bag-item-actions">
+                <div class="drawer-qty-controls">
+                  <button type="button" class="btn-drawer-qty" (click)="decreaseBagQty(item)" aria-label="Decrease quantity">−</button>
+                  <span class="drawer-qty-num">{{ item.quantity }}</span>
+                  <button
+                    type="button"
+                    class="btn-drawer-qty"
+                    [disabled]="!canIncreaseBagQty(item)"
+                    (click)="increaseBagQty(item)"
+                    aria-label="Increase quantity"
+                  >＋</button>
+                </div>
+                <button type="button" class="btn-item-remove" (click)="removeItemFromBag(item.product.id, item.selectedSize)">
+                  Remove
+                </button>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="side-drawer-footer" *ngIf="bagItems.length > 0">
+        <div class="bag-summary-row">
+          <span class="summary-label">Estimated Subtotal (Incl. GST)</span>
+          <span class="summary-value">{{ bagSubtotal }}</span>
+        </div>
+        <p class="summary-note">Insured transit by Sequel Logistics · Doorstep Delivery Across India</p>
+        <a [routerLink]="['/cart']" (click)="closeBagDrawer()" class="btn-drawer-secondary-link">
+          View Full Shopping Bag & Details →
+        </a>
+        <p class="drawer-oos-warning" *ngIf="hasOutOfStockBagItems" role="alert">
+          Remove out-of-stock items before proceeding to checkout.
+        </p>
+        <a
+          *ngIf="!hasOutOfStockBagItems"
+          [routerLink]="['/checkout']"
+          (click)="closeBagDrawer()"
+          class="btn-drawer-checkout">
+          Proceed to Secure Indian Checkout →
+        </a>
+        <button
+          *ngIf="hasOutOfStockBagItems"
+          type="button"
+          disabled
+          class="btn-drawer-checkout">
+          Out of Stock Item in Bag
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</header>

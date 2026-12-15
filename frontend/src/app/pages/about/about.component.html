@@ -1,0 +1,119 @@
+<div class="about-page-wrapper">
+  
+  <div class="editorial-container">
+    
+    <!-- Preface -->
+    <div class="editorial-preface-row">
+      <nav class="editorial-breadcrumbs" aria-label="Breadcrumb">
+        <a [routerLink]="['/']" class="crumb-link">Home</a>
+        <span class="crumb-separator">/</span>
+        <span class="crumb-current">About Maison LuxeAura</span>
+      </nav>
+      <div class="preface-divider-line"></div>
+      <span class="page-edition-tag">EST. 1984 · JAIPUR ATELIERS</span>
+    </div>
+
+    <!-- Hero Header -->
+    <header class="about-hero-header">
+      <span class="editorial-kicker">Maison Heritage</span>
+      <h1 class="about-headline">The Art of Indian Haute Joaillerie</h1>
+      <p class="about-lead">
+        Four decades of rare artistry, sacred metalworking, and ethical gemstone provenance rooted in the pink sandstone courtyards of Jaipur.
+      </p>
+    </header>
+
+    <!-- Editorial Story Stage -->
+    <div class="about-narrative-grid">
+      
+      <div class="narrative-text-col">
+        <h2 class="section-title">Generations of Jaipur Karigars</h2>
+        
+        <p class="narrative-p" *ngFor="let para of story.paragraphs">
+          {{ para }}
+        </p>
+
+        <blockquote class="about-blockquote">
+          <p class="quote-body">“{{ story.quote }}”</p>
+          <cite class="quote-author">— {{ story.quoteAuthor }}</cite>
+        </blockquote>
+
+        <div class="pillars-matrix">
+          <div class="pillar-card">
+            <span class="pillar-glyph">✦</span>
+            <h3 class="pillar-title">BIS 916 Hallmarking</h3>
+            <p class="pillar-desc">Every milligram of gold undergoes laser assay certification with unique government 6-digit HUID tracking.</p>
+          </div>
+
+          <div class="pillar-card">
+            <span class="pillar-glyph">◈</span>
+            <h3 class="pillar-title">100% Conflict-Free Solitaires</h3>
+            <p class="pillar-desc">GIA and IGI certified natural diamonds adhering strictly to the Kimberley Process international charter.</p>
+          </div>
+
+          <div class="pillar-card">
+            <span class="pillar-glyph">✧</span>
+            <h3 class="pillar-title">Ancestral Kundan & Polki</h3>
+            <p class="pillar-desc">Traditional cold-setting of uncut diamonds into 24-karat pure gold foil with mineral Meenakari enamel.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="narrative-visual-col">
+        <div class="visual-stack">
+          <div class="visual-frame primary-frame">
+            <img [src]="story.mainImage" alt="LuxeAura Jaipur Master Jewelers" class="story-img" />
+            <div class="frame-tag">ATELIER ARCHIVE · 1984</div>
+          </div>
+          <div class="visual-frame secondary-frame">
+            <img [src]="story.craftImage" alt="Hand-hammering 22K gold jewellery" class="story-img" />
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Atelier Salons Section -->
+    <section class="about-salons-section">
+      <div class="salons-header">
+        <span class="editorial-kicker">Global Salons</span>
+        <h2 class="salons-title">Visit Our Private Viewing Suites</h2>
+      </div>
+
+      <div class="salons-grid">
+        <div class="salon-card">
+          <span class="salon-city">New Delhi</span>
+          <h3 class="salon-name">The Chanakya Salon</h3>
+          <p class="salon-address">Chanakyapuri Diplomatic Enclave, New Delhi 110021</p>
+          <span class="salon-hours">Tuesday – Sunday · 11:00 AM – 8:00 PM</span>
+        </div>
+
+        <div class="salon-card">
+          <span class="salon-city">Mumbai</span>
+          <h3 class="salon-name">Kala Ghoda Atelier</h3>
+          <p class="salon-address">Horniman Circle, Fort Heritage Precinct, Mumbai 400001</p>
+          <span class="salon-hours">Monday – Saturday · 11:00 AM – 7:30 PM</span>
+        </div>
+
+        <div class="salon-card">
+          <span class="salon-city">Jaipur</span>
+          <h3 class="salon-name">The Haveli Workshop</h3>
+          <p class="salon-address">Johari Bazaar Royal Quarter, Jaipur 302003</p>
+          <span class="salon-hours">By Private Appointment Only</span>
+        </div>
+      </div>
+
+      <div class="about-cta-strip">
+        <div class="cta-text">
+          <h3>Request a Private Appointment with Our Gemologists</h3>
+          <p>Experience our master creations in absolute privacy with bespoke champagne hospitality.</p>
+        </div>
+        <button type="button" class="btn-editorial-dark" (click)="openAppointment()">
+          Reserve Private Viewing
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+</div>

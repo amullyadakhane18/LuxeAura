@@ -1,0 +1,76 @@
+<div class="sec-head">
+  <div>
+    <span class="sec-kicker">Curated Selection</span>
+    <h2 class="sec-title">My Wishlist</h2>
+    <p class="sec-subtitle">
+      Pieces you have reserved in your private curation for future acquisition.
+    </p>
+  </div>
+  <div class="sec-actions" *ngIf="products.length > 0">
+    <a [routerLink]="['/wishlist']" class="la-btn la-btn-outline la-btn-sm">
+      Full Wishlist Page
+    </a>
+  </div>
+</div>
+
+<div class="wishlist-grid" *ngIf="products.length > 0; else emptyWishlist">
+  <article class="wish-card" *ngFor="let item of products">
+    <div class="wish-media" (click)="viewProduct.emit(item)">
+      <img [src]="item.image" [alt]="item.title" loading="lazy" />
+      <button
+        type="button"
+        class="wish-remove-btn"
+        (click)="$event.stopPropagation(); removeItem.emit(item)"
+        [attr.aria-label]="'Remove ' + item.title + ' from wishlist'"
+        title="Remove from Wishlist"
+      >
+        ×
+      </button>
+    </div>
+
+    <div class="wish-body">
+      <div>
+        <div class="wish-meta">
+          {{ item.category || 'Haute Joaillerie' }}
+          <span *ngIf="item.karat || item.material"> · {{ item.karat || item.material }}</span>
+        </div>
+        <h3 class="wish-title" (click)="viewProduct.emit(item)">{{ item.title }}</h3>
+        <div class="wish-price-row">
+          <span class="wish-price">{{ item.priceINR | inrCurrency }}</span>
+          <span class="wish-availability" [class.out-of-stock]="isOutOfStock(item)">
+            {{ getAvailabilityLabel(item) }}
+          </span>
+        </div>
+      </div>
+
+      <div class="wish-actions">
+        <button
+          type="button"
+          class="la-btn la-btn-primary la-btn-sm"
+          [disabled]="!canMoveToBag(item)"
+          (click)="moveToBag.emit(item)"
+        >
+          {{ isOutOfStock(item) ? 'Out of Stock' : 'Move to Bag' }}
+        </button>
+        <button type="button" class="la-btn la-btn-outline la-btn-sm" (click)="viewProduct.emit(item)">
+          View
+        </button>
+      </div>
+    </div>
+  </article>
+</div>
+
+<ng-template #emptyWishlist>
+  <div class="atelier-empty">
+    <svg class="atelier-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+    </svg>
+    <h3 class="atelier-empty-title">Your Curated Wishlist is Empty</h3>
+    <p class="atelier-empty-copy">
+      Select the heart icon on any LuxeAura creation to preserve it here for private review or future gifting.
+    </p>
+    <a [routerLink]="['/collections']" class="la-btn la-btn-primary">
+      Discover Jewellery
+    </a>
+  </div>
+</ng-template>

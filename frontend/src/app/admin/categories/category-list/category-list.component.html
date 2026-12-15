@@ -1,0 +1,227 @@
+<div class="category-list-page">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-titles">
+      <h2 class="page-title">Categories</h2>
+      <p class="page-subtitle">
+        {{ categories().length }} curated categories
+      </p>
+    </div>
+
+    <a routerLink="/admin/categories/add" class="btn-create-category">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+        <line x1="12" y1="5" x2="12" y2="19" />
+        <line x1="5" y1="12" x2="19" y2="12" />
+      </svg>
+      <span>Add Category</span>
+    </a>
+  </div>
+
+  <!-- Alerts -->
+  @if (successMessage()) {
+    <div class="alert-banner success" role="alert">
+      <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="12" r="10" />
+        <polyline points="9 12 11 14 15 10" />
+      </svg>
+      <span>{{ successMessage() }}</span>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert-banner error" role="alert">
+      <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
+      </svg>
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
+
+  <!-- Table Card -->
+  <div class="categories-card">
+    @if (isLoading()) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <span class="loading-text">Loading categories...</span>
+      </div>
+    } @else if (categories().length === 0) {
+      <div class="empty-state">
+        <span class="empty-icon" aria-hidden="true">✦</span>
+        <h3 class="empty-title">No Categories Found</h3>
+        <p class="empty-desc">Create your first jewellery category to organize your collections.</p>
+        <a routerLink="/admin/categories/add" class="btn-create-empty">+ Add Category</a>
+      </div>
+    } @else {
+      <div class="table-scroll-wrapper">
+        <table class="categories-table">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Slug</th>
+              <th>Shortcuts</th>
+              <th>Editorial</th>
+              <th>Status</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (cat of categories(); track cat._id) {
+              <tr class="category-row">
+                <!-- Thumbnail & Name -->
+                <td>
+                  <div class="category-main-cell">
+                    <div class="hero-thumb-box">
+                      <img
+                        [src]="cat.hero?.image || 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=300&q=80'"
+                        [alt]="cat.name"
+                        class="hero-thumb"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div class="category-info-col">
+                      <span class="category-name">{{ cat.name }}</span>
+                      @if (cat.hero?.subtitle) {
+                        <span class="category-hero-sub">{{ cat.hero?.subtitle }}</span>
+                      }
+                    </div>
+                  </div>
+                </td>
+
+                <!-- Slug -->
+                <td>
+                  <code class="slug-badge">{{ cat.slug }}</code>
+                </td>
+
+                <!-- Shortcuts -->
+                <td>
+                  <span class="shortcuts-count">
+                    {{ cat.shortcuts?.length || 0 }} Shortcuts
+                  </span>
+                </td>
+
+                <!-- Editorial Status -->
+                <td>
+                  @if (cat.editorialSection?.title) {
+                    <span class="editorial-active-badge">✓ Configured</span>
+                  } @else {
+                    <span class="editorial-pending-badge">— Standard</span>
+                  }
+                </td>
+
+                <!-- Status -->
+                <td>
+                  <span class="status-badge" [class.active]="cat.isActive" [class.inactive]="!cat.isActive">
+                    <span class="dot"></span>
+                    <span>{{ cat.isActive ? 'Active' : 'Inactive' }}</span>
+                  </span>
+                </td>
+
+                <!-- Actions -->
+                <td class="text-right">
+                  <div class="action-buttons-group">
+                    <a
+                      [routerLink]="['/admin/categories/edit', cat._id]"
+                      class="btn-action edit"
+                      title="Edit Category"
+                      aria-label="Edit Category"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                      </svg>
+                    </a>
+
+                    @if (cat.isActive) {
+                      <button
+                        type="button"
+                        class="btn-action delete"
+                        (click)="confirmDeactivate(cat)"
+                        title="Deactivate Category"
+                        aria-label="Deactivate Category"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                          <circle cx="12" cy="12" r="10" />
+                          <line x1="15" y1="9" x2="9" y2="15" />
+                          <line x1="9" y1="9" x2="15" y2="15" />
+                        </svg>
+                      </button>
+                    } @else {
+                      <button
+                        type="button"
+                        class="btn-action restore"
+                        (click)="reactivateCategory(cat)"
+                        title="Activate Category"
+                        aria-label="Activate Category"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                      </button>
+                    }
+
+                    <a
+                      [routerLink]="['/jewellery', cat.slug]"
+                      target="_blank"
+                      class="btn-action preview"
+                      title="Preview on Storefront"
+                      aria-label="Preview Category"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+  <!-- Deactivation Modal -->
+  @if (categoryToDeactivate()) {
+    <div class="modal-backdrop" (click)="cancelDeactivate()" aria-hidden="true"></div>
+    <div class="confirmation-modal" role="dialog" aria-labelledby="modal-title" aria-modal="true">
+      <div class="modal-header">
+        <div class="modal-icon warning">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+        </div>
+        <div>
+          <h3 id="modal-title" class="modal-title">Deactivate Category</h3>
+          <span class="modal-subtitle">Visibility Confirmation</span>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <p>
+          Are you sure you want to deactivate <strong>"{{ categoryToDeactivate()?.name }}"</strong>?
+        </p>
+        <p class="modal-note">
+          This category will be marked as inactive in storefront navigation. You can reactivate it at any time.
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" (click)="cancelDeactivate()" [disabled]="isDeactivating()">
+          Cancel
+        </button>
+        <button type="button" class="btn-confirm-delete" (click)="executeDeactivate()" [disabled]="isDeactivating()">
+          @if (isDeactivating()) {
+            <span>Deactivating...</span>
+          } @else {
+            <span>Deactivate</span>
+          }
+        </button>
+      </div>
+    </div>
+  }
+</div>

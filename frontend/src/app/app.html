@@ -1,0 +1,15 @@
+<div class="luxeaura-app">
+  <!-- Refined Luxury Navbar with Slim Announcement Bar & Separate Navigation Row -->
+  <app-navbar *ngIf="!isAdminRoute()"></app-navbar>
+
+  <main id="main-content" [class.admin-viewport]="isAdminRoute()">
+    <router-outlet></router-outlet>
+  </main>
+
+  <!-- Minimal Premium Footer -->
+  <app-footer *ngIf="!isAdminRoute()"></app-footer>
+
+  <!-- Interactive Concierge Modals -->
+  <app-appointment-modal *ngIf="!isAdminRoute()"></app-appointment-modal>
+  <app-product-modal *ngIf="!isAdminRoute()"></app-product-modal>
+</div>

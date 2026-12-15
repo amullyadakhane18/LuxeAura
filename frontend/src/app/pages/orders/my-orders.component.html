@@ -1,0 +1,207 @@
+<div class="orders-page-wrapper">
+  <div class="editorial-container">
+    <!-- Preface Strip -->
+    <div class="orders-preface-row">
+      <nav class="editorial-breadcrumbs" aria-label="Breadcrumb">
+        <a [routerLink]="['/']" class="crumb-link">Home</a>
+        <span class="crumb-separator" aria-hidden="true">/</span>
+        <a [routerLink]="['/profile']" class="crumb-link">My Account</a>
+        <span class="crumb-separator" aria-hidden="true">/</span>
+        <span class="crumb-current">My Orders</span>
+      </nav>
+      <div class="preface-divider-line" aria-hidden="true"></div>
+      <span class="orders-edition-tag">ACQUISITION ARCHIVE · MAISON LUXEAURA</span>
+    </div>
+
+    <!-- Header -->
+    <header class="orders-header-section">
+      <div>
+        <span class="editorial-kicker">Clientele Dossier</span>
+        <h1 class="orders-page-title">My Orders</h1>
+        <p class="orders-subtitle">
+          Track your LuxeAura acquisitions, insured transit updates, payment records, and order history.
+        </p>
+      </div>
+      <button
+        type="button"
+        class="btn-refresh-orders"
+        (click)="loadOrders()"
+        [disabled]="isLoading()"
+      >
+        Refresh Orders
+      </button>
+    </header>
+
+    <!-- Status Filter Pills -->
+    <div class="status-filter-bar" role="tablist" aria-label="Filter orders by status">
+      @for (status of statusFilters; track status) {
+        <button
+          type="button"
+          role="tab"
+          class="filter-pill"
+          [class.active]="selectedStatus() === status"
+          [attr.aria-selected]="selectedStatus() === status"
+          (click)="selectStatus(status)"
+        >
+          {{ status }}
+        </button>
+      }
+    </div>
+
+    <!-- Loading Skeleton -->
+    @if (isLoading()) {
+      <div class="orders-skeleton-list" aria-label="Loading orders">
+        @for (item of [1, 2, 3]; track item) {
+          <div class="order-skeleton-card">
+            <div class="skeleton-row">
+              <div class="skeleton-line w-30"></div>
+              <div class="skeleton-line w-15"></div>
+            </div>
+            <div class="skeleton-row">
+              <div class="skeleton-thumb"></div>
+              <div class="skeleton-lines-col">
+                <div class="skeleton-line w-50"></div>
+                <div class="skeleton-line w-35"></div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    } @else if (errorMessage()) {
+      <!-- Error State -->
+      <div class="orders-error-card" role="alert">
+        <p>{{ errorMessage() }}</p>
+        <button type="button" class="btn-editorial-dark" (click)="loadOrders()">
+          Retry
+        </button>
+      </div>
+    } @else if (filteredOrders().length === 0 && selectedStatus() === 'All') {
+      <!-- Empty Orders State -->
+      <div class="orders-empty-card">
+        <span class="empty-crest" aria-hidden="true">✦</span>
+        <h2>No Orders Yet</h2>
+        <p>
+          You have not placed any orders with Maison LuxeAura yet. Explore our handcrafted collections to begin.
+        </p>
+        <a [routerLink]="['/jewellery/gold']" class="btn-editorial-dark">
+          Explore Collections →
+        </a>
+      </div>
+    } @else if (filteredOrders().length === 0) {
+      <!-- Empty Filter State -->
+      <div class="orders-empty-card">
+        <h2>No {{ selectedStatus() }} Orders</h2>
+        <p>There are no orders matching the selected status filter.</p>
+        <button type="button" class="btn-editorial-outline" (click)="selectStatus('All')">
+          Show All Orders
+        </button>
+      </div>
+    } @else {
+      <!-- Orders List -->
+      <div class="orders-list">
+        @for (order of filteredOrders(); track order._id) {
+          <article class="order-card">
+            <div class="order-card-head">
+              <div class="order-id-group">
+                <span class="order-number">Order #{{ order.orderNumber }}</span>
+                <span class="order-date">Placed on {{ order.createdAt | date: 'mediumDate' }}</span>
+              </div>
+              <app-order-status-badge [order]="order"></app-order-status-badge>
+            </div>
+
+            <div class="order-card-body">
+              <div class="order-thumbs-group">
+                <div class="thumbs-stack">
+                  @for (item of order.items.slice(0, 3); track item.productId + (item.selectedSize || '')) {
+                    <img
+                      [src]="item.productImage"
+                      [alt]="item.productName"
+                      class="order-thumb"
+                    />
+                  }
+                  @if (order.items.length > 3) {
+                    <span class="more-thumbs">+{{ order.items.length - 3 }}</span>
+                  }
+                </div>
+                <div class="order-items-summary">
+                  <div class="summary-primary">
+                    {{ getItemCount(order.items) }} {{ getItemCount(order.items) === 1 ? 'Creation' : 'Creations' }}
+                  </div>
+                  <div class="summary-titles">
+                    {{ order.items[0]?.productName }}@if (order.items[0]?.selectedSize) { ({{ order.items[0].selectedSize }}) }@if (order.items.length > 1) { and {{ order.items.length - 1 }} more }
+                  </div>
+                </div>
+              </div>
+
+              <div class="order-meta-grid">
+                <div class="meta-item">
+                  <span class="meta-label">Payment</span>
+                  <span class="meta-val">{{ order.paymentMethod }} · {{ order.paymentStatus }}</span>
+                  @if (getRefundInfo(order); as refundInfo) {
+                    @if (refundInfo.state !== 'none') {
+                      <span class="meta-refund">
+                        {{ refundInfo.label }}
+                        @if (refundInfo.amount > 0) {
+                          · {{ refundInfo.amount | inrCurrency }}
+                        }
+                      </span>
+                    } @else if (order.refundStatus && order.refundStatus !== 'Not Required') {
+                      <span class="meta-refund">Refund: {{ order.refundStatus }}</span>
+                    }
+                  }
+                </div>
+                <div class="meta-item">
+                  <span class="meta-label">Total Amount</span>
+                  <span class="meta-val total">{{ order.totalAmount | inrCurrency }}</span>
+                </div>
+              </div>
+
+              <div class="order-card-actions">
+                <a [routerLink]="['/orders', order._id]" class="btn-view-details">
+                  View Details →
+                </a>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+
+      <!-- Pagination -->
+      @if (totalPages() > 1) {
+        <nav class="orders-pagination" aria-label="Orders pagination">
+          <span class="page-summary">
+            Page {{ currentPage() }} of {{ totalPages() }} · {{ totalOrders() }} order(s)
+          </span>
+          <div class="page-buttons">
+            <button
+              type="button"
+              class="page-nav-btn"
+              [disabled]="currentPage() <= 1"
+              (click)="goToPage(currentPage() - 1)"
+            >
+              Prev
+            </button>
+            @for (p of visiblePages(); track p) {
+              <button
+                type="button"
+                class="page-nav-btn"
+                [class.active]="p === currentPage()"
+                (click)="goToPage(p)"
+              >
+                {{ p }}
+              </button>
+            }
+            <button
+              type="button"
+              class="page-nav-btn"
+              [disabled]="currentPage() >= totalPages()"
+              (click)="goToPage(currentPage() + 1)"
+            >
+              Next
+            </button>
+          </div>
+        </nav>
+      }
+    }
+  </div>
+</div>

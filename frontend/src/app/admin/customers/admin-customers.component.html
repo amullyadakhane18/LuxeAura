@@ -1,0 +1,609 @@
+<div class="customers-page">
+  <!-- Page Header -->
+  <header class="page-header">
+    <div class="header-text">
+      <h2 class="page-title">Clientele Archive</h2>
+      <p class="page-subtitle">
+        Manage registered LuxeAura patrons, verification statuses, and account access.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="btn-refresh"
+      (click)="fetchStats(); fetchCustomers()"
+      [disabled]="isLoading() || isStatsLoading()"
+      title="Refresh customer directory and metrics"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        [class.spinning]="isLoading() || isStatsLoading()"
+        aria-hidden="true"
+      >
+        <polyline points="23 4 23 10 17 10" />
+        <polyline points="1 20 1 14 7 14" />
+        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+      </svg>
+      <span>Refresh</span>
+    </button>
+  </header>
+
+  <!-- Notification Banner -->
+  @if (notification(); as notice) {
+    <div
+      class="alert-banner"
+      [class.success]="notice.type === 'success'"
+      [class.error]="notice.type === 'error'"
+      [attr.role]="notice.type === 'error' ? 'alert' : 'status'"
+      aria-live="polite"
+    >
+      <div class="alert-left">
+        @if (notice.type === 'success') {
+          <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </svg>
+        } @else {
+          <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+        }
+        <span>{{ notice.text }}</span>
+      </div>
+      <button type="button" class="alert-close" (click)="dismissNotification()" aria-label="Dismiss notification">
+        ✕
+      </button>
+    </div>
+  }
+
+  <!-- Statistics Cards -->
+  <section class="stats-section" aria-label="Customer Statistics">
+    @if (isStatsLoading()) {
+      <div class="stats-grid-skeleton">
+        @for (i of [1, 2, 3, 4, 5]; track i) {
+          <div class="skeleton-card">
+            <div class="skeleton-line line-small"></div>
+            <div class="skeleton-line line-large"></div>
+            <div class="skeleton-line line-med"></div>
+          </div>
+        }
+      </div>
+    } @else {
+      @if (statsError()) {
+        <div class="alert-banner error" role="alert">
+          <div class="alert-left">
+            <span>{{ statsError() }}</span>
+          </div>
+          <button type="button" class="btn-retry-inline" (click)="fetchStats()">Retry</button>
+        </div>
+      }
+      <div class="stats-grid">
+        <app-admin-stat-card
+          title="Total Customers"
+          [value]="stats().totalCustomers"
+          icon="users"
+          subtitle="Registered patrons"
+          accent="gold"
+        />
+        <app-admin-stat-card
+          title="Active Customers"
+          [value]="stats().activeCustomers"
+          icon="check-circle"
+          subtitle="Enabled accounts"
+          accent="emerald"
+        />
+        <app-admin-stat-card
+          title="Inactive Customers"
+          [value]="stats().inactiveCustomers"
+          icon="pause-circle"
+          subtitle="Suspended accounts"
+          accent="rose"
+        />
+        <app-admin-stat-card
+          title="Verified Customers"
+          [value]="stats().verifiedCustomers"
+          icon="shield-check"
+          subtitle="Email confirmed"
+          accent="slate"
+        />
+        <app-admin-stat-card
+          title="Unverified Customers"
+          [value]="stats().unverifiedCustomers"
+          icon="shield-alert"
+          subtitle="Pending verification"
+          accent="amber"
+        />
+      </div>
+    }
+  </section>
+
+  <!-- Search & Filters Toolbar -->
+  <section class="filter-toolbar" aria-label="Search and Filter Customers">
+    <form class="search-field-wrap" (ngSubmit)="onSearchSubmit()">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <circle cx="11" cy="11" r="8" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg>
+      <input
+        type="search"
+        class="search-input"
+        placeholder="Search by name, email or mobile..."
+        aria-label="Search customers by name, email, or mobile"
+        [ngModel]="searchTerm()"
+        (ngModelChange)="onSearchInput($event)"
+        name="customerSearch"
+      />
+      @if (searchTerm()) {
+        <button
+          type="button"
+          class="clear-search-btn"
+          (click)="clearSearch()"
+          aria-label="Clear search"
+        >
+          Clear
+        </button>
+      }
+    </form>
+
+    <div class="filter-pills" role="group" aria-label="Filter customers">
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="activeFilter() === 'all'"
+        (click)="applyQuickFilter('all')"
+      >
+        All
+      </button>
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="activeFilter() === 'active'"
+        (click)="applyQuickFilter('active')"
+      >
+        Active
+      </button>
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="activeFilter() === 'inactive'"
+        (click)="applyQuickFilter('inactive')"
+      >
+        Inactive
+      </button>
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="activeFilter() === 'verified'"
+        (click)="applyQuickFilter('verified')"
+      >
+        Verified
+      </button>
+      <button
+        type="button"
+        class="filter-pill"
+        [class.active]="activeFilter() === 'unverified'"
+        (click)="applyQuickFilter('unverified')"
+      >
+        Unverified
+      </button>
+    </div>
+  </section>
+
+  <!-- Table / Error / Empty / Loading States -->
+  @if (errorMessage()) {
+    <div class="state-card error-state" role="alert">
+      <svg class="state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
+      </svg>
+      <h3 class="state-title">Unable to Load Customers</h3>
+      <p class="state-desc">{{ errorMessage() }}</p>
+      <button type="button" class="btn-primary-atelier" (click)="fetchCustomers()">Try Again</button>
+    </div>
+  } @else if (isLoading()) {
+    <div class="table-skeleton-card" aria-busy="true" aria-label="Loading customers">
+      @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+        <div class="skeleton-table-row"></div>
+      }
+    </div>
+  } @else if (customers().length === 0) {
+    <div class="state-card empty-state">
+      <svg class="state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </svg>
+      <h3 class="state-title">No Patrons Found</h3>
+      <p class="state-desc">
+        @if (searchTerm() || activeFilter() !== 'all') {
+          No customer records match your current search or filter criteria.
+        } @else {
+          There are currently no registered customers in the database.
+        }
+      </p>
+      @if (searchTerm() || activeFilter() !== 'all') {
+        <button type="button" class="btn-secondary-atelier" (click)="resetAllFilters()">
+          Reset Filters
+        </button>
+      }
+    </div>
+  } @else {
+    <div class="table-card">
+      <div
+        tabindex="0"
+        role="region"
+        aria-labelledby="customers-table-caption"
+        class="table-wrapper"
+      >
+        <table class="customers-table">
+          <caption id="customers-table-caption" class="sr-only">
+            LuxeAura Registered Customer Directory
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Customer Name</th>
+              <th scope="col">Email</th>
+              <th scope="col">Mobile</th>
+              <th scope="col">Email Verification</th>
+              <th scope="col">Mobile Verification</th>
+              <th scope="col">Account Status</th>
+              <th scope="col">Registration Date</th>
+              <th scope="col" class="actions-col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (customer of customers(); track customer._id) {
+              <tr>
+                <th scope="row" class="customer-name-cell">
+                  <div class="customer-identity">
+                    <span class="avatar-circle" aria-hidden="true">
+                      {{ getInitials(customer.name) }}
+                    </span>
+                    <div class="identity-meta">
+                      <span class="customer-name">{{ customer.name }}</span>
+                      <span class="customer-id-sub">#{{ customer._id.slice(-6).toUpperCase() }}</span>
+                    </div>
+                  </div>
+                </th>
+                <td class="cell-email" data-label="Email">
+                  <span class="cell-value truncate-text" [title]="customer.email">
+                    {{ customer.email }}
+                  </span>
+                </td>
+                <td class="cell-mobile" data-label="Mobile">
+                  <span class="cell-value">{{ customer.mobile || '—' }}</span>
+                </td>
+                <td data-label="Email Verification">
+                  <span
+                    class="status-badge"
+                    [class.badge-verified]="customer.isEmailVerified"
+                    [class.badge-unverified]="!customer.isEmailVerified"
+                  >
+                    <span class="badge-dot" aria-hidden="true"></span>
+                    {{ customer.isEmailVerified ? 'Verified' : 'Unverified' }}
+                  </span>
+                </td>
+                <td data-label="Mobile Verification">
+                  <span
+                    class="status-badge"
+                    [class.badge-verified]="customer.isMobileVerified"
+                    [class.badge-unverified]="!customer.isMobileVerified"
+                  >
+                    <span class="badge-dot" aria-hidden="true"></span>
+                    {{ customer.isMobileVerified ? 'Verified' : 'Unverified' }}
+                  </span>
+                </td>
+                <td data-label="Account Status">
+                  <span
+                    class="status-badge"
+                    [class.badge-active]="customer.isActive"
+                    [class.badge-inactive]="!customer.isActive"
+                  >
+                    <span class="badge-dot" aria-hidden="true"></span>
+                    {{ customer.isActive ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+                <td class="cell-date" data-label="Registration Date">
+                  {{ customer.createdAt | date: 'dd MMM yyyy' }}
+                </td>
+                <td class="actions-cell" data-label="Actions">
+                  <div class="row-actions">
+                    <button
+                      type="button"
+                      class="btn-action view"
+                      (click)="openCustomerDetails(customer)"
+                      [attr.aria-label]="'View details for ' + customer.name"
+                    >
+                      View
+                    </button>
+                    @if (customer.isActive) {
+                      <button
+                        type="button"
+                        class="btn-action deactivate"
+                        (click)="openStatusConfirmation(customer, false)"
+                        [attr.aria-label]="'Deactivate ' + customer.name"
+                      >
+                        Deactivate
+                      </button>
+                    } @else {
+                      <button
+                        type="button"
+                        class="btn-action activate"
+                        (click)="openStatusConfirmation(customer, true)"
+                        [attr.aria-label]="'Activate ' + customer.name"
+                      >
+                        Activate
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination Footer -->
+      <footer class="pagination-bar" aria-label="Customer table pagination">
+        <div class="pagination-info">
+          Showing <strong>{{ paginationRange().start }}</strong>–<strong>{{ paginationRange().end }}</strong>
+          of <strong>{{ totalCustomers() }}</strong> {{ totalCustomers() === 1 ? 'patron' : 'patrons' }}
+        </div>
+
+        <div class="pagination-controls">
+          <label class="page-size-label">
+            <span>Rows:</span>
+            <select
+              class="page-size-select"
+              [ngModel]="pageSize()"
+              (ngModelChange)="onPageSizeChange($event)"
+              aria-label="Records per page"
+            >
+              @for (size of pageSizeOptions; track size) {
+                <option [value]="size">{{ size }}</option>
+              }
+            </select>
+          </label>
+
+          <nav class="page-buttons" aria-label="Page navigation">
+            <button
+              type="button"
+              class="page-btn"
+              [disabled]="currentPage() <= 1"
+              (click)="goToPage(currentPage() - 1)"
+              aria-label="Previous page"
+            >
+              ‹ Prev
+            </button>
+
+            @for (page of visiblePages(); track page; let idx = $index) {
+              @if (idx > 0 && page - visiblePages()[idx - 1] > 1) {
+                <span class="page-ellipsis" aria-hidden="true">…</span>
+              }
+              <button
+                type="button"
+                class="page-btn"
+                [class.active]="page === currentPage()"
+                [attr.aria-current]="page === currentPage() ? 'page' : null"
+                (click)="goToPage(page)"
+              >
+                {{ page }}
+              </button>
+            }
+
+            <button
+              type="button"
+              class="page-btn"
+              [disabled]="currentPage() >= totalPages()"
+              (click)="goToPage(currentPage() + 1)"
+              aria-label="Next page"
+            >
+              Next ›
+            </button>
+          </nav>
+        </div>
+      </footer>
+    </div>
+  }
+</div>
+
+<!-- Customer Details Native Modal Dialog -->
+<dialog
+  #detailsDialog
+  class="atelier-dialog details-dialog"
+  closedby="any"
+  aria-labelledby="customer-detail-title"
+  (close)="onDetailsDialogClose()"
+>
+  <div class="dialog-surface">
+    <div class="dialog-header">
+      <div>
+        <span class="dialog-kicker">Patron Dossier</span>
+        <h1 id="customer-detail-title" class="dialog-title">
+          {{ selectedCustomer()?.name || 'Customer Details' }}
+        </h1>
+      </div>
+      <button
+        type="button"
+        class="dialog-close-btn"
+        (click)="closeDetailsDialog()"
+        aria-label="Close customer details"
+        autofocus
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="dialog-body">
+      @if (isDetailsLoading()) {
+        <div class="details-loading" aria-busy="true">
+          <div class="skeleton-line line-large"></div>
+          <div class="skeleton-line line-med"></div>
+          <div class="skeleton-line line-small"></div>
+        </div>
+      } @else if (detailsError()) {
+        <div class="details-error" role="alert">
+          <p>{{ detailsError() }}</p>
+          <button type="button" class="btn-secondary-atelier" (click)="retryCustomerDetails()">
+            Retry
+          </button>
+        </div>
+      } @else if (selectedCustomer(); as patron) {
+        <div class="patron-summary-band">
+          <div class="patron-avatar-lg" aria-hidden="true">{{ getInitials(patron.name) }}</div>
+          <div class="patron-summary-meta">
+            <div class="patron-name-lg">{{ patron.name }}</div>
+            <div class="patron-id-full">ID: {{ patron._id }}</div>
+          </div>
+          <span
+            class="status-badge"
+            [class.badge-active]="patron.isActive"
+            [class.badge-inactive]="!patron.isActive"
+          >
+            <span class="badge-dot" aria-hidden="true"></span>
+            {{ patron.isActive ? 'Active Account' : 'Inactive Account' }}
+          </span>
+        </div>
+
+        <dl class="dossier-grid">
+          <div class="dossier-item">
+            <dt>Email Address</dt>
+            <dd>{{ patron.email }}</dd>
+          </div>
+          <div class="dossier-item">
+            <dt>Mobile Number</dt>
+            <dd>{{ patron.mobile || 'Not provided' }}</dd>
+          </div>
+          <div class="dossier-item">
+            <dt>Email Verification</dt>
+            <dd>
+              <span
+                class="status-badge"
+                [class.badge-verified]="patron.isEmailVerified"
+                [class.badge-unverified]="!patron.isEmailVerified"
+              >
+                <span class="badge-dot" aria-hidden="true"></span>
+                {{ patron.isEmailVerified ? 'Verified' : 'Unverified' }}
+              </span>
+            </dd>
+          </div>
+          <div class="dossier-item">
+            <dt>Mobile Verification</dt>
+            <dd>
+              <span
+                class="status-badge"
+                [class.badge-verified]="patron.isMobileVerified"
+                [class.badge-unverified]="!patron.isMobileVerified"
+              >
+                <span class="badge-dot" aria-hidden="true"></span>
+                {{ patron.isMobileVerified ? 'Verified' : 'Unverified' }}
+              </span>
+            </dd>
+          </div>
+          <div class="dossier-item">
+            <dt>Registration Date</dt>
+            <dd>{{ patron.createdAt | date: 'dd MMM yyyy, hh:mm a' }}</dd>
+          </div>
+          <div class="dossier-item">
+            <dt>Last Updated</dt>
+            <dd>{{ patron.updatedAt | date: 'dd MMM yyyy, hh:mm a' }}</dd>
+          </div>
+        </dl>
+      }
+    </div>
+
+    @if (selectedCustomer(); as patron) {
+      <div class="dialog-footer">
+        <button type="button" class="btn-secondary-atelier" (click)="closeDetailsDialog()">
+          Close
+        </button>
+        @if (!isDetailsLoading() && !detailsError()) {
+          @if (patron.isActive) {
+            <button
+              type="button"
+              class="btn-danger-atelier"
+              (click)="openStatusConfirmation(patron, false)"
+            >
+              Deactivate Account
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="btn-emerald-atelier"
+              (click)="openStatusConfirmation(patron, true)"
+            >
+              Activate Account
+            </button>
+          }
+        }
+      </div>
+    }
+  </div>
+</dialog>
+
+<!-- Activate / Deactivate Confirmation Native Modal Dialog -->
+<dialog
+  #confirmDialog
+  class="atelier-dialog confirm-dialog"
+  aria-labelledby="confirm-status-title"
+  (close)="onConfirmDialogClose()"
+>
+  <div class="dialog-surface">
+    <div class="dialog-header">
+      <div>
+        <span class="dialog-kicker">Account Access Control</span>
+        <h1 id="confirm-status-title" class="dialog-title">
+          {{ targetActiveState() ? 'Activate Customer Account?' : 'Deactivate Customer Account?' }}
+        </h1>
+      </div>
+    </div>
+
+    <div class="dialog-body">
+      @if (customerPendingStatusChange(); as target) {
+        <p class="confirm-copy">
+          @if (targetActiveState()) {
+            You are about to restore boutique access for <strong>{{ target.name }}</strong>
+            ({{ target.email }}). They will be able to sign in and place orders again.
+          } @else {
+            You are about to deactivate <strong>{{ target.name }}</strong>
+            ({{ target.email }}). They will be restricted from signing in until reactivated.
+          }
+        </p>
+      }
+    </div>
+
+    <div class="dialog-footer">
+      <button
+        type="button"
+        class="btn-secondary-atelier"
+        (click)="cancelStatusConfirmation()"
+        [disabled]="isUpdatingStatus()"
+        autofocus
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        [class]="targetActiveState() ? 'btn-emerald-atelier' : 'btn-danger-atelier'"
+        (click)="confirmStatusUpdate()"
+        [disabled]="isUpdatingStatus()"
+      >
+        @if (isUpdatingStatus()) {
+          Updating…
+        } @else {
+          {{ targetActiveState() ? 'Confirm Activation' : 'Confirm Deactivation' }}
+        }
+      </button>
+    </div>
+  </div>
+</dialog>

@@ -1,0 +1,156 @@
+<div class="payment-result-wrapper">
+  <div class="editorial-container">
+    @if (isLoading()) {
+      <div class="result-card result-loading-card" role="status" aria-live="polite">
+        <div class="loading-spinner" aria-hidden="true"></div>
+        <span class="editorial-kicker">Verifying Payment</span>
+        <h1 class="result-title">Confirming Status with Maison LuxeAura</h1>
+        <p class="result-subtitle">
+          Please wait while we verify your payment status directly with our backend.
+        </p>
+      </div>
+    } @else if (errorMessage()) {
+      <div class="result-card result-error-card" role="alert">
+        <div class="status-badge-circle failed" aria-hidden="true">!</div>
+        <span class="editorial-kicker">Verification Unavailable</span>
+        <h1 class="result-title">Unable to Verify Payment Status</h1>
+        <p class="result-subtitle">{{ errorMessage() }}</p>
+        <div class="result-actions">
+          @if (orderId()) {
+            <button type="button" class="btn-editorial-dark" (click)="refreshStatus()">
+              Retry Verification
+            </button>
+          }
+          <a [routerLink]="['/orders']" class="btn-editorial-outline">View My Orders</a>
+          <a [routerLink]="['/']" class="btn-editorial-link">Return Home</a>
+        </div>
+      </div>
+    } @else if (order(); as ord) {
+      <div class="result-card">
+        @switch (verifiedView()) {
+          @case ('paid') {
+            <div class="result-header">
+              <div class="status-badge-circle paid" aria-hidden="true">✓</div>
+              <span class="editorial-kicker">Payment Verified</span>
+              <h1 class="result-title">Thank You — Payment Confirmed</h1>
+              <p class="result-subtitle">
+                Your payment for order <strong>#{{ ord.orderNumber }}</strong> has been verified by Maison LuxeAura.
+              </p>
+            </div>
+          }
+          @case ('failed') {
+            <div class="result-header">
+              <div class="status-badge-circle failed" aria-hidden="true">✕</div>
+              @if (ord.orderStatus === 'Cancelled' && ord.latePaymentReview?.flagged) {
+                <span class="editorial-kicker">Refund Review Initiated</span>
+                <h1 class="result-title">Payment Received After Cancellation</h1>
+                <p class="result-subtitle">
+                  Your online payment for order <strong>#{{ ord.orderNumber }}</strong> was received, however this order was already cancelled.
+                  An automatic refund review ({{ ord.refundStatus || 'Pending' }}) has been opened.
+                </p>
+              } @else {
+                <span class="editorial-kicker">Payment Unsuccessful</span>
+                <h1 class="result-title">Payment Could Not Be Completed</h1>
+                <p class="result-subtitle">
+                  Order <strong>#{{ ord.orderNumber }}</strong> has not been charged.
+                  @if (reasonDescription()) {
+                    {{ reasonDescription() }}
+                  } @else {
+                    You may retry your payment below or review your order in My Orders.
+                  }
+                </p>
+              }
+            </div>
+          }
+          @case ('refunded') {
+            <div class="result-header">
+              <div class="status-badge-circle pending" aria-hidden="true">↺</div>
+              <span class="editorial-kicker">Payment Refunded</span>
+              <h1 class="result-title">Order Payment Refunded</h1>
+              <p class="result-subtitle">
+                Order <strong>#{{ ord.orderNumber }}</strong> is marked as <strong>Refunded</strong>.
+              </p>
+            </div>
+          }
+          @default {
+            <div class="result-header">
+              <div class="status-badge-circle pending" aria-hidden="true">⏳</div>
+              <span class="editorial-kicker">Verification Pending</span>
+              <h1 class="result-title">Payment Not Yet Confirmed</h1>
+              <p class="result-subtitle">
+                Order <strong>#{{ ord.orderNumber }}</strong> currently has payment status <strong>{{ ord.paymentStatus }}</strong>.
+                @if (reasonDescription()) {
+                  {{ reasonDescription() }}
+                }
+              </p>
+            </div>
+          }
+        }
+
+        @if (retryError()) {
+          <div class="result-alert-banner" role="alert">
+            {{ retryError() }}
+          </div>
+        }
+
+        <div class="meta-strip">
+          <div class="meta-cell">
+            <span class="meta-label">Order Number</span>
+            <span class="meta-value">#{{ ord.orderNumber }}</span>
+          </div>
+          <div class="meta-cell">
+            <span class="meta-label">Order Status</span>
+            <app-order-status-badge [order]="ord"></app-order-status-badge>
+          </div>
+          <div class="meta-cell">
+            <span class="meta-label">Payment Method</span>
+            <span class="meta-value">{{ ord.paymentMethod }}</span>
+          </div>
+          <div class="meta-cell">
+            <span class="meta-label">Verified Payment Status</span>
+            <app-order-status-badge [status]="ord.paymentStatus"></app-order-status-badge>
+          </div>
+        </div>
+
+        <div class="amount-summary-row">
+          <span class="amount-label">Verified Order Total</span>
+          <span class="amount-value">{{ ord.totalAmount | inrCurrency }}</span>
+        </div>
+
+        <div class="result-actions">
+          @if (canRetryPayment()) {
+            <button
+              type="button"
+              class="btn-editorial-dark"
+              [disabled]="isRetrying()"
+              (click)="retryPayment()"
+            >
+              @if (isRetrying()) {
+                <span>Opening Razorpay...</span>
+              } @else {
+                <span>Retry Payment · {{ ord.totalAmount | inrCurrency }}</span>
+              }
+            </button>
+          }
+
+          @if (verifiedView() === 'pending') {
+            <button
+              type="button"
+              class="btn-editorial-outline"
+              (click)="refreshStatus()"
+            >
+              Refresh Status
+            </button>
+          }
+
+          <a [routerLink]="['/orders', ord._id]" class="btn-editorial-outline">
+            View Order Details →
+          </a>
+          <a [routerLink]="['/orders']" class="btn-editorial-link">
+            My Orders
+          </a>
+        </div>
+      </div>
+    }
+  </div>
+</div>

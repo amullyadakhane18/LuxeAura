@@ -1,0 +1,119 @@
+<article 
+  class="editorial-product-card" 
+  (click)="openProductDetail()" 
+  [attr.aria-label]="product.title">
+  
+  <!-- Image Frame with Aspect Ratio 3:4 -->
+  <div class="product-media-frame">
+    
+    <!-- Relevant Luxury Badges (Only when present) -->
+    <div class="card-badge-container" *ngIf="isOutOfStock || product.badge || product.isEditorial || product.isEditorialChoice">
+      <span class="card-badge badge-out-of-stock" *ngIf="isOutOfStock">
+        Out of Stock
+      </span>
+      <span class="card-badge badge-editorial" *ngIf="!isOutOfStock && (product.isEditorial || product.isEditorialChoice) && !product.badge">
+        {{ product.editorialTag || 'Editorial Choice' }}
+      </span>
+      <span class="card-badge badge-bestseller" *ngIf="!isOutOfStock && product.badge === 'Bestseller'">
+        Bestseller
+      </span>
+      <span class="card-badge badge-new" *ngIf="!isOutOfStock && product.badge === 'New Arrival'">
+        New Arrival
+      </span>
+      <span class="card-badge badge-piece-unique" *ngIf="!isOutOfStock && product.badge === 'Pièce Unique'">
+        Pièce Unique
+      </span>
+      <span class="card-badge badge-limited" *ngIf="!isOutOfStock && product.badge === 'Limited Edition'">
+        Limited Edition
+      </span>
+    </div>
+
+    <!-- Small Minimal Wishlist Button -->
+    <button 
+      type="button" 
+      class="card-wishlist-btn" 
+      (click)="toggleWishlist($event)"
+      [class.wishlisted]="isWishlisted()"
+      [attr.aria-label]="isWishlisted() ? 'Remove from Wishlist' : 'Add to Wishlist'"
+      [title]="isWishlisted() ? 'Remove from Wishlist' : 'Add to Wishlist'">
+      <svg class="heart-icon" viewBox="0 0 24 24" [attr.fill]="isWishlisted() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.25">
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+      </svg>
+    </button>
+
+    <!-- Subtle Image Hover Effect (Primary + Secondary) -->
+    <div class="image-flipper-box">
+      <img 
+        [src]="product.image" 
+        [alt]="product.title" 
+        class="img-primary" 
+        loading="lazy"
+      />
+      <img 
+        *ngIf="product.secondaryImage" 
+        [src]="product.secondaryImage" 
+        [alt]="product.title + ' detail'" 
+        class="img-secondary" 
+        loading="lazy"
+      />
+    </div>
+
+    <!-- Understated Hover Action Bar -->
+    <div class="card-hover-action-bar">
+      <button 
+        type="button" 
+        class="hover-action-btn hover-add-bag" 
+        [disabled]="isUnavailable || isMaxStockInBag"
+        [attr.aria-label]="isOutOfStock ? product.title + ' is out of stock' : (isMaxStockInBag ? 'Maximum available stock already in bag' : 'Add ' + product.title + ' to bag')"
+        (click)="addToBag($event)">
+        <span>{{ isOutOfStock ? 'Out of Stock' : (isUnavailable ? 'Unavailable' : (isMaxStockInBag ? 'Max in Bag' : 'Add to Bag')) }}</span>
+        <span class="action-glyph" *ngIf="!isUnavailable && !isMaxStockInBag">＋</span>
+      </button>
+      <span class="hover-action-pipe">·</span>
+      <button 
+        type="button" 
+        class="hover-action-btn hover-view-detail" 
+        (click)="openProductDetail()">
+        <span>Explore</span>
+        <span class="action-glyph">→</span>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Product Card Typography & Pricing -->
+  <div class="product-card-meta">
+    
+    <div class="meta-preface" *ngIf="showSubcategory">
+      <span class="category-tag" *ngIf="product.category">{{ product.category }}</span>
+      <span class="meta-dot" *ngIf="product.category && (product.karat || product.material)">·</span>
+      <span class="karat-tag">{{ product.karat || product.material }}</span>
+      <span class="meta-dot" *ngIf="product.subCategory">·</span>
+      <span class="subcategory-tag" *ngIf="product.subCategory">{{ product.subCategory }}</span>
+    </div>
+
+    <h3 class="product-card-title">
+      {{ product.title }}
+    </h3>
+
+    <p class="product-card-gemstone" *ngIf="product.gemstone">
+      {{ product.gemstone }}
+    </p>
+
+    <div class="product-card-pricing">
+      <div class="price-stack">
+        <span class="price-val">₹{{ product.priceINR.toLocaleString('en-IN') }}</span>
+        <span class="price-curr">INR</span>
+      </div>
+      <span
+        class="availability-status"
+        [class.status-salon]="product.availability === 'Available in Salon'"
+        [class.status-out-of-stock]="isOutOfStock"
+      >
+        {{ availabilityText }}
+      </span>
+    </div>
+
+  </div>
+
+</article>

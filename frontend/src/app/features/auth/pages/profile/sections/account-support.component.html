@@ -1,0 +1,97 @@
+<div class="sec-head">
+  <div>
+    <span class="sec-kicker">Private Concierge</span>
+    <h2 class="sec-title">Help &amp; Support</h2>
+    <p class="sec-subtitle">
+      Dedicated assistance for your orders, hallmark certifications, returns, and salon appointments.
+    </p>
+  </div>
+</div>
+
+<!-- Support Categories -->
+<div class="support-categories">
+  <div class="support-cat-card">
+    <div>
+      <div class="field-label" style="color: var(--c-gold-deep); margin-bottom: 0.35rem;">Order Assistance</div>
+      <h3 class="support-cat-title">Tracking &amp; Delivery</h3>
+      <p class="support-cat-copy">
+        Inspect armoured courier progress, invoices, or delivery address updates.
+      </p>
+    </div>
+    <button type="button" class="la-btn la-btn-outline la-btn-sm" (click)="navigate.emit('orders')">
+      Go to My Orders
+    </button>
+  </div>
+
+  <div class="support-cat-card">
+    <div>
+      <div class="field-label" style="color: var(--c-gold-deep); margin-bottom: 0.35rem;">Returns &amp; Exchanges</div>
+      <h3 class="support-cat-title">14-Day Policy</h3>
+      <p class="support-cat-copy">
+        Review insured return eligibility, certificate requirements, and exchange timelines.
+      </p>
+    </div>
+    <a [routerLink]="['/shipping-and-returns']" class="la-btn la-btn-outline la-btn-sm">
+      Shipping &amp; Returns
+    </a>
+  </div>
+
+  <div class="support-cat-card">
+    <div>
+      <div class="field-label" style="color: var(--c-gold-deep); margin-bottom: 0.35rem;">Direct Concierge</div>
+      <h3 class="support-cat-title">Salons &amp; Gemologists</h3>
+      <p class="support-cat-copy">
+        Speak with our New Delhi, Mumbai, or Jaipur ateliers for bespoke guidance.
+      </p>
+    </div>
+    <a [routerLink]="['/contact']" class="la-btn la-btn-outline la-btn-sm">
+      Contact Concierge
+    </a>
+  </div>
+</div>
+
+<!-- Concierge Contact Strip -->
+<div class="atelier-panel" style="margin-bottom: 1.5rem;">
+  <div class="panel-head">
+    <h3 class="panel-title">Maison Contact Details</h3>
+  </div>
+  <div class="form-grid-3">
+    <div>
+      <div class="field-label">Concierge Desk</div>
+      <p style="font-size: 0.9rem; color: var(--c-espresso); margin-top: 0.25rem;">concierge&#64;luxeaura.com</p>
+    </div>
+    <div>
+      <div class="field-label">Telephone</div>
+      <p style="font-size: 0.9rem; color: var(--c-espresso); margin-top: 0.25rem;">+91 (011) 4567 8900</p>
+    </div>
+    <div>
+      <div class="field-label">Flagship Salons</div>
+      <p style="font-size: 0.9rem; color: var(--c-espresso); margin-top: 0.25rem;">New Delhi · Mumbai · Jaipur</p>
+    </div>
+  </div>
+</div>
+
+<!-- FAQ Accordion -->
+<div class="atelier-panel">
+  <div class="panel-head">
+    <h3 class="panel-title">Frequently Asked Questions</h3>
+    <a [routerLink]="['/faq']" class="panel-link">Full FAQ Page</a>
+  </div>
+
+  <div class="faq-list">
+    <div class="faq-item" *ngFor="let item of faqs; let i = index">
+      <button
+        type="button"
+        class="faq-trigger"
+        (click)="toggleFaq(i)"
+        [attr.aria-expanded]="expandedIndex() === i"
+      >
+        <span>{{ item.question }}</span>
+        <span class="faq-glyph" aria-hidden="true">{{ expandedIndex() === i ? '−' : '+' }}</span>
+      </button>
+      <div class="faq-answer" *ngIf="expandedIndex() === i">
+        {{ item.answer }}
+      </div>
+    </div>
+  </div>
+</div>

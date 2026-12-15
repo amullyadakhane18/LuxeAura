@@ -1,0 +1,186 @@
+<div class="contact-page-wrapper">
+  
+  <div class="editorial-container">
+    
+    <!-- Preface -->
+    <div class="editorial-preface-row">
+      <nav class="editorial-breadcrumbs" aria-label="Breadcrumb">
+        <a [routerLink]="['/']" class="crumb-link">Home</a>
+        <span class="crumb-separator">/</span>
+        <span class="crumb-current">Customer Concierge & Contact</span>
+      </nav>
+      <div class="preface-divider-line"></div>
+      <span class="page-edition-tag">MAISON LUXEAURA SALONS</span>
+    </div>
+
+    <!-- Header Section -->
+    <header class="contact-header">
+      <span class="editorial-kicker">Client Inquiries</span>
+      <h1 class="contact-title">Contact Customer Concierge</h1>
+      <p class="contact-subtitle">
+        Whether inquiring about a rare heirloom, scheduling a private salon presentation, or requesting a bespoke bridal commission, our gemologists are at your service.
+      </p>
+    </header>
+
+    <!-- Two-Column Contact Layout -->
+    <div class="contact-grid">
+      
+      <!-- LEFT: Interactive Concierge Form -->
+      <div class="contact-form-column">
+        
+        <div *ngIf="isSubmitted()" class="contact-success-card">
+          <span class="success-glyph">✦</span>
+          <h2 class="success-heading">Inquiry Received with Distinction</h2>
+          <p class="success-text">
+            Thank you for reaching out to Maison LuxeAura. Our private salon concierge will contact you within 24 hours to assist with your request.
+          </p>
+          <button type="button" class="btn-editorial-dark" (click)="resetForm()">
+            Submit Another Inquiry
+          </button>
+        </div>
+
+        <form [formGroup]="contactForm" (ngSubmit)="onSubmit()" class="contact-form-box" *ngIf="!isSubmitted()">
+          <h2 class="form-heading">Send an Inquiry</h2>
+
+          <div class="form-row-pair">
+            
+            <!-- Full Name -->
+            <div class="form-group" [class.has-error]="nameControl?.invalid && (nameControl?.touched || nameControl?.dirty)">
+              <label for="c-name" class="form-label">Full Name *</label>
+              <input 
+                id="c-name" 
+                type="text" 
+                formControlName="name" 
+                placeholder="e.g. Maharani Gayatri Devi" 
+                class="form-input" 
+              />
+              <span class="form-error" *ngIf="nameControl?.invalid && (nameControl?.touched || nameControl?.dirty)">
+                Please enter your full name.
+              </span>
+            </div>
+
+            <!-- Email Address -->
+            <div class="form-group" [class.has-error]="emailControl?.invalid && (emailControl?.touched || emailControl?.dirty)">
+              <label for="c-email" class="form-label">Email Address *</label>
+              <input 
+                id="c-email" 
+                type="email" 
+                formControlName="email" 
+                placeholder="client@domain.com" 
+                class="form-input" 
+              />
+              <span class="form-error" *ngIf="emailControl?.invalid && (emailControl?.touched || emailControl?.dirty)">
+                Please enter a valid email address.
+              </span>
+            </div>
+
+          </div>
+
+          <div class="form-row-pair">
+            
+            <!-- Phone Number -->
+            <div class="form-group" [class.has-error]="phoneControl?.invalid && (phoneControl?.touched || phoneControl?.dirty)">
+              <label for="c-phone" class="form-label">Telephone / WhatsApp *</label>
+              <input 
+                id="c-phone" 
+                type="tel" 
+                formControlName="phone" 
+                placeholder="+91 98200 12345" 
+                class="form-input" 
+              />
+              <span class="form-error" *ngIf="phoneControl?.invalid && (phoneControl?.touched || phoneControl?.dirty)">
+                Please enter a valid phone number.
+              </span>
+            </div>
+
+            <!-- Preferred Salon -->
+            <div class="form-group">
+              <label for="c-salon" class="form-label">Preferred Salon</label>
+              <select id="c-salon" formControlName="salon" class="form-select">
+                <option value="New Delhi · The Chanakya">New Delhi · The Chanakya</option>
+                <option value="Mumbai · Kala Ghoda">Mumbai · Kala Ghoda, Fort</option>
+                <option value="Jaipur · Johari Bazaar">Jaipur · Johari Bazaar</option>
+                <option value="London · Old Bond Street">London · Old Bond Street</option>
+                <option value="Virtual Atelier Consultation">Virtual Atelier Viewing</option>
+              </select>
+            </div>
+
+          </div>
+
+          <div class="form-group">
+            <label for="c-subject" class="form-label">Nature of Inquiry</label>
+            <select id="c-subject" formControlName="subject" class="form-select">
+              <option value="Bespoke High Jewellery Inquiry">Bespoke High Jewellery Commission</option>
+              <option value="Private Salon Viewing Booking">Private Salon Viewing Booking</option>
+              <option value="Bridal Trousseau Consultation">Grand Bridal Trousseau Consultation</option>
+              <option value="Solitaire Valuation & GIA Certification">Solitaire Valuation & GIA Certification</option>
+              <option value="Order Logistics & Insured Delivery">Order Logistics & Insured Delivery</option>
+            </select>
+          </div>
+
+          <div class="form-group" [class.has-error]="messageControl?.invalid && (messageControl?.touched || messageControl?.dirty)">
+            <label for="c-msg" class="form-label">Your Message or Reference Heirlooms *</label>
+            <textarea 
+              id="c-msg" 
+              formControlName="message" 
+              rows="5" 
+              placeholder="Please share details regarding your aesthetic preferences, diamond specifications, or occasion dates..." 
+              class="form-textarea">
+            </textarea>
+            <span class="form-error" *ngIf="messageControl?.invalid && (messageControl?.touched || messageControl?.dirty)">
+              Please write at least 10 characters.
+            </span>
+          </div>
+
+          <button type="submit" class="btn-editorial-dark btn-submit-inquiry" [disabled]="isLoading()">
+            <span *ngIf="!isLoading()">Transmit Private Inquiry →</span>
+            <span *ngIf="isLoading()">Transmitting...</span>
+          </button>
+
+          <span class="privacy-note">
+            Confidentiality guaranteed. We never disclose client details to third parties.
+          </span>
+
+        </form>
+
+      </div>
+
+      <!-- RIGHT: Salon Directory & Contact Numbers -->
+      <div class="contact-info-column">
+        
+        <div class="info-card concierge-direct-card">
+          <span class="card-kicker">Direct Concierge</span>
+          <h2 class="card-title">Maison Head Office</h2>
+          <p class="direct-phone">+91 (011) 4567 8900</p>
+          <p class="direct-email">concierge&#64;luxeaura.com</p>
+          <span class="direct-hours">Available Monday – Saturday · 10:00 AM – 8:00 PM IST</span>
+        </div>
+
+        <div class="info-card">
+          <span class="card-kicker">New Delhi Salon</span>
+          <h2 class="card-title">The Chanakya Suite</h2>
+          <p class="salon-address">Suite 204, The Chanakya Mall, Chanakyapuri Diplomatic Enclave, New Delhi 110021</p>
+          <p class="salon-phone">Direct: +91 11 4123 4567</p>
+        </div>
+
+        <div class="info-card">
+          <span class="card-kicker">Mumbai Salon</span>
+          <h2 class="card-title">Kala Ghoda Atelier</h2>
+          <p class="salon-address">14 Horniman Circle, Kala Ghoda Arts Precinct, Fort, Mumbai 400001</p>
+          <p class="salon-phone">Direct: +91 22 2288 9900</p>
+        </div>
+
+        <div class="info-card">
+          <span class="card-kicker">Jaipur Heritage Atelier</span>
+          <h2 class="card-title">Royal Haveli Workshop</h2>
+          <p class="salon-address">Dariba Pan Heritage Court, Johari Bazaar, Jaipur 302003</p>
+          <p class="salon-phone">Direct: +91 141 256 7890</p>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

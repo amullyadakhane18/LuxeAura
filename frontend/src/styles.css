@@ -1,0 +1,255 @@
+/* LuxeAura - High Jewellery Editorial Global Styles */
+
+:root {
+  /* Palette defined by creative brief */
+  --c-ivory: #F7F3EC;
+  --c-gold: #B89A62;
+  --c-gold-light: #CDB383;
+  --c-gold-deep: #967A43;
+  --c-espresso: #29231E;
+  --c-espresso-muted: #5C534A;
+  --c-espresso-light: #7E7368;
+  --c-beige: #E9E0D3;
+  --c-beige-light: #F2ECE3;
+  --c-beige-subtle: #FDFBF7;
+  --c-charcoal: #1A1715;
+
+  /* Typography */
+  --font-serif: 'Cormorant Garamond', Garamond, 'Times New Roman', serif;
+  --font-display: 'Cinzel', 'Cormorant Garamond', serif;
+  --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Transitions */
+  --t-smooth: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+  --t-slow: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--c-ivory);
+  color: var(--c-espresso);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  line-height: 1.6;
+  color: var(--c-espresso);
+  background-color: var(--c-ivory);
+  overflow-x: hidden;
+  letter-spacing: 0.02em;
+}
+
+/* Luxury Editorial Selection */
+::selection {
+  background-color: var(--c-gold);
+  color: var(--c-ivory);
+}
+
+/* Subtle gold scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--c-ivory);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--c-gold);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--c-gold-deep);
+}
+
+/* Headings */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  color: var(--c-espresso);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+p {
+  color: var(--c-espresso-muted);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: var(--t-smooth);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  color: inherit;
+  outline: none;
+}
+
+/* Layout Container */
+.editorial-container {
+  width: 100%;
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: clamp(1.25rem, 5vw, 4.5rem);
+  padding-right: clamp(1.25rem, 5vw, 4.5rem);
+}
+
+.editorial-container-wide {
+  width: 100%;
+  max-width: 1680px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: clamp(1rem, 3.5vw, 3.5rem);
+  padding-right: clamp(1rem, 3.5vw, 3.5rem);
+}
+
+/* Editorial Hairlines */
+.editorial-divider {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--c-beige), transparent);
+  margin: 0;
+  border: none;
+}
+
+.editorial-divider-gold {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--c-gold), transparent);
+  border: none;
+}
+
+/* Micro-editorial badge / label */
+.editorial-kicker {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  color: var(--c-gold-deep);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.editorial-kicker::before {
+  content: '';
+  display: inline-block;
+  width: 1.5rem;
+  height: 1px;
+  background-color: var(--c-gold);
+}
+
+/* Minimal Luxury Button / Link */
+.editorial-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--c-espresso);
+  padding-bottom: 0.4rem;
+  position: relative;
+  transition: var(--t-smooth);
+}
+
+.editorial-link::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background-color: var(--c-gold);
+  transition: transform 0.4s ease;
+  transform-origin: left;
+}
+
+.editorial-link:hover {
+  color: var(--c-gold-deep);
+}
+
+.editorial-link:hover::after {
+  transform: scaleX(1.15);
+}
+
+.editorial-link-arrow {
+  display: inline-block;
+  font-size: 1rem;
+  transition: transform 0.3s ease;
+  color: var(--c-gold);
+}
+
+.editorial-link:hover .editorial-link-arrow {
+  transform: translateX(4px);
+}
+
+/* Solid Minimal Button */
+.btn-editorial-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--c-espresso);
+  color: var(--c-ivory);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  padding: 1rem 2.25rem;
+  border: 1px solid var(--c-espresso);
+  transition: var(--t-smooth);
+  cursor: pointer;
+}
+
+.btn-editorial-dark:hover {
+  background-color: transparent;
+  color: var(--c-espresso);
+  border-color: var(--c-gold);
+}
+
+.btn-editorial-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+  color: var(--c-espresso);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  padding: 1rem 2.25rem;
+  border: 1px solid var(--c-gold);
+  transition: var(--t-smooth);
+  cursor: pointer;
+}
+
+.btn-editorial-outline:hover {
+  background-color: var(--c-gold);
+  color: var(--c-ivory);
+}

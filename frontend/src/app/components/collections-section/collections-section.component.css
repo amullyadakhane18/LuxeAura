@@ -1,0 +1,247 @@
+.editorial-collections {
+  padding: 5.5rem 0;
+  background-color: var(--c-ivory);
+  border-top: 1px solid var(--c-beige);
+}
+
+/* Header */
+.section-editorial-header {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 3rem;
+  align-items: flex-end;
+  margin-bottom: 4rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--c-beige);
+}
+
+.header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.section-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2.4rem, 4.5vw, 3.6rem);
+  font-weight: 300;
+  color: var(--c-espresso);
+  line-height: 1.05;
+}
+
+.section-lead {
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  line-height: 1.8;
+  color: var(--c-espresso-muted);
+  font-weight: 300;
+}
+
+/* Asymmetric Mosaic Grid */
+.collections-mosaic {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 2rem;
+}
+
+/* Tile Common Styling */
+.collection-tile {
+  position: relative;
+  cursor: pointer;
+  overflow: hidden;
+  background-color: var(--c-beige-light);
+  border: 1px solid var(--c-beige);
+}
+
+/* Asymmetric Column Spans and Heights */
+.tile-gold-edit {
+  grid-column: span 7;
+  height: 580px;
+}
+
+.tile-diamond-stories {
+  grid-column: span 5;
+  height: 580px;
+}
+
+.tile-modern-heirlooms {
+  grid-column: span 5;
+  height: 520px;
+}
+
+.tile-bridal-elegance {
+  grid-column: span 7;
+  height: 520px;
+}
+
+/* Image container */
+.tile-image-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.tile-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+  filter: brightness(92%) contrast(105%);
+}
+
+.tile-backdrop-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(41, 35, 30, 0.3) 0%,
+    rgba(41, 35, 30, 0.1) 40%,
+    rgba(41, 35, 30, 0.85) 100%
+  );
+  transition: opacity 0.5s ease;
+}
+
+.collection-tile:hover .tile-image {
+  transform: scale(1.04);
+}
+
+.collection-tile:hover .tile-backdrop-veil {
+  background: linear-gradient(
+    180deg,
+    rgba(41, 35, 30, 0.4) 0%,
+    rgba(41, 35, 30, 0.15) 30%,
+    rgba(41, 35, 30, 0.9) 100%
+  );
+}
+
+/* Editorial Overlay Content */
+.tile-editorial-overlay {
+  position: absolute;
+  inset: 0;
+  padding: 2.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  z-index: 2;
+  color: var(--c-ivory);
+}
+
+.tile-meta-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tile-badge {
+  font-family: var(--font-sans);
+  font-size: 0.625rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--c-gold-light);
+  font-weight: 500;
+  border-bottom: 1px solid var(--c-gold);
+  padding-bottom: 2px;
+}
+
+.tile-specs {
+  font-family: var(--font-sans);
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(247, 243, 236, 0.75);
+}
+
+.tile-content-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tile-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.85rem, 2.5vw, 2.4rem);
+  font-weight: 400;
+  color: #FFFFFF;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.tile-subtitle {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  color: var(--c-beige-light);
+  font-weight: 300;
+  margin-bottom: 0.75rem;
+}
+
+.tile-action-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid rgba(247, 243, 236, 0.2);
+  padding-top: 1rem;
+}
+
+.tile-explore-link {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--c-gold-light);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  transition: var(--t-smooth);
+}
+
+.explore-arrow {
+  transition: transform 0.3s ease;
+}
+
+.collection-tile:hover .explore-arrow {
+  transform: translateX(4px);
+}
+
+.tile-count {
+  font-family: var(--font-sans);
+  font-size: 0.625rem;
+  letter-spacing: 0.16em;
+  color: rgba(247, 243, 236, 0.65);
+  text-transform: uppercase;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .section-editorial-header {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .tile-gold-edit,
+  .tile-diamond-stories,
+  .tile-modern-heirlooms,
+  .tile-bridal-elegance {
+    grid-column: span 12;
+    height: 480px;
+  }
+}
+
+@media (max-width: 640px) {
+  .editorial-collections {
+    padding: 3.5rem 0;
+  }
+  .tile-editorial-overlay {
+    padding: 1.5rem;
+  }
+  .tile-gold-edit,
+  .tile-diamond-stories,
+  .tile-modern-heirlooms,
+  .tile-bridal-elegance {
+    height: 380px;
+  }
+  .tile-title {
+    font-size: 1.6rem;
+  }
+}

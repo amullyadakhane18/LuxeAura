@@ -1,0 +1,79 @@
+<div class="sec-head">
+  <div>
+    <span class="sec-kicker">Ledger &amp; Refunds</span>
+    <h2 class="sec-title">Payment &amp; Refunds</h2>
+    <p class="sec-subtitle">
+      Order-linked transaction records, refund statuses, and supported payment methods.
+    </p>
+  </div>
+</div>
+
+<!-- Security Notice -->
+<div class="inline-feedback info">
+  <span>
+    For your protection, LuxeAura never stores or displays full card numbers or CVV codes. All payments are processed through PCI-DSS compliant encrypted gateways.
+  </span>
+</div>
+
+<!-- Transactions Table / List -->
+<div class="atelier-panel" style="margin-bottom: 1.5rem;">
+  <div class="panel-head">
+    <h3 class="panel-title">Transaction History</h3>
+  </div>
+
+  <ng-container *ngIf="orders.length > 0; else noTransactions">
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; font-size: 0.86rem;">
+        <thead>
+          <tr style="border-bottom: 1px solid var(--c-beige); text-align: left;">
+            <th style="padding: 0.75rem 0.5rem; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--c-espresso-light);">Order</th>
+            <th style="padding: 0.75rem 0.5rem; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--c-espresso-light);">Date</th>
+            <th style="padding: 0.75rem 0.5rem; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--c-espresso-light);">Amount</th>
+            <th style="padding: 0.75rem 0.5rem; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--c-espresso-light);">Payment</th>
+            <th style="padding: 0.75rem 0.5rem; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--c-espresso-light);">Refund</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let order of orders" style="border-bottom: 1px solid var(--c-beige);">
+            <td style="padding: 0.9rem 0.5rem; font-weight: 500; color: var(--c-espresso);">#{{ order.orderNumber }}</td>
+            <td style="padding: 0.9rem 0.5rem; color: var(--c-espresso-muted);">{{ order.createdAt | date: 'mediumDate' }}</td>
+            <td style="padding: 0.9rem 0.5rem; font-family: var(--font-serif); font-size: 1.05rem;">{{ order.totalAmountINR | inrCurrency }}</td>
+            <td style="padding: 0.9rem 0.5rem;">
+              <app-order-status-badge [status]="order.paymentStatus"></app-order-status-badge>
+            </td>
+            <td style="padding: 0.9rem 0.5rem; color: var(--c-espresso-muted);">
+              {{ order.refundStatus && order.refundStatus !== 'None' ? order.refundStatus : '—' }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </ng-container>
+
+  <ng-template #noTransactions>
+    <p style="font-size: 0.87rem; color: var(--c-espresso-muted);">
+      No payment or refund transactions recorded yet. Once you place an order, its payment reference and any refund updates will appear here.
+    </p>
+  </ng-template>
+</div>
+
+<!-- Supported Payment Methods -->
+<div class="atelier-panel">
+  <div class="panel-head">
+    <h3 class="panel-title">Accepted Payment Instruments</h3>
+  </div>
+  <div class="form-grid-3">
+    <div>
+      <div class="field-label" style="margin-bottom: 0.3rem;">UPI &amp; Instant Pay</div>
+      <p style="font-size: 0.84rem;">Verified UPI handles and QR settlements processed at checkout.</p>
+    </div>
+    <div>
+      <div class="field-label" style="margin-bottom: 0.3rem;">Credit &amp; Debit Cards</div>
+      <p style="font-size: 0.84rem;">Tokenized Visa, Mastercard, RuPay &amp; Amex via encrypted gateway.</p>
+    </div>
+    <div>
+      <div class="field-label" style="margin-bottom: 0.3rem;">NetBanking &amp; Wire</div>
+      <p style="font-size: 0.84rem;">Direct bank transfers and private concierge RTGS for bespoke pieces.</p>
+    </div>
+  </div>
+</div>

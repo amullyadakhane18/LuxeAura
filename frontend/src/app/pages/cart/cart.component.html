@@ -1,0 +1,223 @@
+<div class="cart-page-wrapper">
+  
+  <div class="editorial-container">
+    
+    <!-- Editorial Preface Strip -->
+    <div class="cart-preface-row">
+      <nav class="editorial-breadcrumbs" aria-label="Breadcrumb">
+        <a [routerLink]="['/']" class="crumb-link">Home</a>
+        <span class="crumb-separator">/</span>
+        <span class="crumb-current">Shopping Bag</span>
+      </nav>
+      <div class="preface-divider-line"></div>
+      <span class="cart-edition-tag">INSURED TRANSIT · MAISON LUXEAURA</span>
+    </div>
+
+    <!-- Header Section -->
+    <div class="cart-header-section">
+      <span class="editorial-kicker">Client Valuations</span>
+      <h1 class="cart-page-title">Shopping Bag</h1>
+      <p class="cart-subtitle" *ngIf="bagCount() > 0">
+        Review your high jewellery selections. Every creation includes insured door-to-door transit and BIS hallmark certification.
+      </p>
+    </div>
+
+    <!-- EMPTY BAG STATE -->
+    <div class="cart-empty-state" *ngIf="bagCount() === 0">
+      <div class="empty-state-card">
+        <span class="empty-crest-glyph">✦</span>
+        <h2 class="empty-heading">Your Shopping Bag is Empty</h2>
+        <p class="empty-desc">
+          You have not added any creations to your bag yet. Explore our handcrafted 22K gold, solitaire diamonds, and uncut polki collections.
+        </p>
+        <div class="empty-actions-row">
+          <a [routerLink]="['/jewellery/gold']" class="btn-editorial-dark">
+            Explore Gold Collection →
+          </a>
+          <a [routerLink]="['/jewellery/diamond']" class="btn-editorial-outline">
+            The Diamond Vault →
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIVE BAG LAYOUT (2 Columns) -->
+    <div class="cart-active-layout" *ngIf="bagCount() > 0">
+      
+      <!-- LEFT: Items List Column -->
+      <div class="cart-items-column">
+        
+        <div class="cart-items-header">
+          <span class="items-count-label">{{ bagCount() }} {{ bagCount() === 1 ? 'Creation' : 'Creations' }} in Your Bag</span>
+          <button type="button" class="btn-clear-bag" (click)="clearCart()">
+            Clear Entire Bag
+          </button>
+        </div>
+
+        <div class="cart-items-list">
+          <article *ngFor="let item of bagItems()" class="cart-item-card">
+            
+            <div class="item-media-box" (click)="viewProduct(item.product.id)">
+              <img [src]="item.product.image" [alt]="item.product.title" class="item-img" />
+            </div>
+
+            <div class="item-info-box">
+              <div class="item-preface">
+                <span class="item-purity">{{ item.product.karat || item.product.material }}</span>
+                <span class="item-dot">·</span>
+                <span class="item-cat">{{ item.product.category }}</span>
+              </div>
+
+              <h2 class="item-title" (click)="viewProduct(item.product.id)">
+                {{ item.product.title }}
+              </h2>
+
+              <p class="item-gemstone" *ngIf="item.product.gemstone">
+                {{ item.product.gemstone }}
+              </p>
+
+              <div class="item-variant-chip" *ngIf="item.selectedSize">
+                <span class="chip-label">Selected Size / Length:</span>
+                <span class="chip-val">{{ item.selectedSize }}</span>
+              </div>
+
+              <div class="cart-stock-badge out-of-stock" *ngIf="isItemOutOfStock(item)" role="status">
+                Out of Stock — please remove to proceed
+              </div>
+              <div class="cart-stock-hint" *ngIf="!isItemOutOfStock(item) && isAtStockLimit(item)">
+                Maximum available stock ({{ getLiveStock(item) }}) selected
+              </div>
+
+              <div class="item-controls-row">
+                
+                <!-- Quantity Controls -->
+                <div class="cart-qty-wrapper">
+                  <span class="qty-label">Quantity:</span>
+                  <div class="cart-qty-stepper">
+                    <button type="button" class="btn-stepper" (click)="decreaseQty(item)" aria-label="Decrease quantity">−</button>
+                    <span class="stepper-val">{{ item.quantity }}</span>
+                    <button
+                      type="button"
+                      class="btn-stepper"
+                      [disabled]="!canIncreaseQty(item)"
+                      (click)="increaseQty(item)"
+                      aria-label="Increase quantity"
+                    >＋</button>
+                  </div>
+                </div>
+
+                <!-- Price Stack -->
+                <div class="item-price-stack">
+                  <span class="item-unit-price" *ngIf="item.quantity > 1">
+                    {{ item.product.formattedPrice }} each
+                  </span>
+                  <span class="item-line-total">
+                    ₹{{ (item.product.priceINR * item.quantity).toLocaleString('en-IN') }}
+                  </span>
+                </div>
+
+              </div>
+
+              <div class="item-bottom-actions">
+                <button type="button" class="btn-item-remove-link" (click)="removeItem(item)">
+                  Remove from Bag
+                </button>
+                <span class="action-pipe">·</span>
+                <button type="button" class="btn-item-inspect" (click)="viewProduct(item.product.id)">
+                  View Product Dossier →
+                </button>
+              </div>
+
+            </div>
+
+          </article>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: Summary Column -->
+      <aside class="cart-summary-column" aria-label="Order Summary">
+        <div class="summary-card">
+          
+          <div class="summary-card-header">
+            <span class="summary-crest">✦</span>
+            <h2 class="summary-heading">Order Summary</h2>
+          </div>
+
+          <div class="summary-breakdown">
+            <div class="summary-row">
+              <span class="row-label">Estimated Value ({{ bagCount() }} {{ bagCount() === 1 ? 'item' : 'items' }})</span>
+              <span class="row-val">{{ formattedSubtotal() }}</span>
+            </div>
+
+            <div class="summary-row">
+              <span class="row-label">Armored Insured Delivery</span>
+              <span class="row-val text-gold">Complimentary</span>
+            </div>
+
+            <div class="summary-row">
+              <span class="row-label">Estimated GST (3% Included)</span>
+              <span class="row-val text-muted">{{ estimatedGst() }}</span>
+            </div>
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <div class="summary-total-row">
+            <span class="total-label">Total Acquisition Value</span>
+            <span class="total-amount">{{ formattedSubtotal() }}</span>
+          </div>
+
+          <p class="summary-disclaimer">
+            All prices inclusive of Indian GST. Dispatched via Sequel Logistics in sealed armored vaults.
+          </p>
+
+          <p class="summary-disclaimer" *ngIf="hasOutOfStockItems()" role="alert" style="color: #8b2635; margin-top: 8px; font-weight: 500;">
+            One or more creations in your bag are currently Out of Stock. Please remove them to proceed to checkout.
+          </p>
+
+          <p class="summary-disclaimer" *ngIf="validationError()" role="alert" style="color: #8b2635; margin-top: 8px;">
+            {{ validationError() }}
+          </p>
+
+          <button
+            type="button"
+            class="btn-editorial-dark btn-checkout-main"
+            [disabled]="hasOutOfStockItems() || hasStockExceededItems()"
+            (click)="proceedToCheckout()">
+            {{ hasOutOfStockItems() ? 'Remove Out of Stock Items to Proceed' : 'Proceed to Secure Checkout →' }}
+          </button>
+
+          <!-- Trust Assurances List -->
+          <div class="summary-trust-list">
+            <div class="trust-row">
+              <span class="trust-icon">✦</span>
+              <div class="trust-text">
+                <strong>BIS 916 Hallmarked Pure Gold</strong>
+                <p>Laser-etched government HUID purity certificate.</p>
+              </div>
+            </div>
+            <div class="trust-row">
+              <span class="trust-icon">◈</span>
+              <div class="trust-text">
+                <strong>100% Insured Armored Transit</strong>
+                <p>Tamper-evident vault delivery to your doorstep.</p>
+              </div>
+            </div>
+            <div class="trust-row">
+              <span class="trust-icon">✧</span>
+              <div class="trust-text">
+                <strong>Private Concierge Support</strong>
+                <p>Direct contact with Jaipur master jewelers.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </aside>
+
+    </div>
+
+  </div>
+
+</div>

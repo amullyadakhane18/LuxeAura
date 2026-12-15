@@ -1,0 +1,265 @@
+<div class="account-portal">
+  <div class="editorial-container">
+    <!-- =======================================
+         A. REFINED ACCOUNT HEADER
+    ======================================= -->
+    <header class="account-page-header">
+      <div class="account-preface-row">
+        <nav class="editorial-breadcrumbs" aria-label="Breadcrumb">
+          <a [routerLink]="['/']" class="crumb-link">Home</a>
+          <span class="crumb-separator" aria-hidden="true">/</span>
+          <button type="button" class="crumb-link crumb-btn" (click)="selectSection('overview')">
+            My Account
+          </button>
+          <span class="crumb-separator" aria-hidden="true">/</span>
+          <span class="crumb-current">{{ getSectionTitle() }}</span>
+        </nav>
+        <div class="preface-divider" aria-hidden="true"></div>
+        <span class="account-edition-tag">MAISON LUXEAURA · CLIENTELE</span>
+      </div>
+
+      <div class="account-hero-bar">
+        <div class="account-hero-identity">
+          <span class="editorial-kicker">Personal Jewellery Experience</span>
+          <h1 class="account-main-title">{{ getSectionTitle() }}</h1>
+          <p class="account-welcome-line" *ngIf="profile() as user">
+            Welcome back, <strong>{{ user.name }}</strong>
+            <span class="welcome-sep" aria-hidden="true">·</span>
+            <span class="welcome-verify-pill" [class.verified]="user.isEmailVerified">
+              {{ user.isEmailVerified ? 'Verified Account' : 'Verification Pending' }}
+            </span>
+          </p>
+        </div>
+
+        <div class="account-hero-crest" aria-hidden="true">
+          <div class="crest-monogram">{{ initials() }}</div>
+          <div class="crest-caption">Est. 1984 · Jaipur</div>
+        </div>
+      </div>
+
+      <!-- Mobile Section Switcher Bar -->
+      <button
+        type="button"
+        class="mobile-nav-trigger"
+        (click)="toggleMobileNav()"
+        [attr.aria-expanded]="isMobileNavOpen()"
+        aria-controls="account-sidebar-nav"
+      >
+        <span class="mobile-trigger-left">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="15" y2="17" />
+          </svg>
+          <span>{{ getSectionTitle() }}</span>
+        </span>
+        <span class="mobile-trigger-hint">Account Menu ▾</span>
+      </button>
+
+      <div class="header-gold-rule" aria-hidden="true"></div>
+    </header>
+
+    <!-- Error Banner -->
+    <div *ngIf="errorMessage()" class="account-error-banner" role="alert">
+      <span>{{ errorMessage() }}</span>
+      <button type="button" class="banner-retry-btn" (click)="loadProfile()">Retry</button>
+    </div>
+
+    <!-- Mobile Drawer Backdrop -->
+    <div
+      class="mobile-nav-backdrop"
+      *ngIf="isMobileNavOpen()"
+      (click)="closeMobileNav()"
+      aria-hidden="true"
+    ></div>
+
+    <!-- =======================================
+         MAIN ACCOUNT SHELL (EDITORIAL RAIL + WORKSPACE)
+    ======================================= -->
+    <div class="account-shell">
+      <!-- B. LUXURY BOUTIQUE NAVIGATION RAIL -->
+      <aside
+        id="account-sidebar-nav"
+        class="account-rail"
+        [class.mobile-open]="isMobileNavOpen()"
+        aria-label="Customer account navigation"
+      >
+        <div class="mobile-drawer-head">
+          <span class="drawer-head-label">Maison Account</span>
+          <button type="button" class="drawer-close-btn" (click)="closeMobileNav()" aria-label="Close navigation">
+            ×
+          </button>
+        </div>
+
+        <!-- Compact Identity Card inside Rail -->
+        <div class="rail-identity" *ngIf="profile() as user">
+          <div class="rail-avatar" aria-hidden="true">{{ initials() }}</div>
+          <div class="rail-identity-meta">
+            <div class="rail-name">{{ user.name }}</div>
+            <div class="rail-email">{{ user.email }}</div>
+          </div>
+        </div>
+
+        <nav class="rail-nav">
+          <div class="rail-group" *ngFor="let group of navGroups">
+            <div class="rail-group-title">{{ group.title }}</div>
+
+            <button
+              type="button"
+              class="rail-link"
+              *ngFor="let item of group.items"
+              [class.active]="activeSection() === item.id"
+              [attr.aria-current]="activeSection() === item.id ? 'page' : null"
+              (click)="selectSection(item.id)"
+            >
+              <span class="rail-link-label">{{ item.label }}</span>
+              <span class="rail-badge" *ngIf="item.badge && item.badge() as count">{{ count }}</span>
+            </button>
+          </div>
+
+          <div class="rail-logout-wrap">
+            <button type="button" class="rail-logout-btn" (click)="confirmLogout()">
+              <span>Logout</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </nav>
+      </aside>
+
+      <!-- C. MAIN CONTENT WORKSPACE -->
+      <main class="account-workspace" id="account-main-content">
+        <!-- Loading Skeleton -->
+        <div *ngIf="isLoading() && !profile()" class="skeleton-wrap" aria-busy="true" aria-label="Loading account">
+          <div class="skeleton-block skeleton-hero"></div>
+          <div class="skeleton-grid">
+            <div class="skeleton-block skeleton-card"></div>
+            <div class="skeleton-block skeleton-card"></div>
+            <div class="skeleton-block skeleton-card"></div>
+            <div class="skeleton-block skeleton-card"></div>
+          </div>
+          <div class="skeleton-block skeleton-body"></div>
+        </div>
+
+        <ng-container *ngIf="!isLoading() || profile()">
+          <app-account-overview
+            *ngIf="activeSection() === 'overview'"
+            [profile]="profile()"
+            [firstName]="firstName()"
+            [memberSince]="memberSince()"
+            [orderCount]="orderCount()"
+            [wishlistCount]="wishlistCount()"
+            [addressCount]="addressCount()"
+            [recentOrders]="recentOrders()"
+            [wishlistProducts]="wishlistProducts()"
+            [defaultAddress]="defaultAddress()"
+            [activities]="activities()"
+            (navigate)="selectSection($event)"
+            (quickEditProfile)="selectSection('profile', true)"
+            (inspectOrder)="viewOrderDetails($event)"
+            (viewProduct)="viewProductDetail($event)"
+            (moveToBag)="moveWishlistItemToCart($event)"
+          />
+
+        <app-account-profile *ngIf="activeSection() === 'profile'" [profile]="profile()" [initials]="initials()"
+          [memberSince]="memberSince()" [startInEditMode]="openProfileInEdit()"
+          (editModeChanged)="openProfileInEdit.set($event)" (profileUpdated)="profile.set($event)" />
+
+          <app-account-addresses
+            *ngIf="activeSection() === 'addresses'"
+            [addresses]="addresses()"
+            [profile]="profile()"
+            (requestDelete)="confirmDeleteAddress($event)"
+          />
+
+          <app-account-orders
+            *ngIf="activeSection() === 'orders'"
+            [orders]="orders()"
+            (inspectOrder)="viewOrderDetails($event)"
+          />
+
+          <app-account-wishlist
+            *ngIf="activeSection() === 'wishlist'"
+            [products]="wishlistProducts()"
+            (viewProduct)="viewProductDetail($event)"
+            (moveToBag)="moveWishlistItemToCart($event)"
+            (removeItem)="confirmRemoveWishlistItem($event)"
+          />
+
+          <app-account-collection
+            *ngIf="activeSection() === 'collection'"
+            [orders]="orders()"
+          />
+
+          <app-account-payments
+            *ngIf="activeSection() === 'payments'"
+            [orders]="orders()"
+          />
+
+          <app-account-notifications
+            *ngIf="activeSection() === 'notifications'"
+            [preferences]="notificationPreferences()"
+          />
+
+          <app-account-security
+            *ngIf="activeSection() === 'security'"
+            [profile]="profile()"
+            (forgotPassword)="goToForgotPasswordFlow()"
+            (requestLogout)="confirmLogout()"
+            (requestDeleteAccount)="requestAccountDeletion()"
+          />
+
+          <app-account-support
+            *ngIf="activeSection() === 'support'"
+            (navigate)="selectSection($event)"
+          />
+        </ng-container>
+      </main>
+    </div>
+  </div>
+</div>
+
+<!-- =======================================
+     NATIVE CONFIRMATION DIALOG
+======================================= -->
+<dialog
+  #confirmDialog
+  class="la-dialog"
+  aria-labelledby="confirm-dialog-title"
+  (close)="onConfirmDialogClose()"
+>
+  <div class="la-dialog-box" *ngIf="confirmState() as state">
+    <h1 id="confirm-dialog-title" class="la-dialog-title">{{ state.title }}</h1>
+    <p class="la-dialog-message">{{ state.message }}</p>
+    <form method="dialog" class="la-dialog-actions">
+      <button type="submit" value="cancel" class="dialog-btn dialog-btn-cancel" autofocus>
+        {{ state.cancelLabel }}
+      </button>
+      <button
+        type="submit"
+        value="confirm"
+        class="dialog-btn"
+        [class.dialog-btn-danger]="state.isDestructive"
+        [class.dialog-btn-primary]="!state.isDestructive"
+      >
+        {{ state.confirmLabel }}
+      </button>
+    </form>
+  </div>
+</dialog>
+
+<!-- =======================================
+     ACCESSIBLE TOAST NOTIFICATION REGION
+======================================= -->
+<div class="toast-region" role="region" aria-label="Notifications" aria-live="polite">
+  <div class="la-toast" *ngFor="let toast of toasts()" [ngClass]="toast.type">
+    <span class="la-toast-msg">{{ toast.message }}</span>
+    <button
+      type="button"
+      class="la-toast-close"
+      (click)="dismissToast(toast.id)"
+      aria-label="Dismiss notification"
+    >
+      ×
+    </button>
+  </div>
+</div>

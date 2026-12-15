@@ -1,0 +1,238 @@
+<div class="sec-head">
+  <div>
+    <span class="sec-kicker">Insured Delivery</span>
+    <h2 class="sec-title">My Addresses</h2>
+    <p class="sec-subtitle">
+      Manage your signature-verified residential and office delivery locations.
+    </p>
+  </div>
+  <div class="sec-actions">
+    <button
+      *ngIf="!isFormOpen()"
+      type="button"
+      class="la-btn la-btn-primary"
+      (click)="openNewForm()"
+    >
+      + Add New Address
+    </button>
+  </div>
+</div>
+
+<!-- Add / Edit Address Form -->
+<form
+  *ngIf="isFormOpen()"
+  class="atelier-panel"
+  style="margin-bottom: 1.75rem;"
+  [formGroup]="addressForm"
+  (ngSubmit)="submitForm()"
+  novalidate
+>
+  <div class="panel-head">
+    <h3 class="panel-title">{{ editingId() ? 'Edit Delivery Address' : 'Add Delivery Address' }}</h3>
+  </div>
+
+  <div class="form-grid-2">
+    <div class="field-group">
+      <label class="field-label" for="addr-fullname">Recipient Full Name</label>
+      <input
+        id="addr-fullname"
+        type="text"
+        class="field-input"
+        [class.is-invalid]="hasError('fullName')"
+        formControlName="fullName"
+        autocomplete="name"
+        required
+      />
+      <span class="field-error" *ngIf="hasError('fullName')">Enter recipient full name.</span>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="addr-mobile">Mobile Number</label>
+      <input
+        id="addr-mobile"
+        type="tel"
+        class="field-input"
+        [class.is-invalid]="hasError('mobile')"
+        formControlName="mobile"
+        autocomplete="tel"
+        inputmode="numeric"
+        required
+      />
+      <span class="field-error" *ngIf="hasError('mobile')">Enter a valid 10-digit mobile number.</span>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="addr-house">House / Flat / Suite Number</label>
+      <input
+        id="addr-house"
+        type="text"
+        class="field-input"
+        [class.is-invalid]="hasError('houseFlat')"
+        formControlName="houseFlat"
+        autocomplete="address-line1"
+        required
+      />
+      <span class="field-error" *ngIf="hasError('houseFlat')">House or flat number is required.</span>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="addr-street">Street / Area / Locality</label>
+      <input
+        id="addr-street"
+        type="text"
+        class="field-input"
+        [class.is-invalid]="hasError('streetArea')"
+        formControlName="streetArea"
+        autocomplete="address-line2"
+        required
+      />
+      <span class="field-error" *ngIf="hasError('streetArea')">Street or area is required.</span>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="addr-landmark">Landmark (Optional)</label>
+      <input
+        id="addr-landmark"
+        type="text"
+        class="field-input"
+        formControlName="landmark"
+      />
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="addr-city">City</label>
+      <input
+        id="addr-city"
+        type="text"
+        class="field-input"
+        [class.is-invalid]="hasError('city')"
+        formControlName="city"
+        autocomplete="address-level2"
+        required
+      />
+      <span class="field-error" *ngIf="hasError('city')">City is required.</span>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="addr-state">State</label>
+      <select
+        id="addr-state"
+        class="field-select"
+        [class.is-invalid]="hasError('state')"
+        formControlName="state"
+        autocomplete="address-level1"
+        required
+      >
+        <option value="">Select State</option>
+        <option *ngFor="let st of indianStates" [value]="st">{{ st }}</option>
+      </select>
+      <span class="field-error" *ngIf="hasError('state')">Please select a state.</span>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="addr-pin">PIN Code</label>
+      <input
+        id="addr-pin"
+        type="text"
+        class="field-input"
+        [class.is-invalid]="hasError('pinCode')"
+        formControlName="pinCode"
+        autocomplete="postal-code"
+        inputmode="numeric"
+        maxlength="6"
+        required
+      />
+      <span class="field-error" *ngIf="hasError('pinCode')">Enter a valid 6-digit PIN code.</span>
+    </div>
+
+    <div class="field-group form-span-full">
+      <span class="field-label">Address Type</span>
+      <div class="type-pill-row">
+        <label
+          class="type-radio-label"
+          *ngFor="let type of addressTypes"
+          [class.selected]="addressForm.get('addressType')?.value === type"
+        >
+          <input type="radio" [value]="type" formControlName="addressType" />
+          <span>{{ type }}</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="field-group form-span-full">
+      <label class="checkbox-inline">
+        <input type="checkbox" formControlName="isDefault" />
+        <span>Set as primary default delivery address</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="form-actions-row">
+    <button type="button" class="la-btn la-btn-outline" (click)="cancelForm()" [disabled]="isSaving()">
+      Cancel
+    </button>
+    <button type="submit" class="la-btn la-btn-primary" [disabled]="isSaving()">
+      {{ editingId() ? 'Save Address Changes' : 'Save Address' }}
+    </button>
+  </div>
+</form>
+
+<!-- Saved Addresses Grid -->
+<div class="address-grid" *ngIf="addresses.length > 0; else emptyAddresses">
+  <article
+    class="address-card"
+    *ngFor="let addr of addresses"
+    [class.is-default]="addr.isDefault"
+  >
+    <div>
+      <div class="address-card-head">
+        <span class="address-type-tag">{{ addr.addressType }}</span>
+        <span class="status-pill verified" *ngIf="addr.isDefault">Default</span>
+      </div>
+      <h3 class="address-name">{{ addr.fullName }}</h3>
+      <div class="address-lines">
+        <div>{{ addr.houseFlat }}, {{ addr.streetArea }}</div>
+        <div *ngIf="addr.landmark">Near {{ addr.landmark }}</div>
+        <div>{{ addr.city }}, {{ addr.state }} — {{ addr.pinCode }}</div>
+      </div>
+      <div class="address-phone">Mobile: {{ addr.mobile }}</div>
+    </div>
+
+    <div class="address-card-actions">
+      <button type="button" class="la-btn la-btn-outline la-btn-sm" (click)="openEditForm(addr)">
+        Edit
+      </button>
+      <button
+        *ngIf="!addr.isDefault"
+        type="button"
+        class="la-btn la-btn-outline la-btn-sm"
+        (click)="setDefault(addr)"
+      >
+        Set Default
+      </button>
+      <button
+        type="button"
+        class="la-btn la-btn-danger-outline la-btn-sm"
+        (click)="requestDelete.emit(addr)"
+      >
+        Delete
+      </button>
+    </div>
+  </article>
+</div>
+
+<ng-template #emptyAddresses>
+  <div class="atelier-empty" *ngIf="!isFormOpen()">
+    <svg class="atelier-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+      <circle cx="12" cy="10" r="3" />
+    </svg>
+    <h3 class="atelier-empty-title">No Saved Delivery Addresses</h3>
+    <p class="atelier-empty-copy">
+      Save your home or office address for seamless, insured coffret delivery across India.
+    </p>
+    <button type="button" class="la-btn la-btn-primary" (click)="openNewForm()">
+      Add Your First Address
+    </button>
+  </div>
+</ng-template>

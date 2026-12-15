@@ -1,0 +1,532 @@
+<div class="material-page-wrapper">
+
+  <!-- ========================================================= -->
+  <!-- SECTION 1 – MATERIAL HERO BANNER                          -->
+  <!-- ========================================================= -->
+  <section class="material-editorial-hero" aria-label="Material Collection Hero">
+    <div class="editorial-container">
+      
+      <!-- Editorial Preface / Provenance Strip -->
+      <div class="hero-preface-row">
+        <nav class="editorial-breadcrumbs" aria-label="Breadcrumb">
+          <a [routerLink]="['/']" class="crumb-link">Home</a>
+          <span class="crumb-separator">/</span>
+          <span class="crumb-link">Jewellery</span>
+          <span class="crumb-separator">/</span>
+          <span class="crumb-current">{{ materialData().hero.title }}</span>
+        </nav>
+        <div class="preface-divider-line"></div>
+        <span class="hero-edition-tag">ARCHIVE 2026 · HAUTE JOAILLERIE</span>
+      </div>
+
+      <!-- Asymmetrical Editorial Banner Stage -->
+      <div class="hero-editorial-stage">
+        
+        <!-- Left: Editorial Narrative -->
+        <div class="hero-narrative-block">
+          <div class="hero-kicker-group">
+            <span class="editorial-kicker">{{ materialData().hero.kicker }}</span>
+            <span class="kicker-badge">{{ materialData().hero.badgeText }}</span>
+          </div>
+
+          <h1 class="hero-material-title">{{ materialData().hero.title }}</h1>
+          
+          <p class="hero-material-desc">
+            {{ materialData().hero.description }}
+          </p>
+
+          <div class="hero-assurance-strip">
+            <div class="assurance-pill" *ngIf="currentMaterial() === 'gold'">
+              <span class="pill-star">✦</span>
+              <span>BIS 916 Hallmarked Pure Gold</span>
+            </div>
+            <div class="assurance-pill" *ngIf="currentMaterial() === 'gold'">
+              <span class="pill-star">✦</span>
+              <span>Today's 22K Rate: ₹7,850/g</span>
+            </div>
+
+            <div class="assurance-pill" *ngIf="currentMaterial() === 'silver'">
+              <span class="pill-star">✦</span>
+              <span>925 Sterling Silver Hallmarked</span>
+            </div>
+            <div class="assurance-pill" *ngIf="currentMaterial() === 'silver'">
+              <span class="pill-star">✦</span>
+              <span>Protective Rhodium Anti-Tarnish</span>
+            </div>
+
+            <div class="assurance-pill" *ngIf="currentMaterial() === 'diamond'">
+              <span class="pill-star">✦</span>
+              <span>100% GIA Certified Natural Diamonds</span>
+            </div>
+            <div class="assurance-pill" *ngIf="currentMaterial() === 'diamond'">
+              <span class="pill-star">✦</span>
+              <span>Triple Excellent Cut Standards</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Editorial Visual Block -->
+        <div class="hero-visual-block">
+          <div class="hero-image-frame">
+            <img 
+              [src]="materialData().hero.image" 
+              [alt]="materialData().hero.title + ' Campaign'" 
+              class="hero-lifestyle-img"
+              loading="eager"
+            />
+            
+            <div class="corner-accent corner-tl"></div>
+            <div class="corner-accent corner-br"></div>
+
+            <div class="hero-caption-plate">
+              <span class="plate-ref">LUXEAURA PROVENANCE</span>
+              <p class="plate-title">{{ materialData().hero.subtitle }}</p>
+              <span class="plate-hallmark">{{ materialData().hero.curationLabel }}</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ========================================================= -->
+  <!-- SECTION 2 – CATEGORY SHORTCUTS FOR CURRENT MATERIAL       -->
+  <!-- ========================================================= -->
+  <section class="material-shortcuts-section" aria-label="Explore Categories">
+    <div class="editorial-container">
+      
+      <div class="style-section-header">
+        <span class="editorial-kicker">Curated Silhouettes</span>
+        <h2 class="style-section-title">Shop by Category</h2>
+        <div class="style-header-hairline"></div>
+      </div>
+
+      <!-- Minimal, refined shortcut cards -->
+      <div class="style-shortcuts-grid">
+        <div 
+          *ngFor="let sc of materialData().shortcuts" 
+          class="style-shortcut-card" 
+          [class.active]="isShortcutActive(sc)"
+          (click)="selectShortcut(sc)"
+          tabindex="0"
+          role="button"
+          [attr.aria-pressed]="isShortcutActive(sc)">
+          
+          <div class="shortcut-thumb-frame">
+            <img [src]="sc.image" [alt]="sc.name" class="shortcut-img" loading="lazy" />
+            <div class="shortcut-gold-ring"></div>
+            <span class="shortcut-check-badge" *ngIf="isShortcutActive(sc)">✓</span>
+          </div>
+
+          <div class="shortcut-text-block">
+            <h3 class="shortcut-heading">{{ sc.name }}</h3>
+            <span class="shortcut-tagline">{{ sc.tagline }}</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div id="material-collection-grid-anchor"></div>
+
+
+  <!-- ========================================================= -->
+  <!-- SECTION 3 – MAIN COLLECTION GRID & FILTERS                -->
+  <!-- ========================================================= -->
+  <section class="main-collection-section" aria-label="Main Jewellery Collection">
+    <div class="editorial-container">
+
+      <!-- TOOLBAR -->
+      <div class="collection-toolbar-bar">
+        
+        <!-- Left: Product Count & Active Chips -->
+        <div class="toolbar-left-group">
+          <span class="collection-count-text">
+            Showing <strong class="count-number">{{ filteredProducts().length }}</strong> {{ filteredProducts().length === 1 ? 'Creation' : 'Creations' }}
+          </span>
+
+          <div class="active-filter-chips" *ngIf="activeFilterCount() > 0">
+            <span class="filter-chip" *ngIf="selectedCategory() !== 'All'">
+              Category: {{ selectedCategory() }}
+              <button type="button" class="chip-remove" (click)="clearCategoryFilter()" aria-label="Remove category filter">✕</button>
+            </span>
+
+            <span class="filter-chip" *ngIf="selectedPriceRange() !== 'all'">
+              Price: {{ getPriceRangeLabel() }}
+              <button type="button" class="chip-remove" (click)="clearPriceFilter()" aria-label="Remove price filter">✕</button>
+            </span>
+
+            <span class="filter-chip" *ngIf="selectedPurity() !== 'All'">
+              {{ selectedPurity() }}
+              <button type="button" class="chip-remove" (click)="clearPurityFilter()" aria-label="Remove purity filter">✕</button>
+            </span>
+
+            <span class="filter-chip" *ngIf="selectedAvailability() !== 'All'">
+              {{ selectedAvailability() }}
+              <button type="button" class="chip-remove" (click)="clearAvailabilityFilter()" aria-label="Remove availability filter">✕</button>
+            </span>
+
+            <button type="button" class="btn-reset-filters" (click)="resetFilters()">
+              Clear All
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Triggers & Sort -->
+        <div class="toolbar-right-group">
+          
+          <button 
+            type="button" 
+            class="btn-filter-trigger" 
+            (click)="openFilterDrawer()"
+            aria-label="Open Filter Options">
+            <svg class="filter-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25">
+              <line x1="4" y1="21" x2="4" y2="14" />
+              <line x1="4" y1="10" x2="4" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12" y2="3" />
+              <line x1="20" y1="21" x2="20" y2="16" />
+              <line x1="20" y1="12" x2="20" y2="3" />
+              <line x1="1" y1="14" x2="7" y2="14" />
+              <line x1="9" y1="8" x2="15" y2="8" />
+              <line x1="17" y1="16" x2="23" y2="16" />
+            </svg>
+            <span>Filter</span>
+            <span class="filter-badge-number" *ngIf="activeFilterCount() > 0">{{ activeFilterCount() }}</span>
+          </button>
+
+          <button 
+            type="button" 
+            class="btn-desktop-refine" 
+            (click)="toggleFilterBar()"
+            [class.active]="isFilterBarExpanded()">
+            <span>Refine</span>
+            <span class="refine-chevron" [class.rotated]="isFilterBarExpanded()">▾</span>
+          </button>
+
+          <div class="sort-selector-wrapper">
+            <label for="material-sort-dropdown" class="sort-prefix">Sort By:</label>
+            <div class="sort-custom-box">
+              <select 
+                id="material-sort-dropdown" 
+                [ngModel]="selectedSort()" 
+                (ngModelChange)="selectedSort.set($event)"
+                class="sort-dropdown-element" 
+                aria-label="Sort material collection">
+                <option value="featured">Featured</option>
+                <option value="newest">Newest Arrivals</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="bestsellers">Best Sellers</option>
+              </select>
+              <span class="sort-arrow">▾</span>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- DESKTOP REFINED FILTER PANEL -->
+      <div class="desktop-filter-accordion" *ngIf="isFilterBarExpanded()">
+        <div class="desktop-filter-content">
+          
+          <!-- 1. Category -->
+          <div class="filter-col">
+            <span class="filter-col-label">Category</span>
+            <div class="filter-pills-row">
+              <button 
+                *ngFor="let cat of categoryOptions()" 
+                type="button" 
+                class="filter-pill-item" 
+                [class.selected]="selectedCategory() === cat"
+                (click)="selectedCategory.set(cat)">
+                {{ cat }}
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Price Range -->
+          <div class="filter-col">
+            <span class="filter-col-label">Price Range</span>
+            <div class="filter-pills-row">
+              <button 
+                *ngFor="let opt of priceRangeOptions()" 
+                type="button" 
+                class="filter-pill-item" 
+                [class.selected]="selectedPriceRange() === opt.value"
+                (click)="selectedPriceRange.set(opt.value)">
+                {{ opt.label }}
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. Purity / Specific Material -->
+          <div class="filter-col">
+            <span class="filter-col-label">{{ currentMaterial() === 'gold' ? 'Gold Karat' : currentMaterial() === 'silver' ? 'Silver Purity' : 'Precious Setting' }}</span>
+            <div class="filter-pills-row">
+              <button 
+                *ngFor="let opt of purityOptions()" 
+                type="button" 
+                class="filter-pill-item" 
+                [class.selected]="selectedPurity() === opt"
+                (click)="selectedPurity.set(opt)">
+                {{ opt }}
+              </button>
+            </div>
+          </div>
+
+          <!-- 4. Availability -->
+          <div class="filter-col">
+            <span class="filter-col-label">Availability</span>
+            <div class="filter-pills-row">
+              <button 
+                *ngFor="let av of availabilityOptions" 
+                type="button" 
+                class="filter-pill-item" 
+                [class.selected]="selectedAvailability() === av"
+                (click)="selectedAvailability.set(av)">
+                {{ av }}
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- LOADING STATE -->
+      <div class="collection-empty-box" *ngIf="jewelleryService.isProductsLoading()">
+        <div class="empty-message-wrap">
+          <h3 class="empty-title">Loading Jewellery...</h3>
+          <p class="empty-desc">
+            Please wait while we load our creations.
+          </p>
+        </div>
+      </div>
+
+      <!-- ERROR STATE -->
+      <div class="collection-empty-box" *ngIf="!jewelleryService.isProductsLoading() && jewelleryService.productsError()">
+        <div class="empty-message-wrap">
+          <h3 class="empty-title">Unable to Load Products</h3>
+          <p class="empty-desc">
+            {{ jewelleryService.productsError() }}
+          </p>
+          <button type="button" class="btn-editorial-dark" (click)="jewelleryService.loadProducts()">
+            Try Again
+          </button>
+        </div>
+      </div>
+
+      <!-- MAIN PRODUCT GRID -->
+      <div class="collection-product-grid" *ngIf="!jewelleryService.isProductsLoading() && !jewelleryService.productsError() && filteredProducts().length > 0">
+        <app-product-card 
+          *ngFor="let product of filteredProducts()" 
+          [product]="product">
+        </app-product-card>
+      </div>
+
+      <!-- EMPTY STATE -->
+      <div class="collection-empty-box" *ngIf="!jewelleryService.isProductsLoading() && !jewelleryService.productsError() && filteredProducts().length === 0">
+        <div class="empty-message-wrap">
+          <span class="empty-lotus-glyph">✦</span>
+          <h3 class="empty-title">No Jewels Found</h3>
+          <p class="empty-desc">
+            No creations in the {{ materialData().hero.title }} match your selected filter criteria. Please adjust your price or category preferences.
+          </p>
+          <button type="button" class="btn-editorial-dark" (click)="resetFilters()">
+            Reset All Filters
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ========================================================= -->
+  <!-- SECTION 4 – RELATED JEWELLERY RECOMMENDATIONS             -->
+  <!-- ========================================================= -->
+  <section class="complete-your-look-section" *ngIf="relatedProducts().length > 0" aria-label="Complementary Jewels">
+    <div class="editorial-container">
+      
+      <div class="complete-look-header">
+        <div class="look-preface">
+          <span class="editorial-kicker">Harmonious Suite</span>
+          <div class="look-hairline"></div>
+          <span class="look-provenance">{{ materialData().hero.badgeText }}</span>
+        </div>
+        <h2 class="complete-look-title">Complete Your {{ currentMaterial() | titlecase }} Suite</h2>
+        <p class="complete-look-subtitle">
+          Complementary {{ currentMaterial() }} jewels crafted in the same Jaipur atelier to accompany your collection with timeless symmetry.
+        </p>
+      </div>
+
+      <div class="complete-look-grid">
+        <app-product-card 
+          *ngFor="let rel of relatedProducts()" 
+          [product]="rel">
+        </app-product-card>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ========================================================= -->
+  <!-- SECTION 5 – EDITORIAL / ATELIER SECTION                   -->
+  <!-- ========================================================= -->
+  <section class="material-editorial-section" *ngIf="materialData().editorialSection" aria-label="Editorial Provenance">
+    <div class="editorial-container">
+      <div class="editorial-card-stage">
+        
+        <div class="editorial-visual-side">
+          <img 
+            [src]="materialData().editorialSection!.image" 
+            [alt]="materialData().editorialSection!.title" 
+            class="editorial-narrative-img"
+            loading="lazy"
+          />
+          <div class="corner-accent corner-tl"></div>
+          <div class="corner-accent corner-br"></div>
+        </div>
+
+        <div class="editorial-text-side">
+          <span class="editorial-kicker">{{ materialData().editorialSection!.badge }}</span>
+          <h2 class="editorial-narrative-title">{{ materialData().editorialSection!.title }}</h2>
+          <h3 class="editorial-narrative-subtitle">{{ materialData().editorialSection!.subtitle }}</h3>
+          
+          <p class="editorial-narrative-p">
+            {{ materialData().editorialSection!.description }}
+          </p>
+
+          <blockquote class="editorial-quote" *ngIf="materialData().editorialSection!.quote">
+            "{{ materialData().editorialSection!.quote }}"
+          </blockquote>
+
+          <div class="editorial-action-row">
+            <button type="button" class="btn-editorial-gold" (click)="openAppointment()">
+              Book Private Salon Consultation
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ========================================================= -->
+  <!-- MOBILE SLIDE-OUT FILTER DRAWER                            -->
+  <!-- ========================================================= -->
+  <div class="mobile-filter-backdrop" *ngIf="isFilterDrawerOpen()" (click)="closeFilterDrawer()">
+    <div class="mobile-filter-sheet" (click)="$event.stopPropagation()">
+      
+      <div class="sheet-header">
+        <div class="sheet-title-group">
+          <span class="editorial-kicker">Refine {{ currentMaterial() | titlecase }} Collection</span>
+          <h3 class="sheet-heading">Filter Jewels</h3>
+        </div>
+        <button type="button" class="btn-sheet-close" (click)="closeFilterDrawer()" aria-label="Close filter drawer">✕</button>
+      </div>
+
+      <div class="sheet-body">
+        
+        <!-- Filter 1: Category -->
+        <div class="sheet-section">
+          <h4 class="sheet-section-title">Jewellery Category</h4>
+          <div class="sheet-options-list">
+            <label 
+              *ngFor="let cat of categoryOptions()" 
+              class="sheet-radio-label" 
+              [class.selected]="selectedCategory() === cat">
+              <input 
+                type="radio" 
+                name="matCategory" 
+                [checked]="selectedCategory() === cat" 
+                (change)="selectedCategory.set(cat)" 
+              />
+              <span class="radio-dot"></span>
+              <span class="radio-label-text">{{ cat }}</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Filter 2: Price -->
+        <div class="sheet-section">
+          <h4 class="sheet-section-title">Price Range</h4>
+          <div class="sheet-options-list">
+            <label 
+              *ngFor="let opt of priceRangeOptions()" 
+              class="sheet-radio-label" 
+              [class.selected]="selectedPriceRange() === opt.value">
+              <input 
+                type="radio" 
+                name="matPrice" 
+                [checked]="selectedPriceRange() === opt.value" 
+                (change)="selectedPriceRange.set(opt.value)" 
+              />
+              <span class="radio-dot"></span>
+              <span class="radio-label-text">{{ opt.label }}</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Filter 3: Purity -->
+        <div class="sheet-section">
+          <h4 class="sheet-section-title">{{ currentMaterial() === 'gold' ? 'Gold Karat' : currentMaterial() === 'silver' ? 'Silver Purity' : 'Precious Metal' }}</h4>
+          <div class="sheet-options-list">
+            <label 
+              *ngFor="let opt of purityOptions()" 
+              class="sheet-radio-label" 
+              [class.selected]="selectedPurity() === opt">
+              <input 
+                type="radio" 
+                name="matPurity" 
+                [checked]="selectedPurity() === opt" 
+                (change)="selectedPurity.set(opt)" 
+              />
+              <span class="radio-dot"></span>
+              <span class="radio-label-text">{{ opt }}</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Filter 4: Availability -->
+        <div class="sheet-section">
+          <h4 class="sheet-section-title">Availability</h4>
+          <div class="sheet-options-list">
+            <label 
+              *ngFor="let av of availabilityOptions" 
+              class="sheet-radio-label" 
+              [class.selected]="selectedAvailability() === av">
+              <input 
+                type="radio" 
+                name="matAvail" 
+                [checked]="selectedAvailability() === av" 
+                (change)="selectedAvailability.set(av)" 
+              />
+              <span class="radio-dot"></span>
+              <span class="radio-label-text">{{ av }}</span>
+            </label>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="sheet-footer">
+        <button type="button" class="btn-sheet-clear" (click)="resetFilters()">
+          Clear All
+        </button>
+        <button type="button" class="btn-sheet-apply" (click)="closeFilterDrawer()">
+          Show {{ filteredProducts().length }} Jewels
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,135 @@
+.campaign-editorial {
+  width: 100%;
+  position: relative;
+  background-color: var(--c-espresso);
+  overflow: hidden;
+}
+
+.campaign-stage {
+  position: relative;
+  min-height: 80vh;
+  display: flex;
+  align-items: center;
+}
+
+.campaign-image-wrapper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.campaign-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  filter: contrast(106%) brightness(85%);
+  transition: transform 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.campaign-stage:hover .campaign-bg-img {
+  transform: scale(1.02);
+}
+
+.campaign-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(26, 23, 21, 0.85) 0%,
+    rgba(26, 23, 21, 0.45) 50%,
+    rgba(26, 23, 21, 0.7) 100%
+  );
+}
+
+.campaign-content-layer {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 6rem 0;
+}
+
+.campaign-editorial-card {
+  max-width: 640px;
+  color: var(--c-ivory);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.campaign-meta-top {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-sans);
+  font-size: 0.65rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--c-gold-light);
+}
+
+.campaign-dot {
+  color: var(--c-gold);
+}
+
+.campaign-headline {
+  font-family: var(--font-serif);
+  font-size: clamp(2.8rem, 5.5vw, 4.75rem);
+  font-weight: 300;
+  color: #FFFFFF;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.campaign-caption {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.8;
+  color: var(--c-beige-light);
+  font-weight: 300;
+  max-width: 520px;
+}
+
+.campaign-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+
+.btn-campaign-view {
+  align-self: flex-start;
+  padding: 1.1rem 2.25rem;
+  background-color: transparent;
+  color: var(--c-ivory);
+  border: 1px solid var(--c-gold-light);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  transition: var(--t-smooth);
+}
+
+.btn-campaign-view:hover {
+  background-color: var(--c-gold);
+  color: var(--c-espresso);
+  border-color: var(--c-gold);
+}
+
+.campaign-meta-credits {
+  font-family: var(--font-sans);
+  font-size: 0.58rem;
+  letter-spacing: 0.2em;
+  color: rgba(242, 236, 227, 0.65);
+}
+
+@media (max-width: 768px) {
+  .campaign-stage {
+    min-height: 60vh;
+  }
+  .campaign-content-layer {
+    padding: 4rem 0;
+  }
+}

@@ -1,0 +1,77 @@
+<div class="product-modal-backdrop" *ngIf="product() as p" (click)="close()">
+  <div class="product-modal-card" (click)="$event.stopPropagation()">
+    
+    <button type="button" class="btn-close-spotlight" (click)="close()" aria-label="Close details">✕</button>
+
+    <div class="spotlight-grid">
+      
+      <!-- Visual Column -->
+      <div class="spotlight-visual-col">
+        <div class="spotlight-main-img-box">
+          <img [src]="p.image" [alt]="p.title" class="spotlight-img" />
+          <span class="spotlight-badge" [class.spotlight-badge-oos]="isOutOfStock()">
+            {{ isOutOfStock() ? 'Out of Stock' : p.category }}
+          </span>
+        </div>
+        <div class="spotlight-hallmark-note">
+          <span class="hallmark-dot"></span>
+          <span>100% Certified Natural Gemstones · Hallmarked Purity</span>
+        </div>
+      </div>
+
+      <!-- Narrative Column -->
+      <div class="spotlight-narrative-col">
+        
+        <div class="spotlight-top">
+          <span class="spotlight-purity">{{ p.karat }}</span>
+          <h3 class="spotlight-title">{{ p.title }}</h3>
+          <p class="spotlight-desc">{{ p.description }}</p>
+        </div>
+
+        <div class="spotlight-specs-table">
+          <div class="spec-cell">
+            <span class="spec-label">Metal Setting</span>
+            <span class="spec-value">{{ p.material }}</span>
+          </div>
+          <div class="spec-cell">
+            <span class="spec-label">Gemstone Description</span>
+            <span class="spec-value">{{ p.gemstone }}</span>
+          </div>
+          <div class="spec-cell">
+            <span class="spec-label">Craft Origin</span>
+            <span class="spec-value">Maison LuxeAura Jaipur Atelier</span>
+          </div>
+          <div class="spec-cell">
+            <span class="spec-label">Certification</span>
+            <span class="spec-value">BIS Hallmark · International Laboratory Registry</span>
+          </div>
+        </div>
+
+        <div class="spotlight-bottom-action">
+          <div class="spotlight-price-box">
+            <span class="price-kicker">Valuation</span>
+            <span class="spotlight-price">{{ p.formattedPrice }} <small class="currency-tag">INR</small></span>
+          </div>
+
+          <div class="spotlight-buttons">
+            <button 
+              type="button" 
+              class="btn-editorial-dark" 
+              (click)="openAppointment()">
+              Inquire / Reserve Salon Viewing
+            </button>
+            <button 
+              type="button" 
+              class="btn-editorial-outline" 
+              (click)="toggleCurate()">
+              {{ isCurated() ? '✓ Added to Curated Box' : '+ Add to Curated Box' }}
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+</div>

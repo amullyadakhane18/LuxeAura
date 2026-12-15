@@ -1,0 +1,96 @@
+<section id="brand-story" class="editorial-brand-story" aria-label="Heritage and Craftsmanship">
+  <div class="editorial-container">
+    
+    <div class="brand-story-grid">
+      
+      <!-- Split-Image Composition (Left) -->
+      <div class="story-visuals-col">
+        <div class="visuals-composition">
+          
+          <!-- Primary Atelier Photo -->
+          <div class="main-atelier-frame">
+            <img 
+              [src]="story.mainImage" 
+              alt="Master craftsman shaping high jewellery in the LuxeAura Jaipur Atelier" 
+              class="story-main-img"
+            />
+            <div class="atelier-tag-overlay">
+              <span class="atelier-geo">JAIPUR ATELIER · 26.9124° N</span>
+              <span class="atelier-date">RECORDED AT BENCH NO. 3</span>
+            </div>
+          </div>
+
+          <!-- Secondary Overlapping Craft Detail -->
+          <div class="secondary-craft-frame">
+            <div class="craft-img-wrapper">
+              <img 
+                [src]="story.craftImage" 
+                alt="Intricate traditional Indian jewellery craftsmanship detail" 
+                class="story-craft-img"
+              />
+            </div>
+            <div class="craft-seal">
+              <span class="seal-year">{{ story.archivalYear }}</span>
+              <span class="seal-text">HAUTE ARTISANAT</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Narrative & Philosophy Column (Right) -->
+      <div class="story-narrative-col">
+        <div class="narrative-inner">
+          
+          <div class="story-kicker-wrap">
+            <span class="editorial-kicker">Maison Savoir-Faire</span>
+            <span class="kicker-rule"></span>
+          </div>
+
+          <h2 class="story-headline">{{ story.title }}</h2>
+          <p class="story-subheading">{{ story.subtitle }}</p>
+
+          <div class="story-paragraphs">
+            <p *ngFor="let p of story.paragraphs" class="story-p">{{ p }}</p>
+          </div>
+
+          <!-- Editorial Pull Quote -->
+          <blockquote class="editorial-quote-box">
+            <span class="quote-mark">“</span>
+            <p class="quote-text">{{ story.quote }}</p>
+            <cite class="quote-author">— {{ story.quoteAuthor }}</cite>
+          </blockquote>
+
+          <!-- Craftsmanship Pillars -->
+          <div class="craft-pillars-grid">
+            <div class="pillar-item">
+              <span class="pillar-num">I</span>
+              <h4 class="pillar-title">Uncut Polki</h4>
+              <p class="pillar-desc">Natural rough diamonds set with pure gold foil, preserving each gemstone’s geological birthmark.</p>
+            </div>
+            <div class="pillar-item">
+              <span class="pillar-num">II</span>
+              <h4 class="pillar-title">22K Hand-Hammering</h4>
+              <p class="pillar-desc">Cold-forged antique gold with hand-beaten textures that soften with skin contact over decades.</p>
+            </div>
+            <div class="pillar-item">
+              <span class="pillar-num">III</span>
+              <h4 class="pillar-title">Heritage Meenakari</h4>
+              <p class="pillar-desc">Concealed reverse enameling with pulverized ruby and emerald glass powders, fired over open flames.</p>
+            </div>
+          </div>
+
+          <div class="story-action-row">
+            <button type="button" class="editorial-link" (click)="openAppointment()">
+              <span>Book an Atelier Consultation</span>
+              <span class="editorial-link-arrow">→</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</section>

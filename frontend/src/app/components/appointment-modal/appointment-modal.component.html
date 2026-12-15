@@ -1,0 +1,120 @@
+<div class="modal-backdrop" *ngIf="isOpen()" (click)="close()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    
+    <button type="button" class="btn-modal-close" (click)="close()" aria-label="Close modal">✕</button>
+
+    <div *ngIf="!isSubmitted(); else successState">
+      
+      <div class="modal-header">
+        <span class="modal-kicker">Maison LuxeAura Concierge</span>
+        <h3 class="modal-title">Request a Private Salon Viewing</h3>
+        <p class="modal-desc">
+          Experience our high jewellery creations in absolute privacy. Our master gemologist and jewellery curator will prepare a private suite tailored to your aesthetic.
+        </p>
+      </div>
+
+      <form (ngSubmit)="submitBooking()" class="appointment-form">
+        
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input 
+              type="text" 
+              name="fullName" 
+              [(ngModel)]="formData.fullName" 
+              placeholder="e.g. Princess Gayatri Rao" 
+              required 
+              class="form-control"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input 
+              type="email" 
+              name="email" 
+              [(ngModel)]="formData.email" 
+              placeholder="e.g. contact@domain.com" 
+              required 
+              class="form-control"
+            />
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Phone / WhatsApp</label>
+            <input 
+              type="tel" 
+              name="phone" 
+              [(ngModel)]="formData.phone" 
+              placeholder="+91 98200 12345" 
+              class="form-control"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Salon Location</label>
+            <select name="city" [(ngModel)]="formData.city" class="form-control">
+              <option value="New Delhi (The Chanakya)">New Delhi · The Chanakya</option>
+              <option value="Mumbai (Kala Ghoda)">Mumbai · Kala Ghoda, Fort</option>
+              <option value="London (Old Bond Street)">London · Old Bond Street, Mayfair</option>
+              <option value="Virtual Atelier Viewing">Virtual Private Atelier Session</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Area of Interest</label>
+          <select name="interest" [(ngModel)]="formData.interest" class="form-control">
+            <option value="Bespoke Bridal Suite & Haute Joaillerie">Bespoke Bridal Trousseau & Haute Joaillerie</option>
+            <option value="22K Sculptural Gold & Temple Jewellery">22K Sculptural Gold & Temple Jewellery</option>
+            <option value="Uncut Polki & Zambian Emeralds">Uncut Polki & Zambian Emeralds</option>
+            <option value="Museum-Grade Solitaires & Platinum">Museum-Grade Solitaires & Platinum</option>
+            <option value="Custom Family Heirloom Redesign">Custom Family Heirloom Redesign</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Specific Request or Heirlooms of Interest (Optional)</label>
+          <textarea 
+            name="notes" 
+            [(ngModel)]="formData.notes" 
+            rows="3" 
+            placeholder="Mention any specific pieces (e.g. The Noor-e-Kundan Choker, Cushion Solitaire) or family heirloom requirements..."
+            class="form-control textarea"
+          ></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-editorial-dark w-full">
+            Submit Private Salon Request
+          </button>
+          <p class="privacy-note">
+            Your inquiry is handled with the utmost confidentiality. Our salon manager will contact you within 24 hours.
+          </p>
+        </div>
+
+      </form>
+
+    </div>
+
+    <!-- Success View -->
+    <ng-template #successState>
+      <div class="success-box">
+        <span class="success-glyph">✦</span>
+        <h3 class="success-title">Your Private Viewing Request is Received</h3>
+        <p class="success-text">
+          Thank you, <strong>{{ formData.fullName }}</strong>. Our Senior Salon Concierge for <strong>{{ formData.city }}</strong> has received your confidential appointment request.
+        </p>
+        <p class="success-subtext">
+          We will contact you shortly via email and telephone to confirm dates and curate the viewing suite.
+        </p>
+        <button type="button" class="btn-editorial-dark" (click)="close()">
+          Return to Maison LuxeAura
+        </button>
+      </div>
+    </ng-template>
+
+  </div>
+</div>

@@ -1,0 +1,217 @@
+<!-- Personalized Welcome -->
+<section class="overview-salutation" aria-label="Account Welcome">
+  <div>
+    <p class="salutation-greeting">{{ greeting() }}, {{ firstName }}</p>
+    <h2 class="salutation-name">{{ profile?.name || 'Valued Patron' }}</h2>
+    <div class="salutation-meta">
+      <span>Member since {{ memberSince }}</span>
+      <span class="salutation-dot" aria-hidden="true">·</span>
+      <span class="status-pill" [class.verified]="profile?.isEmailVerified" [class.pending]="!profile?.isEmailVerified">
+        {{ profile?.isEmailVerified ? 'Email Verified' : 'Verification Pending' }}
+      </span>
+    </div>
+  </div>
+  <div class="salutation-crest">
+    <span class="crest-label">Maison LuxeAura</span>
+    <span class="crest-tier">Private Clientele</span>
+  </div>
+</section>
+
+<!-- Account Snapshot Strip -->
+<section class="snapshot-strip" aria-label="Account Snapshot">
+  <button type="button" class="snapshot-cell" (click)="navigate.emit('orders')">
+    <span class="snapshot-label">Total Orders</span>
+    <span class="snapshot-value">{{ orderCount }}</span>
+    <span class="snapshot-hint">View order archive →</span>
+  </button>
+
+  <button type="button" class="snapshot-cell" (click)="navigate.emit('wishlist')">
+    <span class="snapshot-label">Wishlist Pieces</span>
+    <span class="snapshot-value">{{ wishlistCount }}</span>
+    <span class="snapshot-hint">Curated jewels →</span>
+  </button>
+
+  <button type="button" class="snapshot-cell" (click)="navigate.emit('addresses')">
+    <span class="snapshot-label">Saved Addresses</span>
+    <span class="snapshot-value">{{ addressCount }}</span>
+    <span class="snapshot-hint">Manage delivery →</span>
+  </button>
+
+  <button type="button" class="snapshot-cell" (click)="navigate.emit('collection')">
+    <span class="snapshot-label">Jewellery Vault</span>
+    <span class="snapshot-value">Archive</span>
+    <span class="snapshot-hint">View acquired pieces →</span>
+  </button>
+</section>
+
+<!-- Quick Actions -->
+<section class="quick-actions-grid" aria-label="Quick Account Actions">
+  <button type="button" class="quick-action-tile" (click)="navigate.emit('orders')">
+    <svg class="quick-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+      <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+      <line x1="12" y1="22.08" x2="12" y2="12" />
+    </svg>
+    <span class="quick-action-title">Track Order</span>
+    <span class="quick-action-sub">Inspect shipment status</span>
+  </button>
+
+  <button type="button" class="quick-action-tile" (click)="quickEditProfile.emit()">
+    <svg class="quick-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+    </svg>
+    <span class="quick-action-title">Edit Profile</span>
+    <span class="quick-action-sub">Personal details & dossier</span>
+  </button>
+
+  <button type="button" class="quick-action-tile" (click)="navigate.emit('addresses')">
+    <svg class="quick-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+      <circle cx="12" cy="10" r="3" />
+    </svg>
+    <span class="quick-action-title">Manage Addresses</span>
+    <span class="quick-action-sub">Insured delivery locations</span>
+  </button>
+
+  <button type="button" class="quick-action-tile" (click)="navigate.emit('wishlist')">
+    <svg class="quick-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+    </svg>
+    <span class="quick-action-title">View Wishlist</span>
+    <span class="quick-action-sub">{{ wishlistCount }} saved creations</span>
+  </button>
+
+  <button type="button" class="quick-action-tile" (click)="navigate.emit('security')">
+    <svg class="quick-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </svg>
+    <span class="quick-action-title">Change Password</span>
+    <span class="quick-action-sub">Account security & OTP</span>
+  </button>
+</section>
+
+<!-- Activity & Curations Grid -->
+<div class="overview-columns">
+  <!-- Left Column: Recent Orders & Curated Wishlist -->
+  <div>
+    <div class="atelier-panel">
+      <div class="panel-head">
+        <h3 class="panel-title">Recent Orders</h3>
+        <button type="button" class="panel-link" (click)="navigate.emit('orders')">
+          All Orders
+        </button>
+      </div>
+
+      <ng-container *ngIf="recentOrders.length > 0; else noRecentOrders">
+        <div class="mini-order-row" *ngFor="let order of recentOrders">
+          <div>
+            <div class="mini-order-id">Order #{{ order.orderNumber }}</div>
+            <div class="mini-order-meta">
+              {{ order.createdAt | date: 'mediumDate' }} · {{ order.items.length }} piece(s) · {{ order.totalAmountINR | inrCurrency }}
+            </div>
+          </div>
+          <button type="button" class="la-btn la-btn-outline la-btn-sm" (click)="inspectOrder.emit(order)">
+            View
+          </button>
+        </div>
+      </ng-container>
+
+      <ng-template #noRecentOrders>
+        <p style="font-size: 0.86rem; color: var(--c-espresso-muted); margin-bottom: 1rem;">
+          You have not placed any jewellery orders yet. Explore our Jaipur-crafted collections to begin your archival collection.
+        </p>
+        <a [routerLink]="['/collections']" class="la-btn la-btn-outline la-btn-sm">
+          Explore Collections
+        </a>
+      </ng-template>
+    </div>
+
+    <div class="atelier-panel">
+      <div class="panel-head">
+        <h3 class="panel-title">Recently Saved Wishlist</h3>
+        <button type="button" class="panel-link" (click)="navigate.emit('wishlist')">
+          Open Wishlist
+        </button>
+      </div>
+
+      <div class="mini-wishlist-list" *ngIf="previewWishlist.length > 0; else noPreviewWishlist">
+        <div class="mini-wishlist-item" *ngFor="let item of previewWishlist">
+          <img
+            [src]="item.image"
+            [alt]="item.title"
+            class="mini-wishlist-thumb"
+            (click)="viewProduct.emit(item)"
+          />
+          <div>
+            <div class="mini-wishlist-title" (click)="viewProduct.emit(item)">{{ item.title }}</div>
+            <div class="mini-wishlist-price">{{ item.priceINR | inrCurrency }}</div>
+          </div>
+          <button type="button" class="la-btn la-btn-outline la-btn-sm" (click)="moveToBag.emit(item)">
+            Move to Bag
+          </button>
+        </div>
+      </div>
+
+      <ng-template #noPreviewWishlist>
+        <p style="font-size: 0.86rem; color: var(--c-espresso-muted);">
+          Your wishlist is currently empty. Save your favourite rings, necklaces, or solitaires while browsing.
+        </p>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- Right Column: Default Address & Account Activity -->
+  <div>
+    <div class="atelier-panel">
+      <div class="panel-head">
+        <h3 class="panel-title">Primary Delivery Address</h3>
+        <button type="button" class="panel-link" (click)="navigate.emit('addresses')">
+          Manage
+        </button>
+      </div>
+
+      <div class="address-summary-box" *ngIf="defaultAddress as addr; else noDefaultAddr">
+        <p style="font-weight: 500; color: var(--c-espresso); margin-bottom: 0.25rem;">
+          {{ addr.fullName }} <span class="status-pill" style="margin-left: 0.4rem;">{{ addr.addressType }}</span>
+        </p>
+        <p>{{ addr.houseFlat }}, {{ addr.streetArea }}</p>
+        <p *ngIf="addr.landmark">Near {{ addr.landmark }}</p>
+        <p>{{ addr.city }}, {{ addr.state }} — {{ addr.pinCode }}</p>
+        <p style="margin-top: 0.3rem;">Mobile: {{ addr.mobile }}</p>
+      </div>
+
+      <ng-template #noDefaultAddr>
+        <p style="font-size: 0.86rem; color: var(--c-espresso-muted); margin-bottom: 1rem;">
+          No saved delivery address yet. Add a home or office address for insured doorstep delivery.
+        </p>
+        <button type="button" class="la-btn la-btn-outline la-btn-sm" (click)="navigate.emit('addresses')">
+          Add Delivery Address
+        </button>
+      </ng-template>
+    </div>
+
+    <div class="atelier-panel">
+      <div class="panel-head">
+        <h3 class="panel-title">Latest Account Activity</h3>
+      </div>
+
+      <ul class="activity-list" *ngIf="recentActivities.length > 0; else noActivity">
+        <li class="activity-item" *ngFor="let act of recentActivities">
+          <div>
+            <div class="activity-title">{{ act.title }}</div>
+            <div class="activity-detail">{{ act.detail }}</div>
+          </div>
+          <span class="activity-time">{{ act.timestamp | date: 'shortDate' }}</span>
+        </li>
+      </ul>
+
+      <ng-template #noActivity>
+        <p style="font-size: 0.85rem; color: var(--c-espresso-muted);">
+          Your recent account updates—such as address changes or notification preferences—will appear here.
+        </p>
+      </ng-template>
+    </div>
+  </div>
+</div>

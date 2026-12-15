@@ -1,0 +1,222 @@
+/* LuxeAura Customer Authentication — Editorial Split Layout */
+
+.auth-page-shell {
+  min-height: calc(100vh - 180px);
+  background-color: var(--c-ivory, #F7F3EC);
+  color: var(--c-charcoal, #1A1715);
+  padding: 2rem clamp(1rem, 4vw, 3.5rem) 4.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.auth-breadcrumb-strip {
+  width: 100%;
+  max-width: 1120px;
+  margin-bottom: 1.5rem;
+}
+
+.auth-breadcrumb-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-sans, 'Montserrat', sans-serif);
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--c-espresso-light, #7E7368);
+}
+
+.auth-crumb-link {
+  color: var(--c-espresso-light, #7E7368);
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+.auth-crumb-link:hover {
+  color: var(--c-gold-deep, #967A43);
+}
+
+.auth-crumb-sep {
+  color: var(--c-gold, #B89A62);
+}
+
+.auth-crumb-current {
+  color: var(--c-espresso, #29231E);
+  font-weight: 500;
+}
+
+/* Split Editorial Container */
+.auth-editorial-frame {
+  width: 100%;
+  max-width: 1120px;
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  background-color: var(--c-beige-subtle, #FDFBF7);
+  border: 1px solid var(--c-beige, #E9E0D3);
+  box-shadow: 0 18px 45px rgba(26, 23, 21, 0.045);
+}
+
+/* Visual Side */
+.auth-visual-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 560px;
+  background-color: var(--c-espresso, #29231E);
+  overflow: hidden;
+}
+
+.auth-visual-media {
+  position: absolute;
+  inset: 0;
+}
+
+.auth-visual-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.auth-visual-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(26, 23, 21, 0.86) 0%,
+    rgba(26, 23, 21, 0.34) 48%,
+    rgba(26, 23, 21, 0.1) 100%
+  );
+}
+
+.auth-visual-caption {
+  position: relative;
+  z-index: 1;
+  padding: 2.5rem 2.25rem;
+  color: var(--c-ivory, #F7F3EC);
+}
+
+.auth-visual-brand {
+  display: block;
+  font-family: var(--font-display, 'Cinzel', serif);
+  font-size: 1.125rem;
+  letter-spacing: 0.32em;
+  color: var(--c-gold-light, #CDB383);
+  margin-bottom: 0.65rem;
+}
+
+.auth-visual-eyebrow {
+  display: block;
+  font-family: var(--font-sans, 'Montserrat', sans-serif);
+  font-size: 0.625rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(247, 243, 236, 0.78);
+  margin-bottom: 0.6rem;
+}
+
+.auth-visual-quote {
+  font-family: var(--font-serif, 'Cormorant Garamond', serif);
+  font-size: 1.25rem;
+  line-height: 1.45;
+  font-weight: 400;
+  color: var(--c-ivory, #F7F3EC);
+  margin: 0;
+}
+
+/* Form Side */
+.auth-form-panel {
+  padding: clamp(2rem, 4.5vw, 3.75rem) clamp(1.5rem, 4vw, 3.5rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-form-inner {
+  width: 100%;
+  max-width: 440px;
+}
+
+.auth-brand-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+}
+
+.auth-kicker-line {
+  display: inline-block;
+  width: 1.5rem;
+  height: 1px;
+  background-color: var(--c-gold, #B89A62);
+}
+
+.auth-kicker-text {
+  font-family: var(--font-sans, 'Montserrat', sans-serif);
+  font-size: 0.625rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--c-gold-deep, #967A43);
+  font-weight: 500;
+}
+
+.auth-header {
+  margin-bottom: 2rem;
+}
+
+.auth-title {
+  font-family: var(--font-serif, 'Cormorant Garamond', serif);
+  font-size: clamp(1.95rem, 3.2vw, 2.5rem);
+  font-weight: 400;
+  color: var(--c-charcoal, #1A1715);
+  line-height: 1.15;
+  margin-bottom: 0.6rem;
+}
+
+.auth-subtitle {
+  font-family: var(--font-sans, 'Montserrat', sans-serif);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--c-espresso-muted, #5C534A);
+  font-weight: 300;
+  margin: 0;
+}
+
+/* Tablet & Mobile Responsive */
+@media (max-width: 959px) {
+  .auth-editorial-frame {
+    grid-template-columns: 1fr;
+    max-width: 560px;
+  }
+
+  .auth-visual-panel {
+    min-height: 220px;
+    max-height: 250px;
+  }
+
+  .auth-visual-caption {
+    padding: 1.5rem;
+  }
+
+  .auth-visual-quote {
+    font-size: 1.05rem;
+  }
+}
+
+@media (max-width: 540px) {
+  .auth-page-shell {
+    padding: 1.25rem 1rem 3rem;
+  }
+
+  .auth-visual-panel {
+    min-height: 180px;
+    max-height: 200px;
+  }
+
+  .auth-form-panel {
+    padding: 1.75rem 1.25rem 2rem;
+  }
+}

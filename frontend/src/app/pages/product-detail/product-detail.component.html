@@ -1,0 +1,424 @@
+<div class="product-detail-page">
+
+  <!-- ========================================================= -->
+  <!-- LOADING STATE                                             -->
+  <!-- ========================================================= -->
+  <div class="editorial-container pdp-not-found-container" *ngIf="isLoading()">
+    <div class="pdp-not-found-card">
+      <div class="not-found-content">
+        <span class="not-found-emblem">✦</span>
+        <span class="not-found-kicker">Maison Archive · Haute Joaillerie</span>
+        <h1 class="not-found-title">Loading Creation...</h1>
+        <p class="not-found-message">Please wait while we retrieve this piece from the LuxeAura vault.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- NOT FOUND STATE (When Invalid Product ID)                -->
+  <!-- ========================================================= -->
+  <div class="editorial-container pdp-not-found-container" *ngIf="!isLoading() && notFound()">
+    
+    <!-- Editorial Breadcrumbs & Reference -->
+    <div class="pdp-preface-row">
+      <nav class="editorial-breadcrumbs" aria-label="Breadcrumbs">
+        <a [routerLink]="['/']" class="crumb-link">Home</a>
+        <span class="crumb-separator">/</span>
+        <a [routerLink]="['/collections']" class="crumb-link">Collections</a>
+        <span class="crumb-separator">/</span>
+        <span class="crumb-current">Piece Unavailable</span>
+      </nav>
+      <div class="preface-line"></div>
+      <span class="pdp-ref-code">ARCHIVE NOTICE</span>
+    </div>
+
+    <!-- Editorial Not Found Card -->
+    <div class="pdp-not-found-card">
+      <!-- Delicate Gold Corner Accents -->
+      <div class="corner-accent corner-tl"></div>
+      <div class="corner-accent corner-br"></div>
+
+      <div class="not-found-content">
+        <span class="not-found-emblem">✦</span>
+        <span class="not-found-kicker">Maison Archive · Haute Joaillerie</span>
+        <h1 class="not-found-title">Creation Not Found</h1>
+        <div class="not-found-hairline"></div>
+        <p class="not-found-message">
+          The fine jewellery piece you are seeking is either unavailable, has been retired to our private archives, or the reference identifier is incorrect.
+        </p>
+        <p class="not-found-subtext">
+          We invite you to explore our permanent and seasonal curations, or contact our private atelier concierges for bespoke commissions.
+        </p>
+
+        <div class="not-found-actions">
+          <button 
+            type="button" 
+            class="btn-pdp-not-found-primary" 
+            [routerLink]="['/collections']">
+            <span>Explore Collections</span>
+            <span class="btn-arrow">→</span>
+          </button>
+          
+          <button 
+            type="button" 
+            class="btn-pdp-not-found-secondary" 
+            (click)="openAppointmentModal()">
+            <span>Book Salon Visit</span>
+            <span class="btn-arrow">→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Trust Badges Strip -->
+    <div class="not-found-trust-strip">
+      <div class="trust-badge-item">
+        <span class="trust-glyph">✦</span>
+        <div class="trust-text">
+          <span class="trust-title">BIS 916 Hallmarked</span>
+          <span class="trust-sub">Government HUID Laser Etched</span>
+        </div>
+      </div>
+      <div class="trust-badge-item">
+        <span class="trust-glyph">◈</span>
+        <div class="trust-text">
+          <span class="trust-title">GIA / IGI Certified</span>
+          <span class="trust-sub">100% Natural Conflict-Free</span>
+        </div>
+      </div>
+      <div class="trust-badge-item">
+        <span class="trust-glyph">✧</span>
+        <div class="trust-text">
+          <span class="trust-title">Private Concierge</span>
+          <span class="trust-sub">Bespoke Salons in Delhi, Mumbai & Jaipur</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VALID PRODUCT DETAIL SHOWCASE                            -->
+  <!-- ========================================================= -->
+  <div class="editorial-container" *ngIf="!isLoading() && !notFound() && product() as p">
+    
+    <!-- Editorial Breadcrumbs & Reference -->
+    <div class="pdp-preface-row">
+      <nav class="editorial-breadcrumbs" aria-label="Breadcrumbs">
+        <a [routerLink]="['/']" class="crumb-link">Home</a>
+        <span class="crumb-separator">/</span>
+        <a [routerLink]="getCategoryRoute(p)" class="crumb-link">{{ (p.categorySlug || p.category) | titlecase }}</a>
+        <span class="crumb-separator">/</span>
+        <span class="crumb-current">{{ p.title }}</span>
+      </nav>
+      <div class="preface-line"></div>
+      <span class="pdp-ref-code">REF: LX-{{ p.id | uppercase }}</span>
+    </div>
+
+    <!-- MAIN PRODUCT SHOWCASE (2 Columns) -->
+    <div class="pdp-main-grid">
+      
+      <!-- LEFT: LARGE GALLERY WITH THUMBNAILS -->
+      <div class="pdp-gallery-col">
+        
+        <!-- Large Main Image Stage -->
+        <div class="main-image-stage">
+          <div class="main-image-wrapper">
+            <img 
+              [src]="selectedImage() || p.image" 
+              [alt]="p.title" 
+              class="main-product-img"
+            />
+            
+            <!-- Delicate Gold Corner Accents -->
+            <div class="corner-accent corner-tl"></div>
+            <div class="corner-accent corner-br"></div>
+
+            <!-- Relevant Badge Overlay -->
+            <div class="gallery-badge gallery-badge-oos" *ngIf="isOutOfStock()">
+              <span>Out of Stock</span>
+            </div>
+            <div class="gallery-badge" *ngIf="!isOutOfStock() && p.badge">
+              <span>{{ p.badge }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thumbnails Row -->
+        <div class="thumbnails-strip" *ngIf="galleryImages().length > 1">
+          <button 
+            type="button" 
+            *ngFor="let img of galleryImages()" 
+            class="thumb-box" 
+            [class.active]="selectedImage() === img"
+            (click)="setImage(img)"
+            [attr.aria-label]="'View image ' + p.title">
+            <img [src]="img" [alt]="p.title + ' thumbnail'" class="thumb-img" />
+          </button>
+        </div>
+
+        <!-- Hallmark & Atelier Trust Strip -->
+        <div class="gallery-trust-strip">
+          <div class="trust-badge-item">
+            <span class="trust-glyph">✦</span>
+            <div class="trust-text">
+              <span class="trust-title">BIS 916 Hallmarked</span>
+              <span class="trust-sub">Government HUID Laser Etched</span>
+            </div>
+          </div>
+          <div class="trust-badge-item">
+            <span class="trust-glyph">◈</span>
+            <div class="trust-text">
+              <span class="trust-title">GIA / IGI Certified</span>
+              <span class="trust-sub">100% Natural Conflict-Free</span>
+            </div>
+          </div>
+          <div class="trust-badge-item">
+            <span class="trust-glyph">✧</span>
+            <div class="trust-text">
+              <span class="trust-title">Armored Courier</span>
+              <span class="trust-sub">Complimentary Insured Delivery</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: EDITORIAL DETAILS & ACTIONS -->
+      <div class="pdp-details-col">
+        
+        <!-- Editorial Kicker -->
+        <div class="pdp-kicker-row">
+          <span class="editorial-kicker">{{ p.karat }} · {{ p.subCategory || p.category }}</span>
+          <span
+            class="pdp-availability-badge"
+            [class.badge-salon]="!isInventoryReady() && !isOutOfStock()"
+            [class.badge-oos]="isOutOfStock()"
+          >
+            {{ availabilityLabel() }}
+          </span>
+        </div>
+
+        <!-- Main Product Title -->
+        <h1 class="pdp-product-title">{{ p.title }}</h1>
+
+        <!-- Price Stack -->
+        <div class="pdp-pricing-section">
+          <div class="price-main-display">
+            <span class="currency-symbol">₹</span>
+            <span class="price-digits">{{ p.priceINR.toLocaleString('en-IN') }}</span>
+            <span class="currency-code">INR</span>
+          </div>
+          <p class="price-tax-footnote">Price inclusive of all taxes. Free insured door-to-door delivery across India.</p>
+        </div>
+
+        <!-- Divider Hairline -->
+        <div class="pdp-hairline"></div>
+
+        <!-- Description Paragraphs -->
+        <div class="pdp-description-box">
+          <p class="pdp-short-desc">{{ p.description }}</p>
+          <p class="pdp-long-desc" *ngIf="p.longDescription">{{ p.longDescription }}</p>
+        </div>
+
+        <!-- Gemstone Summary Highlight -->
+        <div class="pdp-gemstone-highlight" *ngIf="p.gemstone">
+          <span class="highlight-label">Gemstones & Diamonds:</span>
+          <span class="highlight-value">{{ p.gemstone }}</span>
+        </div>
+
+        <!-- Size / Closure Variation Selector (Where applicable) -->
+        <div class="pdp-variants-section" *ngIf="p.availableSizes && p.availableSizes.length > 0">
+          <div class="variant-label-row">
+            <span class="variant-label-title">
+              {{ sizeSelectorLabel() }}
+            </span>
+            <span class="variant-selected-hint" *ngIf="selectedSize()">{{ selectedSize() }}</span>
+          </div>
+
+          <div class="variant-pills-matrix">
+            <button 
+              type="button" 
+              *ngFor="let size of p.availableSizes" 
+              class="variant-pill-btn" 
+              [class.active]="selectedSize() === size"
+              (click)="selectedSize.set(size)">
+              {{ size }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Quantity Selector & Actions -->
+        <div class="pdp-actions-panel">
+          
+          <div class="quantity-controller">
+            <button
+              type="button"
+              class="btn-qty"
+              [disabled]="!canAddToBag() || quantity() <= 1"
+              (click)="decrementQty()"
+              aria-label="Decrease quantity"
+            >−</button>
+            <span class="qty-number">{{ quantity() }}</span>
+            <button
+              type="button"
+              class="btn-qty"
+              [disabled]="!canAddToBag() || quantity() >= maxPurchasableQty()"
+              (click)="incrementQty()"
+              aria-label="Increase quantity"
+            >＋</button>
+          </div>
+
+          <!-- Add to Bag Primary Action -->
+          <button
+            type="button"
+            class="btn-pdp-add-bag"
+            [disabled]="!canAddToBag()"
+            (click)="addToBag()"
+          >
+            <span *ngIf="canAddToBag()">Add to Shopping Bag</span>
+            <span *ngIf="isInventoryReady() && remainingStockToAdd() <= 0">Maximum Stock in Bag</span>
+            <span *ngIf="!isInventoryReady()">{{ availabilityLabel() }}</span>
+            <span class="btn-bag-arrow" *ngIf="canAddToBag()">→</span>
+          </button>
+
+          <!-- Wishlist Heart Action -->
+          <button 
+            type="button" 
+            class="btn-pdp-wishlist" 
+            (click)="toggleWishlist()"
+            [class.wishlisted]="isWishlisted()"
+            [attr.aria-label]="isWishlisted() ? 'Remove from Wishlist' : 'Add to Wishlist'">
+            <svg class="pdp-heart-svg" viewBox="0 0 24 24" [attr.fill]="isWishlisted() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.3">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+            </svg>
+          </button>
+
+        </div>
+
+        <!-- Concierge Appointment Direct CTA -->
+        <div class="pdp-concierge-strip">
+          <div class="concierge-text-block">
+            <span class="concierge-kicker">ATELIER CONCIERGE</span>
+            <p class="concierge-sub">Request a private presentation at our New Delhi, Mumbai, or Jaipur salons.</p>
+          </div>
+          <button type="button" class="btn-concierge-appointment" (click)="openAppointmentModal()">
+            <span>Book Salon Visit</span>
+            <span class="arrow-glyph">→</span>
+          </button>
+        </div>
+
+        <!-- TABS / ACCORDIONS (Specifications, Hallmark, Shipping, Care) -->
+        <div class="pdp-tabs-container">
+          
+          <div class="pdp-tab-headers">
+            <button 
+              type="button" 
+              class="tab-nav-btn" 
+              [class.active]="activeTab() === 'specs'"
+              (click)="setTab('specs')">
+              Specifications
+            </button>
+            <button 
+              type="button" 
+              class="tab-nav-btn" 
+              [class.active]="activeTab() === 'hallmark'"
+              (click)="setTab('hallmark')">
+              Hallmark & Origin
+            </button>
+            <button 
+              type="button" 
+              class="tab-nav-btn" 
+              [class.active]="activeTab() === 'shipping'"
+              (click)="setTab('shipping')">
+              Delivery
+            </button>
+            <button 
+              type="button" 
+              class="tab-nav-btn" 
+              [class.active]="activeTab() === 'care'"
+              (click)="setTab('care')">
+              Jewellery Care
+            </button>
+          </div>
+
+          <div class="tab-pane-content">
+            
+            <!-- Tab 1: Specifications -->
+            <div *ngIf="activeTab() === 'specs'" class="specs-table-wrapper">
+              <table class="specs-editorial-table">
+                <tbody>
+                  <tr *ngFor="let spec of p.specifications">
+                    <td class="spec-label">{{ spec.label }}</td>
+                    <td class="spec-val">{{ spec.value }}</td>
+                  </tr>
+                  <tr *ngIf="!p.specifications || p.specifications.length === 0">
+                    <td class="spec-label">Precious Metal</td>
+                    <td class="spec-val">{{ p.material }} ({{ p.karat }})</td>
+                  </tr>
+                  <tr *ngIf="!p.specifications || p.specifications.length === 0">
+                    <td class="spec-label">Gemstones</td>
+                    <td class="spec-val">{{ p.gemstone }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Tab 2: Hallmark & Origin -->
+            <div *ngIf="activeTab() === 'hallmark'" class="tab-narrative-text">
+              <h4 class="tab-inner-title">BIS 916 Hallmark Assurance & Gemstone Certification</h4>
+              <p>Every piece crafted by LuxeAura undergoes stringent testing by Bureau of Indian Standards (BIS) recognized assay centers. Laser-inscribed with a unique government-registered 6-digit HUID code certifying purity.</p>
+              <p>All natural solitaires above 0.50 carats are accompanied by individual GIA or IGI dossiers detailing the 4Cs with microscopic girdle laser inscriptions matching certificate records.</p>
+            </div>
+
+            <!-- Tab 3: Delivery -->
+            <div *ngIf="activeTab() === 'shipping'" class="tab-narrative-text">
+              <h4 class="tab-inner-title">Complimentary Armored Courier</h4>
+              <p>Orders are dispatched via Sequel Logistics or BVC Armored Transport in tamper-evident, sealed presentation vaults. Every transit is 100% insured until signature confirmation at your doorstep.</p>
+              <p>Standard delivery timeline is 3 to 5 business days across Indian metros. Bespoke size adjustments or engraving require an additional 4 business days.</p>
+            </div>
+
+            <!-- Tab 4: Care -->
+            <div *ngIf="activeTab() === 'care'" class="tab-narrative-text">
+              <h4 class="tab-inner-title">Maison Care Recommendations</h4>
+              <ul class="care-bullets" *ngIf="p.careInstructions && p.careInstructions.length > 0">
+                <li *ngFor="let care of p.careInstructions">{{ care }}</li>
+              </ul>
+              <ul class="care-bullets" *ngIf="!p.careInstructions || p.careInstructions.length === 0">
+                <li>Store jewels in original velvet-lined LuxeAura chambers to prevent contact abrasions.</li>
+                <li>Avoid exposure to perfumes, hairsprays, thermal springs, and chlorinated waters.</li>
+                <li>Wipe gently with the complimentary microfibre polishing chamois after each wearing.</li>
+              </ul>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- SECTION 4: RELATED PRODUCTS / COMPLETE YOUR LOOK -->
+    <section class="pdp-related-section" aria-label="Complementary Jewellery">
+      <div class="related-header">
+        <div class="related-preface">
+          <span class="editorial-kicker">Harmonious Creations</span>
+          <div class="related-hairline"></div>
+          <span class="related-archival">COMPLETE YOUR LOOK</span>
+        </div>
+        <h2 class="related-title">Complete Your Look</h2>
+        <p class="related-subtitle">Pieces meticulously chosen by our gemologists to complement this creation.</p>
+      </div>
+
+      <div class="related-products-grid">
+        <app-product-card 
+          *ngFor="let rel of relatedProducts()" 
+          [product]="rel">
+        </app-product-card>
+      </div>
+    </section>
+
+  </div>
+
+</div>

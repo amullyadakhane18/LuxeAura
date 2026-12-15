@@ -1,0 +1,126 @@
+<div class="sec-head">
+  <div>
+    <span class="sec-kicker">Acquisitions & Tracking</span>
+    <h2 class="sec-title">My Orders</h2>
+    <p class="sec-subtitle">
+      Review your LuxeAura acquisitions, insured transit timelines, and invoices.
+    </p>
+  </div>
+</div>
+
+<!-- Search & Date Filter Toolbar -->
+<div class="orders-toolbar" *ngIf="orders.length > 0">
+  <div class="orders-search-box">
+    <svg class="orders-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" />
+      <line x1="16.5" y1="16.5" x2="22" y2="22" />
+    </svg>
+    <input
+      type="search"
+      class="orders-search-input"
+      [ngModel]="searchQuery()"
+      (ngModelChange)="searchQuery.set($event)"
+      placeholder="Search by order ID or piece name..."
+      aria-label="Search orders"
+    />
+  </div>
+
+  <div class="field-group" style="min-width: 170px;">
+    <select
+      class="field-select"
+      [ngModel]="selectedDateFilter()"
+      (ngModelChange)="selectedDateFilter.set($event)"
+      aria-label="Filter orders by date"
+    >
+      <option value="all">All Time</option>
+      <option value="30d">Last 30 Days</option>
+      <option value="6m">Last 6 Months</option>
+      <option value="year">This Year</option>
+    </select>
+  </div>
+</div>
+
+<!-- Status Filter Chips -->
+<div class="orders-filter-chips" *ngIf="orders.length > 0" role="tablist" aria-label="Filter orders by status">
+  <button
+    type="button"
+    class="filter-chip"
+    *ngFor="let st of orderStatuses"
+    [class.active]="selectedStatus() === st"
+    (click)="selectedStatus.set(st)"
+  >
+    {{ st }}
+  </button>
+</div>
+
+<!-- Orders List -->
+<ng-container *ngIf="orders.length > 0; else noOrdersYet">
+  <div class="order-ledger" *ngIf="filteredOrders().length > 0; else noMatchingOrders">
+    <article class="order-entry" *ngFor="let order of filteredOrders()">
+      <div class="order-entry-head">
+        <div>
+          <span class="order-entry-id">Order #{{ order.orderNumber }}</span>
+          <span class="order-entry-date">{{ order.createdAt | date: 'mediumDate' }}</span>
+        </div>
+        <div class="order-entry-badges">
+          <app-order-status-badge [status]="order.paymentStatus"></app-order-status-badge>
+          <app-order-status-badge [status]="order.orderStatus"></app-order-status-badge>
+        </div>
+      </div>
+
+      <div class="order-entry-body" *ngIf="order.items[0] as leadItem">
+        <img [src]="leadItem.image" [alt]="leadItem.title" class="order-thumb" />
+        <div>
+          <div class="order-item-title">{{ leadItem.title }}</div>
+          <div class="order-item-meta">
+            Qty: {{ leadItem.quantity }}
+            <span *ngIf="order.items.length > 1">
+              · +{{ order.items.length - 1 }} more creation(s)
+            </span>
+          </div>
+        </div>
+        <div class="order-amount-col">
+          <div class="order-amount">{{ order.totalAmountINR | inrCurrency }}</div>
+        </div>
+      </div>
+
+      <div class="order-entry-foot">
+        <button type="button" class="la-btn la-btn-outline la-btn-sm" (click)="inspectOrder.emit(order)">
+          Track Order
+        </button>
+        <button type="button" class="la-btn la-btn-primary la-btn-sm" (click)="inspectOrder.emit(order)">
+          Order Details
+        </button>
+      </div>
+    </article>
+  </div>
+
+  <ng-template #noMatchingOrders>
+    <div class="atelier-empty">
+      <h3 class="atelier-empty-title">No Matching Orders</h3>
+      <p class="atelier-empty-copy">
+        No orders match your current search or filter criteria.
+      </p>
+      <button type="button" class="la-btn la-btn-outline" (click)="resetFilters()">
+        Reset Filters
+      </button>
+    </div>
+  </ng-template>
+</ng-container>
+
+<ng-template #noOrdersYet>
+  <div class="atelier-empty">
+    <svg class="atelier-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+      <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+      <line x1="12" y1="22.08" x2="12" y2="12" />
+    </svg>
+    <h3 class="atelier-empty-title">Your Order Archive is Empty</h3>
+    <p class="atelier-empty-copy">
+      Once you commission or acquire a LuxeAura creation, your order timeline, insured transit tracking, and invoice will appear here.
+    </p>
+    <a [routerLink]="['/collections']" class="la-btn la-btn-primary">
+      Explore Creations
+    </a>
+  </div>
+</ng-template>

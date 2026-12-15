@@ -1,0 +1,327 @@
+.overview-salutation {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.75rem 2rem;
+  background: linear-gradient(135deg, var(--c-beige-subtle) 0%, var(--c-beige-light) 100%);
+  border: 1px solid var(--c-beige);
+  margin-bottom: 1.75rem;
+}
+
+.salutation-greeting {
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--c-gold-deep);
+  margin-bottom: 0.35rem;
+}
+
+.salutation-name {
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 2.8vw, 2.35rem);
+  font-weight: 400;
+  color: var(--c-espresso);
+  line-height: 1.1;
+}
+
+.salutation-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.65rem;
+  font-size: 0.84rem;
+  color: var(--c-espresso-muted);
+}
+
+.salutation-dot {
+  color: var(--c-gold);
+}
+
+.salutation-crest {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.crest-label {
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--c-espresso-light);
+}
+
+.crest-tier {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  color: var(--c-espresso);
+  margin-top: 0.15rem;
+}
+
+/* Architectural Snapshot Strip (Not colorful dashboard cards) */
+.snapshot-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--c-beige);
+  background: #ffffff;
+  margin-bottom: 1.75rem;
+}
+
+.snapshot-cell {
+  padding: 1.35rem 1.5rem;
+  border-right: 1px solid var(--c-beige);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  text-align: left;
+  transition: background-color 0.25s ease;
+  cursor: pointer;
+}
+
+.snapshot-cell:last-child {
+  border-right: none;
+}
+
+.snapshot-cell:hover {
+  background: var(--c-beige-subtle);
+}
+
+.snapshot-label {
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--c-espresso-light);
+}
+
+.snapshot-value {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 400;
+  color: var(--c-espresso);
+  line-height: 1.1;
+}
+
+.snapshot-hint {
+  font-size: 0.75rem;
+  color: var(--c-gold-deep);
+}
+
+/* Quick Actions Row */
+.quick-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 2rem;
+}
+
+.quick-action-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 1.15rem 1rem;
+  background: var(--c-beige-subtle);
+  border: 1px solid var(--c-beige);
+  text-align: left;
+  transition: var(--t-smooth);
+  cursor: pointer;
+}
+
+.quick-action-tile:hover {
+  border-color: var(--c-gold);
+  background: #ffffff;
+  transform: translateY(-2px);
+}
+
+.quick-action-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--c-gold-deep);
+}
+
+.quick-action-title {
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-espresso);
+}
+
+.quick-action-sub {
+  font-size: 0.74rem;
+  color: var(--c-espresso-light);
+  line-height: 1.35;
+}
+
+/* Two-column editorial grid */
+.overview-columns {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.mini-order-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--c-beige);
+}
+
+.mini-order-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.mini-order-id {
+  font-weight: 500;
+  font-size: 0.86rem;
+  color: var(--c-espresso);
+}
+
+.mini-order-meta {
+  font-size: 0.76rem;
+  color: var(--c-espresso-light);
+  margin-top: 0.15rem;
+}
+
+.mini-wishlist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.mini-wishlist-item {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  gap: 0.9rem;
+  align-items: center;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--c-beige);
+}
+
+.mini-wishlist-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.mini-wishlist-thumb {
+  width: 56px;
+  height: 68px;
+  object-fit: cover;
+  border: 1px solid var(--c-beige);
+  cursor: pointer;
+}
+
+.mini-wishlist-title {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  color: var(--c-espresso);
+  cursor: pointer;
+}
+
+.mini-wishlist-price {
+  font-size: 0.8rem;
+  color: var(--c-espresso-muted);
+  margin-top: 0.15rem;
+}
+
+.activity-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.activity-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--c-beige);
+}
+
+.activity-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.activity-title {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--c-espresso);
+}
+
+.activity-detail {
+  font-size: 0.76rem;
+  color: var(--c-espresso-muted);
+}
+
+.activity-time {
+  font-size: 0.72rem;
+  color: var(--c-espresso-light);
+  white-space: nowrap;
+}
+
+.address-summary-box {
+  font-size: 0.85rem;
+  color: var(--c-espresso-muted);
+  line-height: 1.65;
+}
+
+@media (max-width: 1080px) {
+  .snapshot-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .snapshot-cell:nth-child(2) {
+    border-right: none;
+  }
+
+  .snapshot-cell:nth-child(1),
+  .snapshot-cell:nth-child(2) {
+    border-bottom: 1px solid var(--c-beige);
+  }
+
+  .quick-actions-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .overview-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .overview-salutation {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.35rem;
+  }
+
+  .salutation-crest {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .snapshot-strip,
+  .quick-actions-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .snapshot-cell {
+    border-right: none;
+    border-bottom: 1px solid var(--c-beige);
+  }
+
+  .snapshot-cell:last-child {
+    border-bottom: none;
+  }
+}

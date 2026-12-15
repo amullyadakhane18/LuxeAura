@@ -1,0 +1,115 @@
+<app-auth-layout
+  breadcrumbLabel="Verify Email"
+  kicker="EMAIL VERIFICATION"
+  title="Verify Your Email"
+  subtitle="Enter the 6-digit verification code sent to your email address to activate your LuxeAura account."
+  imageSrc="/images/products/ear-01.jpg"
+  imageAlt="LuxeAura handcrafted gold earrings"
+  visualEyebrow="ACCOUNT SECURITY"
+  visualQuote="One final step before entering your private LuxeAura collection."
+>
+  <div *ngIf="storedEmail()" class="auth-context-box">
+    <span class="auth-context-label">Verification Code Sent To</span>
+    <span class="auth-context-value">{{ storedEmail() }}</span>
+  </div>
+
+  <div *ngIf="successMessage()" class="auth-banner success" role="status" aria-live="polite">
+    <svg class="auth-banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M8 12l3 3 5-5" />
+    </svg>
+    <span>{{ successMessage() }}</span>
+  </div>
+
+  <div *ngIf="errorMessage()" class="auth-banner error" role="alert">
+    <svg class="auth-banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <line x1="12" y1="8" x2="12" y2="12" />
+      <line x1="12" y1="16" x2="12.01" y2="16" />
+    </svg>
+    <span>{{ errorMessage() }}</span>
+  </div>
+
+  <form
+    #verifyFormEl
+    [formGroup]="verifyForm"
+    (ngSubmit)="onSubmit()"
+    class="auth-form"
+    novalidate
+  >
+    <!-- Email input shown if user navigated directly without registration state -->
+    <div *ngIf="!storedEmail()" class="auth-field" [class.has-error]="isFieldInvalid(emailControl)">
+      <div class="auth-label-row">
+        <label for="verify-email" class="auth-label">Registered Email Address</label>
+        <span class="auth-hint">Required</span>
+      </div>
+      <div class="auth-input-wrap">
+        <input
+          id="verify-email"
+          name="email"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          spellcheck="false"
+          enterkeyhint="next"
+          placeholder="you@example.com"
+          class="auth-input"
+          required
+          [attr.aria-invalid]="isFieldInvalid(emailControl) ? 'true' : 'false'"
+          [attr.aria-describedby]="isFieldInvalid(emailControl) ? 'verify-email-error' : null"
+        />
+      </div>
+      <div *ngIf="isFieldInvalid(emailControl)" id="verify-email-error" class="auth-error-msg">
+        <span *ngIf="emailControl?.errors?.['required']">Email address is required.</span>
+        <span *ngIf="emailControl?.errors?.['email']">Please enter a valid email address.</span>
+      </div>
+    </div>
+
+    <!-- 6-digit OTP Input -->
+    <div class="auth-field" [class.has-error]="isFieldInvalid(otpControl)">
+      <div class="auth-label-row">
+        <label for="verify-otp" class="auth-label">6-Digit OTP</label>
+        <span class="auth-hint">Valid for 5 minutes</span>
+      </div>
+      <div class="auth-input-wrap">
+        <input
+          id="verify-otp"
+          name="otp"
+          type="text"
+          formControlName="otp"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          spellcheck="false"
+          maxlength="6"
+          pattern="\d{6}"
+          enterkeyhint="done"
+          placeholder="••••••"
+          class="auth-input auth-input-otp"
+          required
+          [attr.aria-invalid]="isFieldInvalid(otpControl) ? 'true' : 'false'"
+          [attr.aria-describedby]="isFieldInvalid(otpControl) ? 'verify-otp-error' : null"
+        />
+      </div>
+      <div *ngIf="isFieldInvalid(otpControl)" id="verify-otp-error" class="auth-error-msg">
+        <span *ngIf="otpControl?.errors?.['required']">Please enter the 6-digit verification code.</span>
+        <span *ngIf="otpControl?.errors?.['pattern']">OTP must be exactly 6 numeric digits.</span>
+      </div>
+    </div>
+
+    <button type="submit" class="auth-submit-btn" [disabled]="isLoading()">
+      <span *ngIf="isLoading()" class="auth-spinner" aria-hidden="true"></span>
+      <span>{{ isLoading() ? 'Verifying...' : 'Verify OTP' }}</span>
+    </button>
+  </form>
+
+  <div class="auth-divider" aria-hidden="true">
+    <span class="auth-divider-line"></span>
+    <span class="auth-divider-mark">✦</span>
+    <span class="auth-divider-line"></span>
+  </div>
+
+  <footer class="auth-footer-nav">
+    <span>Already verified?</span>
+    <a [routerLink]="['/login']" class="auth-footer-link">Back to Sign In</a>
+  </footer>
+</app-auth-layout>

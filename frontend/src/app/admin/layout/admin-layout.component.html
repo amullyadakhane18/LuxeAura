@@ -1,0 +1,25 @@
+<div class="admin-layout-root">
+  <!-- Mobile Sidebar Backdrop -->
+  @if (isSidebarOpen()) {
+    <div class="sidebar-backdrop" (click)="closeSidebar()" aria-hidden="true"></div>
+  }
+
+  <!-- Admin Sidebar -->
+  <app-admin-sidebar
+    [isOpen]="isSidebarOpen()"
+    [isCollapsed]="isSidebarCollapsed()"
+    (closeSidebar)="closeSidebar()"
+  ></app-admin-sidebar>
+
+  <!-- Right Workstation: Header + Main Content Area -->
+  <div class="admin-workstation">
+    <app-admin-header
+      [pageTitle]="currentPageTitle()"
+      (toggleSidebar)="toggleSidebar()"
+    ></app-admin-header>
+
+    <main class="admin-main-viewport">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

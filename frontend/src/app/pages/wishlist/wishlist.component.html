@@ -1,0 +1,96 @@
+<div class="wishlist-page-wrapper">
+  
+  <div class="editorial-container">
+    
+    <!-- Editorial Preface Strip -->
+    <div class="wishlist-preface-row">
+      <nav class="editorial-breadcrumbs" aria-label="Breadcrumb">
+        <a [routerLink]="['/']" class="crumb-link">Home</a>
+        <span class="crumb-separator">/</span>
+        <span class="crumb-current">Curated Wishlist</span>
+      </nav>
+      <div class="preface-divider-line"></div>
+      <span class="wishlist-edition-tag">ARCHIVAL SELECTIONS · MAISON LUXEAURA</span>
+    </div>
+
+    <!-- Header Section -->
+    <div class="wishlist-header-section">
+      <div class="header-text-block">
+        <span class="editorial-kicker">Personal Curations</span>
+        <h1 class="wishlist-page-title">Curated Wishlist</h1>
+        <p class="wishlist-subtitle" *ngIf="wishlistCount() > 0">
+          Your saved high jewellery creations. Request a private salon presentation or add directly to your shopping bag.
+        </p>
+      </div>
+
+      <div class="wishlist-header-actions" *ngIf="wishlistProducts().length > 0">
+        <button
+          type="button"
+          class="btn-editorial-dark"
+          [disabled]="!hasAvailableWishlistItems()"
+          (click)="addAllToBag()">
+          {{ hasAvailableWishlistItems() ? 'Move All to Shopping Bag →' : 'All Items Out of Stock' }}
+        </button>
+        <button type="button" class="btn-clear-wishlist" (click)="clearWishlist()">
+          Clear Wishlist
+        </button>
+      </div>
+    </div>
+
+    <!-- EMPTY WISHLIST STATE -->
+    <div class="wishlist-empty-state" *ngIf="wishlistCount() === 0">
+      <div class="empty-state-card">
+        <span class="empty-crest-glyph">✦</span>
+        <h2 class="empty-heading">Your Wishlist is Empty</h2>
+        <p class="empty-desc">
+          You have not curated any pieces yet. Browse our collections and click the heart icon on any creation to save it here.
+        </p>
+        <div class="empty-actions-row">
+          <a [routerLink]="['/jewellery/gold']" class="btn-editorial-dark">
+            Explore Gold Edit →
+          </a>
+          <a [routerLink]="['/jewellery/diamond']" class="btn-editorial-outline">
+            Solitaire Diamonds →
+          </a>
+          <a [routerLink]="['/collection/new-arrivals']" class="btn-editorial-outline">
+            New Arrivals Archive →
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIVE WISHLIST PRODUCT GRID -->
+    <div class="wishlist-content-area" *ngIf="wishlistCount() > 0">
+      
+      <div class="wishlist-toolbar">
+        <span class="wishlist-counter-label">
+          Showing <strong>{{ wishlistProducts().length }}</strong> {{ wishlistProducts().length === 1 ? 'Curated Masterpiece' : 'Curated Masterpieces' }}
+        </span>
+      </div>
+
+      <div class="wishlist-grid" *ngIf="wishlistProducts().length > 0">
+        <app-product-card 
+          *ngFor="let product of wishlistProducts()" 
+          [product]="product">
+        </app-product-card>
+      </div>
+
+      <!-- Salon Consultation Strip -->
+      <div class="wishlist-concierge-strip">
+        <div class="concierge-content">
+          <span class="concierge-glyph">✦</span>
+          <div class="concierge-text">
+            <h3>Inquire Your Curated Selection with Salon Concierge</h3>
+            <p>Our master gemologists can prepare your saved heirlooms for a private presentation at our New Delhi, Mumbai, or Jaipur salons.</p>
+          </div>
+        </div>
+        <button type="button" class="btn-editorial-dark" (click)="openAppointmentModal()">
+          Book Private Salon Viewing
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

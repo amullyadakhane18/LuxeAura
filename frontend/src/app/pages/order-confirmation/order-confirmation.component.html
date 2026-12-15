@@ -1,0 +1,119 @@
+<div class="confirmation-page-wrapper">
+  <div class="editorial-container">
+    @if (isLoading()) {
+      <div class="confirmation-loading-card">
+        <div class="skeleton-line short"></div>
+        <div class="skeleton-line title"></div>
+        <div class="skeleton-line medium"></div>
+      </div>
+    } @else if (errorMessage()) {
+      <div class="confirmation-error-card" role="alert">
+        <span class="crest-glyph" aria-hidden="true">✦</span>
+        <h2>Unable to Retrieve Order Confirmation</h2>
+        <p>{{ errorMessage() }}</p>
+        <div class="action-row">
+          <a [routerLink]="['/orders']" class="btn-editorial-dark">Go to My Orders →</a>
+          <a [routerLink]="['/']" class="btn-editorial-outline">Return Home</a>
+        </div>
+      </div>
+    } @else if (order(); as ord) {
+      <div class="confirmation-card">
+        <div class="confirmation-header">
+          <div class="crest-circle" aria-hidden="true">✓</div>
+          <span class="editorial-kicker">Acquisition Confirmed</span>
+          <h1 class="confirmation-title">Thank You for Your Order</h1>
+          <p class="confirmation-subtitle">
+            Your order <strong>#{{ ord.orderNumber }}</strong> has been received on {{ ord.createdAt | date: 'mediumDate' }}.
+          </p>
+
+          @if (ord.paymentMethod === 'Online' && ord.paymentStatus !== 'Paid') {
+            <div class="payment-notice-banner" role="status">
+              <strong>Online Payment Pending:</strong> Payment verification for this order is still pending. You can complete your payment from Order Details or My Orders.
+            </div>
+          }
+        </div>
+
+        <div class="meta-strip">
+          <div class="meta-cell">
+            <span class="meta-label">Order Number</span>
+            <span class="meta-value">#{{ ord.orderNumber }}</span>
+          </div>
+          <div class="meta-cell">
+            <span class="meta-label">Order Status</span>
+            <app-order-status-badge [order]="ord"></app-order-status-badge>
+          </div>
+          <div class="meta-cell">
+            <span class="meta-label">Payment Method</span>
+            <span class="meta-value">{{ ord.paymentMethod }}</span>
+          </div>
+          <div class="meta-cell">
+            <span class="meta-label">Payment Status</span>
+            <span class="meta-value">{{ ord.paymentStatus }}</span>
+          </div>
+        </div>
+
+        <div class="confirmation-grid">
+          <!-- Items -->
+          <section class="detail-box" aria-label="Ordered Items">
+            <h2 class="box-title">Creations Ordered</h2>
+            <ul class="items-list">
+              @for (item of ord.items; track item.productId) {
+                <li class="item-row">
+                  <img [src]="item.productImage" [alt]="item.productName" class="item-thumb" />
+                  <div class="item-info">
+                    <div class="item-name">{{ item.productName }}</div>
+                    <div class="item-meta">
+                      Qty: {{ item.quantity }} × {{ item.unitPrice | inrCurrency }}
+                    </div>
+                  </div>
+                  <div class="item-total">{{ item.subtotal | inrCurrency }}</div>
+                </li>
+              }
+            </ul>
+          </section>
+
+          <!-- Delivery & Summary -->
+          <section class="detail-box" aria-label="Delivery and Totals">
+            <h2 class="box-title">Delivery & Valuation</h2>
+            <div class="address-block">
+              <div class="address-name">{{ ord.shippingAddress.recipientName }}</div>
+              <div>{{ ord.shippingAddress.address }}</div>
+              <div>
+                {{ ord.shippingAddress.city }}, {{ ord.shippingAddress.state }} – {{ ord.shippingAddress.pincode }}
+              </div>
+              <div>{{ ord.shippingAddress.country }}</div>
+              <div class="address-phone">Mobile: {{ ord.shippingAddress.mobile }}</div>
+            </div>
+
+            <div class="totals-block">
+              <div class="total-row">
+                <span>Subtotal</span>
+                <span>{{ ord.subtotal | inrCurrency }}</span>
+              </div>
+              <div class="total-row">
+                <span>Insured Shipping</span>
+                <span>{{ ord.shippingCharge === 0 ? 'Complimentary' : (ord.shippingCharge | inrCurrency) }}</span>
+              </div>
+              <div class="total-row grand">
+                <span>Total Amount</span>
+                <span>{{ ord.totalAmount | inrCurrency }}</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="confirmation-actions">
+          <a [routerLink]="['/orders', ord._id]" class="btn-editorial-dark">
+            View Order Details →
+          </a>
+          <a [routerLink]="['/orders']" class="btn-editorial-outline">
+            My Orders
+          </a>
+          <a [routerLink]="['/']" class="btn-editorial-link">
+            Continue Exploring
+          </a>
+        </div>
+      </div>
+    }
+  </div>
+</div>

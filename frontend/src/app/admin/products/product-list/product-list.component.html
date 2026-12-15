@@ -1,0 +1,459 @@
+<div class="product-list-page">
+  <!-- Top Bar -->
+  <div class="page-header">
+    <div class="header-titles">
+      <h2 class="page-title">Products</h2>
+      <p class="page-subtitle">
+        {{ totalProducts() }} jewellery pieces cataloged
+      </p>
+    </div>
+
+    <a routerLink="/admin/products/add" class="btn-create-jewel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+        <line x1="12" y1="5" x2="12" y2="19" />
+        <line x1="5" y1="12" x2="19" y2="12" />
+      </svg>
+      <span>Add New Product</span>
+    </a>
+  </div>
+
+  <!-- Alerts -->
+  @if (successMessage()) {
+    <div class="alert-banner success" role="alert">
+      <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="12" r="10" />
+        <polyline points="9 12 11 14 15 10" />
+      </svg>
+      <span>{{ successMessage() }}</span>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert-banner error" role="alert">
+      <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
+      </svg>
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
+
+  <!-- Toolbar -->
+  <div class="filter-toolbar">
+    <div class="search-field-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <circle cx="11" cy="11" r="8" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg>
+      <input
+        type="search"
+        [(ngModel)]="searchTerm"
+        (keyup.enter)="onSearch()"
+        placeholder="Search by title, SKU, material, or gemstone..."
+        class="search-input"
+        aria-label="Search products"
+      />
+      <button type="button" class="search-btn" (click)="onSearch()">
+        Search
+      </button>
+    </div>
+
+    <div class="filters-row">
+      <select
+        [(ngModel)]="selectedCategory"
+        (change)="onFilterChange()"
+        class="filter-select"
+        aria-label="Filter by category"
+      >
+        <option value="">All Categories</option>
+        @if (categories().length > 0) {
+          @for (cat of categories(); track cat._id) {
+            <option [value]="cat.slug">{{ cat.name }}</option>
+          }
+        } @else {
+          <option value="earrings">Earrings</option>
+          <option value="necklaces">Necklaces</option>
+          <option value="rings">Rings</option>
+          <option value="bracelets">Bracelets</option>
+          <option value="bangles">Bangles</option>
+          <option value="pendants">Pendants</option>
+        }
+      </select>
+
+      <select
+        [(ngModel)]="selectedStatus"
+        (change)="onFilterChange()"
+        class="filter-select"
+        aria-label="Filter by status"
+      >
+        <option value="all">All Statuses</option>
+        <option value="active">Active</option>
+        <option value="inactive">Vaulted / Inactive</option>
+      </select>
+
+      <select
+        [(ngModel)]="selectedSort"
+        (change)="onFilterChange()"
+        class="filter-select"
+        aria-label="Sort products"
+      >
+        <option value="newest">Newest First</option>
+        <option value="price_asc">Price: Low to High</option>
+        <option value="price_desc">Price: High to Low</option>
+      </select>
+
+      <select
+        [(ngModel)]="selectedEditorial"
+        (change)="onFilterChange()"
+        class="filter-select"
+        aria-label="Filter by Home Editorial placement"
+      >
+        <option value="">All Placements</option>
+        <option value="true">Home Editorial Only</option>
+        <option value="false">Standard Catalog Only</option>
+      </select>
+
+      <button type="button" class="btn-reset-filters" (click)="resetFilters()" title="Reset all filters">
+        Reset
+      </button>
+    </div>
+  </div>
+
+  <!-- Table Card -->
+  <div class="table-container-card">
+    @if (isLoading()) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <span class="loading-text">Loading products...</span>
+      </div>
+    } @else if (products().length === 0) {
+      <div class="empty-state">
+        <span class="empty-icon" aria-hidden="true">✦</span>
+        <h3 class="empty-title">No Products Found</h3>
+        <p class="empty-desc">
+          No jewellery pieces match your current filters. Try resetting filters or add a new product.
+        </p>
+        <button type="button" class="btn-clear-empty" (click)="resetFilters()">
+          Reset Filters
+        </button>
+      </div>
+    } @else {
+      <div class="table-scroll-wrapper">
+        <table class="products-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Material</th>
+              <th>Price</th>
+              <th>Inventory</th>
+              <th>Status</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (prod of products(); track prod._id || prod.id) {
+              <tr class="product-row">
+                <!-- Product: Thumbnail, Name, SKU -->
+                <td>
+                  <div class="product-main-cell">
+                    <div class="product-image-box">
+                      <img
+                        [src]="prod.image"
+                        [alt]="prod.title"
+                        class="thumb-img"
+                        loading="lazy"
+                        (error)="prod.image = 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?auto=format&fit=crop&w=300&q=80'"
+                      />
+                    </div>
+                    <div class="product-info-col">
+                      <span class="product-name" [title]="prod.title">{{ prod.title }}</span>
+                      <div class="product-meta-row">
+                        <code class="sku-code">{{ prod.id }}</code>
+                        @if (prod.badge) {
+                          <span class="badge-tag">{{ prod.badge }}</span>
+                        }
+                        @if (isEditorialProduct(prod)) {
+                          <span class="editorial-tag">★ {{ prod.editorialTag || 'Editorial' }}</span>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                </td>
+
+                <!-- Category -->
+                <td>
+                  <span class="category-pill">{{ prod.category }}</span>
+                </td>
+
+                <!-- Material -->
+                <td>
+                  <div class="material-meta">
+                    <span class="material-title">{{ prod.material || 'Hallmarked Gold' }}</span>
+                    <span class="gemstone-sub">{{ prod.karat ? prod.karat + ' · ' : '' }}{{ prod.gemstone || 'Natural Gem' }}</span>
+                  </div>
+                </td>
+
+                <!-- Price -->
+                <td>
+                  <span class="price-text">{{ prod.formattedPrice || formatPrice(prod.priceINR) }}</span>
+                </td>
+
+                <!-- Inventory -->
+                <td>
+                  <div class="inventory-cell">
+                    @if (isInventorySetupRequired(prod)) {
+                      <span class="stock-pill setup-required">Setup Required</span>
+                    } @else if ((prod.stockQuantity ?? 0) === 0) {
+                      <span class="stock-pill out-of-stock">Out of Stock (0)</span>
+                    } @else if ((prod.stockQuantity ?? 0) <= 3) {
+                      <span class="stock-pill low-stock">Low: {{ prod.stockQuantity }}</span>
+                    } @else {
+                      <span class="stock-pill in-stock">{{ prod.stockQuantity }} in stock</span>
+                    }
+                    <button
+                      type="button"
+                      class="btn-stock-action"
+                      (click)="openInventoryModal(prod)"
+                    >
+                      {{ isInventorySetupRequired(prod) ? 'Configure' : 'Adjust' }}
+                    </button>
+                  </div>
+                </td>
+
+                <!-- Status -->
+                <td>
+                  <span class="status-badge" [class.active]="prod.isActive" [class.inactive]="!prod.isActive">
+                    <span class="dot"></span>
+                    <span>{{ prod.isActive ? 'Active' : 'Vaulted' }}</span>
+                  </span>
+                </td>
+
+                <!-- Actions -->
+                <td class="text-right">
+                  <div class="action-buttons-group">
+                    <button
+                      type="button"
+                      class="btn-action editorial-toggle"
+                      [class.is-editorial]="isEditorialProduct(prod)"
+                      [disabled]="togglingEditorialId() === (prod.id || prod._id)"
+                      (click)="toggleEditorial(prod)"
+                      [title]="isEditorialProduct(prod) ? 'Remove from Home Editorial' : 'Feature on Home Editorial'"
+                      [attr.aria-label]="isEditorialProduct(prod) ? 'Remove from Home Editorial' : 'Feature on Home Editorial'"
+                      [attr.aria-pressed]="isEditorialProduct(prod)"
+                    >
+                      <svg viewBox="0 0 24 24" [attr.fill]="isEditorialProduct(prod) ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.5">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                      </svg>
+                    </button>
+
+                    <a
+                      [routerLink]="['/admin/products/edit', prod.id]"
+                      class="btn-action edit"
+                      title="Edit Product"
+                      aria-label="Edit Product"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                      </svg>
+                    </a>
+
+                    @if (prod.isActive) {
+                      <button
+                        type="button"
+                        class="btn-action delete"
+                        (click)="confirmDelete(prod)"
+                        title="Vault / Soft Delete Product"
+                        aria-label="Vault Product"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                          <polyline points="3 6 5 6 21 6" />
+                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                        </svg>
+                      </button>
+                    } @else {
+                      <button
+                        type="button"
+                        class="btn-action restore"
+                        (click)="restoreProduct(prod)"
+                        title="Restore Product to Active Catalog"
+                        aria-label="Restore Product"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                          <polyline points="1 4 1 10 7 10" />
+                          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+                        </svg>
+                      </button>
+                    }
+
+                    <a
+                      [routerLink]="['/product', prod.id]"
+                      target="_blank"
+                      class="btn-action preview"
+                      title="Preview on Storefront"
+                      aria-label="Preview Product"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination-footer">
+        <div class="pagination-info">
+          Showing page <strong>{{ currentPage() }}</strong> of <strong>{{ totalPages() }}</strong> ({{ totalProducts() }} products)
+        </div>
+
+        <div class="pagination-controls">
+          <button
+            type="button"
+            class="page-nav-btn"
+            [disabled]="currentPage() <= 1"
+            (click)="goToPage(currentPage() - 1)"
+          >
+            ← Previous
+          </button>
+
+          <span class="page-current-pill">{{ currentPage() }} / {{ totalPages() }}</span>
+
+          <button
+            type="button"
+            class="page-nav-btn"
+            [disabled]="currentPage() >= totalPages()"
+            (click)="goToPage(currentPage() + 1)"
+          >
+            Next →
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Vault Confirmation Modal -->
+  @if (productToDelete()) {
+    <div class="modal-backdrop" (click)="cancelDelete()" aria-hidden="true"></div>
+    <div class="confirmation-modal" role="dialog" aria-labelledby="modal-title" aria-modal="true">
+      <div class="modal-header">
+        <div class="modal-icon warning">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+        </div>
+        <div>
+          <h3 id="modal-title" class="modal-title">Vault Product</h3>
+          <span class="modal-subtitle">Soft Deactivation Confirmation</span>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <p>
+          Are you sure you want to vault <strong>"{{ productToDelete()?.title }}"</strong> (SKU: <code>{{ productToDelete()?.id }}</code>)?
+        </p>
+        <p class="modal-note">
+          This piece will be hidden from the public boutique. You can restore it anytime using the Vaulted status filter.
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" (click)="cancelDelete()" [disabled]="isDeleting()">
+          Cancel
+        </button>
+        <button type="button" class="btn-confirm-delete" (click)="executeDelete()" [disabled]="isDeleting()">
+          @if (isDeleting()) {
+            <span>Vaulting...</span>
+          } @else {
+            <span>Vault Product</span>
+          }
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Inventory Setup & Adjustment Modal -->
+  @if (inventoryProduct(); as invProd) {
+    <div class="modal-backdrop" (click)="closeInventoryModal()" aria-hidden="true"></div>
+    <div class="confirmation-modal inventory-modal" role="dialog" aria-labelledby="inv-modal-title" aria-modal="true">
+      <div class="modal-header">
+        <div>
+          <h3 id="inv-modal-title" class="modal-title">
+            {{ isInventorySetupRequired(invProd) ? 'Configure Inventory' : 'Adjust Inventory' }}
+          </h3>
+          <span class="modal-subtitle">{{ invProd.title }} ({{ invProd.id }})</span>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        @if (inventoryModalError()) {
+          <div class="alert-banner error" role="alert">{{ inventoryModalError() }}</div>
+        }
+
+        <div class="inv-form-group">
+          <label for="inv-qty-input" class="inv-label">Stock Quantity *</label>
+          <input
+            id="inv-qty-input"
+            type="number"
+            min="0"
+            step="1"
+            [ngModel]="inventoryQuantityInput()"
+            (ngModelChange)="inventoryQuantityInput.set($event)"
+            placeholder="Enter verified stock count (e.g. 5)"
+            class="inv-input"
+          />
+        </div>
+
+        <div class="inv-form-group">
+          <label for="inv-reason-input" class="inv-label">Audit Reason / Note</label>
+          <input
+            id="inv-reason-input"
+            type="text"
+            [ngModel]="inventoryReasonInput()"
+            (ngModelChange)="inventoryReasonInput.set($event)"
+            placeholder="e.g., Initial vault verification / Restock from Jaipur atelier"
+            class="inv-input"
+          />
+        </div>
+
+        @if (invProd.inventoryLogs && invProd.inventoryLogs.length > 0) {
+          <div class="inv-logs-box">
+            <div class="inv-logs-title">Recent Inventory Audit Log</div>
+            <ul class="inv-logs-list">
+              @for (log of invProd.inventoryLogs.slice(-5).reverse(); track log.timestamp + log.action) {
+                <li>
+                  <span class="log-delta" [class.neg]="log.delta < 0">
+                    {{ log.delta >= 0 ? '+' + log.delta : log.delta }}
+                  </span>
+                  <span class="log-main">
+                    New Qty: <strong>{{ log.newQuantity }}</strong>
+                    @if (log.reason) { · {{ log.reason }} }
+                  </span>
+                  <span class="log-date">{{ log.timestamp | date: 'short' }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" (click)="closeInventoryModal()" [disabled]="isSavingInventory()">
+          Cancel
+        </button>
+        <button type="button" class="btn-save-inv" (click)="saveInventory()" [disabled]="isSavingInventory()">
+          {{ isSavingInventory() ? 'Saving...' : 'Save Stock Quantity' }}
+        </button>
+      </div>
+    </div>
+  }
+</div>

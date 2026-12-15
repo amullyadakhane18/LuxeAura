@@ -1,0 +1,140 @@
+<div class="admin-login-wrapper">
+  <div class="admin-login-card">
+    <!-- Brand Header -->
+    <header class="brand-header">
+      <div class="brand-crest">
+        <span class="crest-sparkle" aria-hidden="true">✦</span>
+        <span class="kicker">ATELIER ADMIN PORTAL</span>
+      </div>
+      <h1 class="brand-name">LUXEAURA</h1>
+      <p class="portal-description">
+        Sign in to manage jewellery creations, curated categories, and atelier collections.
+      </p>
+    </header>
+
+    <!-- Error Banner -->
+    @if (errorMessage()) {
+      <div class="alert-banner error" role="alert">
+        <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" y1="8" x2="12" y2="12" />
+          <line x1="12" y1="16" x2="12.01" y2="16" />
+        </svg>
+        <div class="alert-text">
+          <span class="alert-title">Authentication Failed</span>
+          <span class="alert-msg">{{ errorMessage() }}</span>
+        </div>
+      </div>
+    }
+
+    <!-- Login Form -->
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form" novalidate>
+      <!-- Email Field -->
+      <div class="form-group" [class.has-error]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched">
+        <label for="admin-email" class="form-label">
+          <span>Email Address</span>
+          <span class="required-star">*</span>
+        </label>
+        <div class="input-container">
+          <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+            <polyline points="22,6 12,13 2,6" />
+          </svg>
+          <input
+            id="admin-email"
+            type="email"
+            formControlName="email"
+            class="form-input"
+            placeholder="admin@luxeaura.com"
+            autocomplete="email"
+          />
+        </div>
+        @if (loginForm.get('email')?.invalid && loginForm.get('email')?.touched) {
+          <div class="field-error">
+            @if (loginForm.get('email')?.errors?.['required']) {
+              <span>Email address is required.</span>
+            } @else if (loginForm.get('email')?.errors?.['email']) {
+              <span>Please enter a valid email address.</span>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Password Field -->
+      <div class="form-group" [class.has-error]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+        <label for="admin-password" class="form-label">
+          <span>Password</span>
+          <span class="required-star">*</span>
+        </label>
+        <div class="input-container">
+          <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          <input
+            id="admin-password"
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="password"
+            class="form-input has-toggle"
+            placeholder="••••••••••••"
+            autocomplete="current-password"
+          />
+          <button
+            type="button"
+            class="toggle-pwd-btn"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+          >
+            @if (!showPassword()) {
+              <svg class="pwd-eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            } @else {
+              <svg class="pwd-eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              </svg>
+            }
+          </button>
+        </div>
+        @if (loginForm.get('password')?.invalid && loginForm.get('password')?.touched) {
+          <div class="field-error">
+            @if (loginForm.get('password')?.errors?.['required']) {
+              <span>Password is required.</span>
+            } @else if (loginForm.get('password')?.errors?.['minlength']) {
+              <span>Password must contain at least 6 characters.</span>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Remember Me -->
+      <div class="form-actions-row">
+        <label class="remember-label">
+          <input type="checkbox" formControlName="rememberMe" class="custom-checkbox" />
+          <span class="checkbox-text">Remember me on this device</span>
+        </label>
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" class="submit-btn" [disabled]="isLoading()">
+        @if (!isLoading()) {
+          <span>Sign In to Atelier</span>
+        } @else {
+          <span class="btn-loading">
+            <span class="spinner"></span>
+            <span>Verifying Credentials...</span>
+          </span>
+        }
+      </button>
+    </form>
+
+    <!-- Footer -->
+    <footer class="admin-login-footer">
+      <a routerLink="/" class="back-to-store">
+        ← Return to LuxeAura Boutique
+      </a>
+    </footer>
+  </div>
+</div>

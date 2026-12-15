@@ -1,0 +1,138 @@
+<footer class="editorial-footer" role="contentinfo">
+  
+  <div class="editorial-container">
+    
+    <!-- Top Gazette Subscription / Private Invitations -->
+    <div class="footer-gazette-strip">
+      <div class="gazette-text">
+        <span class="gazette-kicker">LuxeAura Gazette Privée</span>
+        <h3 class="gazette-title">Invitations to Private Salon Viewings</h3>
+        <p class="gazette-desc">Receive seasonal lookbooks, archival previews, and private viewing invitations across our global salons.</p>
+      </div>
+
+      <div class="gazette-form">
+        <div class="input-with-button" *ngIf="!newsletterSubmitted()">
+          <input 
+            type="email" 
+            [ngModel]="newsletterEmail()" 
+            (ngModelChange)="newsletterEmail.set($event)"
+            (keyup.enter)="onSubscribe()"
+            placeholder="Enter your email address" 
+            class="gazette-input" 
+            aria-label="Email address for private salon invitations"
+          />
+          <button type="button" class="gazette-submit" (click)="onSubscribe()" aria-label="Subscribe to Gazette">
+            Subscribe →
+          </button>
+        </div>
+        <div class="gazette-success-message" *ngIf="newsletterSubmitted()">
+          <span class="gazette-success-glyph">✓</span>
+          <span>Thank you. Your invitation to the LuxeAura Gazette Privée has been reserved.</span>
+        </div>
+        <span class="gazette-privacy" *ngIf="!newsletterSubmitted()">Discretion guaranteed. No promotional correspondence.</span>
+      </div>
+    </div>
+
+    <!-- Main Navigation Matrix -->
+    <div class="footer-matrix">
+      
+      <!-- Brand & Maison Identity -->
+      <div class="footer-col col-brand">
+        <span class="footer-brand-title">LUXEAURA</span>
+        <span class="footer-brand-tagline">HAUTE JOAILLERIE & HEIRLOOMS</span>
+        <p class="footer-brand-desc">
+          Honoring centuries of Indian royal craftsmanship through timeless contemporary fine jewellery. Handcrafted in Jaipur. BIS Hallmarked.
+        </p>
+
+        <div class="hallmark-badges">
+          <span class="hallmark-badge">BIS 916 HALLMARKED</span>
+          <span class="hallmark-badge">GIA CERTIFIED SOLITAIRES</span>
+        </div>
+      </div>
+
+      <!-- Salons & Boutiques -->
+      <div class="footer-col">
+        <h4 class="footer-heading">Private Salons</h4>
+        <ul class="footer-links">
+          <li>
+            <strong>New Delhi</strong>
+            <p>The Chanakya, Chanakyapuri</p>
+          </li>
+          <li>
+            <strong>Mumbai</strong>
+            <p>Horniman Circle, Kala Ghoda</p>
+          </li>
+          <li>
+            <strong>London</strong>
+            <p>Old Bond Street, Mayfair</p>
+          </li>
+          <li>
+            <button type="button" class="footer-action-link" (click)="openAppointment()">
+              Book Appointment →
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Collections -->
+      <div class="footer-col">
+        <h4 class="footer-heading">Haute Joaillerie</h4>
+        <ul class="footer-links">
+          <li><a [routerLink]="['/jewellery/gold']" (click)="scrollToTop()">The Gold Edit (22K)</a></li>
+          <li><a [routerLink]="['/jewellery/diamond']" (click)="scrollToTop()">Diamond Stories</a></li>
+          <li><a [routerLink]="['/collection/new-arrivals']" (click)="scrollToTop()">Modern Heirlooms (Polki)</a></li>
+          <li><a [routerLink]="['/collection/best-sellers']" (click)="scrollToTop()">Bridal Trousseau Suites</a></li>
+          <li><a [routerLink]="['/collection/pendants']" (click)="scrollToTop()">Museum Solitaires</a></li>
+        </ul>
+      </div>
+
+      <!-- Maison & Client Care -->
+      <div class="footer-col">
+        <h4 class="footer-heading">Maison & Services</h4>
+        <ul class="footer-links">
+          <li><a [routerLink]="['/about']" (click)="scrollToTop()">The Jaipur Ateliers</a></li>
+          <li><a [routerLink]="['/login']" (click)="scrollToTop()">Client Sign In</a></li>
+          <li><a [routerLink]="['/about']" (click)="scrollToTop()">Ethical Gemstone Sourcing</a></li>
+          <li><a (click)="openAppointment()">Bespoke Bridal Commissions</a></li>
+          <li><a [routerLink]="['/faq']" (click)="scrollToTop()">Valuation & Archival Registry</a></li>
+          <li><a [routerLink]="['/faq']" (click)="scrollToTop()">Care & Restoration</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Bottom Legal & Socials -->
+    <div class="footer-bottom-row">
+      <div class="footer-bottom-left">
+        <p class="copyright-text">
+          © 2026 LUXEAURA HAUTE JOAILLERIE PVT LTD. ALL RIGHTS RESERVED.
+        </p>
+        <div class="footer-policy-links">
+          <a [routerLink]="['/privacy-policy']" (click)="scrollToTop()">Privacy Policy</a>
+          <span class="policy-dot">·</span>
+          <a [routerLink]="['/terms-and-conditions']" (click)="scrollToTop()">Terms of Service</a>
+          <span class="policy-dot">·</span>
+          <a [routerLink]="['/shipping-and-returns']" (click)="scrollToTop()">Shipping & Returns</a>
+          <span class="policy-dot">·</span>
+          <a [routerLink]="['/contact']" (click)="scrollToTop()">Contact Concierge</a>
+        </div>
+      </div>
+
+      <!-- Minimal Socials -->
+      <div class="footer-socials">
+        <span class="social-label">Featured In:</span>
+        <span class="social-tag">Vogue India</span>
+        <span class="social-dot">·</span>
+        <span class="social-tag">Architectural Digest</span>
+        <span class="social-dot">·</span>
+        <span class="social-tag">Harper's Bazaar</span>
+      </div>
+
+      <button type="button" class="back-to-top" (click)="scrollToTop()" aria-label="Back to top">
+        ↑ Top
+      </button>
+    </div>
+
+  </div>
+
+</footer>

@@ -1,0 +1,103 @@
+<div class="faq-page-wrapper">
+  
+  <div class="editorial-container">
+    
+    <!-- Preface -->
+    <div class="editorial-preface-row">
+      <nav class="editorial-breadcrumbs" aria-label="Breadcrumb">
+        <a [routerLink]="['/']" class="crumb-link">Home</a>
+        <span class="crumb-separator">/</span>
+        <span class="crumb-current">Frequently Answered Questions</span>
+      </nav>
+      <div class="preface-divider-line"></div>
+      <span class="page-edition-tag">MAISON REGISTRY · CLIENT ASSURANCES</span>
+    </div>
+
+    <!-- Header Section -->
+    <header class="faq-header">
+      <span class="editorial-kicker">Client Knowledge Base</span>
+      <h1 class="faq-title">Frequently Answered Questions</h1>
+      <p class="faq-subtitle">
+        Comprehensive guidance regarding government hallmarking, diamond certification standards, insured armored courier transit, and bespoke bridal commissions.
+      </p>
+    </header>
+
+    <!-- Category Filter Tabs -->
+    <div class="faq-categories-row">
+      <button 
+        type="button" 
+        class="category-tab" 
+        [class.active]="activeCategory() === 'all'" 
+        (click)="setCategory('all')">
+        All Questions
+      </button>
+      <button 
+        type="button" 
+        class="category-tab" 
+        [class.active]="activeCategory() === 'hallmark'" 
+        (click)="setCategory('hallmark')">
+        BIS Hallmarking & Gold
+      </button>
+      <button 
+        type="button" 
+        class="category-tab" 
+        [class.active]="activeCategory() === 'diamonds'" 
+        (click)="setCategory('diamonds')">
+        GIA Diamond Solitaires
+      </button>
+      <button 
+        type="button" 
+        class="category-tab" 
+        [class.active]="activeCategory() === 'orders'" 
+        (click)="setCategory('orders')">
+        Armored Logistics & Returns
+      </button>
+      <button 
+        type="button" 
+        class="category-tab" 
+        [class.active]="activeCategory() === 'bespoke'" 
+        (click)="setCategory('bespoke')">
+        Bespoke Bridal Suites
+      </button>
+    </div>
+
+    <!-- Accordion Matrix -->
+    <div class="faq-accordion-list">
+      <div 
+        *ngFor="let entry of filteredFaqs" 
+        class="faq-accordion-item" 
+        [class.open]="isFaqOpen(entry.index)">
+        
+        <button 
+          type="button" 
+          class="faq-question-btn" 
+          (click)="toggleFaq(entry.index)"
+          [attr.aria-expanded]="isFaqOpen(entry.index)">
+          <span class="question-text">{{ entry.item.question }}</span>
+          <span class="accordion-glyph">{{ isFaqOpen(entry.index) ? '−' : '+' }}</span>
+        </button>
+
+        <div class="faq-answer-panel" *ngIf="isFaqOpen(entry.index)">
+          <p class="answer-text">{{ entry.item.answer }}</p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Still have questions footer strip -->
+    <div class="faq-footer-strip">
+      <div class="footer-strip-text">
+        <span class="strip-kicker">Concierge Desk</span>
+        <h3>Require Bespoke Gemological Consultation?</h3>
+        <p>Our gemologists are available to provide certificates, high-resolution microscope inspection videos, and custom styling advice.</p>
+      </div>
+      <div class="footer-strip-actions">
+        <a [routerLink]="['/contact']" class="btn-editorial-dark">
+          Contact Concierge Desk →
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+</div>

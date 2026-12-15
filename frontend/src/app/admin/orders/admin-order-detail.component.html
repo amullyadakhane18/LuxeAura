@@ -1,0 +1,1198 @@
+<div class="admin-order-detail-page">
+  <div class="top-nav-row">
+    <a routerLink="/admin/orders" class="back-link">← Back to All Orders</a>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading-card">
+      <div class="skeleton-line w-40"></div>
+      <div class="skeleton-line w-70"></div>
+      <div class="skeleton-line w-55"></div>
+    </div>
+  } @else if (errorMessage()) {
+    <div class="error-card" role="alert">
+      <h3>Unable to Load Order</h3>
+      <p>{{ errorMessage() }}</p>
+      <button type="button" class="btn-primary" (click)="retryLoad()">Retry</button>
+    </div>
+  } @else if (order(); as ord) {
+    <!-- Header -->
+    <header class="detail-header-card">
+      <div>
+        <span class="header-kicker">Atelier Order Dossier</span>
+        <h2 class="page-title">Order #{{ ord.orderNumber }}</h2>
+        <p class="page-subtitle">
+          Placed on {{ ord.createdAt | date: 'fullDate' }} at {{ ord.createdAt | date: 'shortTime' }}
+        </p>
+      </div>
+      <div class="header-badges">
+        @if (unpaidOnlineCheckoutLabel(); as unpaidLabel) {
+          <span class="status-badge" [class.cancelled]="ord.paymentStatus === 'Failed'">
+            {{ unpaidLabel }}
+          </span>
+        }
+        <span class="status-badge" [class.cancelled]="isShippingLocked() || ord.orderStatus === 'Cancelled'" [class.delivered]="ord.orderStatus === 'Delivered'">
+          @if (canonicalStatus() === 'refunded' || ord.refund?.status === 'completed') {
+            Refunded
+          } @else if (canonicalStatus() === 'refund_initiated' || ord.refund?.status === 'initiated') {
+            Refund Initiated
+          } @else {
+            {{ ord.orderStatus }}
+          }
+        </span>
+        <span class="payment-badge" [ngClass]="getPaymentStatusClass(ord.paymentStatus)">
+          {{ ord.paymentMethod }} · {{ ord.paymentStatus }}
+        </span>
+      </div>
+    </header>
+
+    <!-- Unpaid / Abandoned Online Checkout Banner -->
+    @if (isUnpaidOnlineCheckout()) {
+      <div class="inline-alert warning" role="status">
+        <div>
+          <strong>
+            {{ ord.paymentStatus === 'Failed' ? 'Abandoned Checkout — Online Payment Failed' : 'Pending Payment — Unpaid Online Checkout' }}
+          </strong>
+          <div class="alert-sub">
+            Customer initiated checkout with Online payment, but verified payment has not been received. This order is separated from confirmed orders and hidden from Customer "My Orders". Fulfillment actions remain blocked unless Razorpay payment succeeds.
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Late Payment Review Banner -->
+    @if (ord.latePaymentReview?.flagged && !ord.latePaymentReview?.resolved) {
+      <div class="inline-alert error" role="alert">
+        <div>
+          <strong>Late Verified Payment Flagged for Refund Review</strong>
+          <div class="alert-sub">
+            Razorpay confirmed payment ({{ ord.latePaymentReview?.razorpayPaymentId || ord.latePaymentReview?.txnid }}) for ₹{{ ord.latePaymentReview?.amount }} after this order was already cancelled. Please process the pending refund record below.
+          </div>
+        </div>
+      </div>
+    }
+
+    <div class="detail-grid">
+      <!-- LEFT COLUMN: Lifecycle, Items, Customer & Address, Refunds, Chronological Audit Timeline -->
+      <div class="left-stack">
+        <!-- Lifecycle Timeline -->
+        <section class="panel-card" aria-label="Order Lifecycle">
+          <h3 class="panel-title">Order Lifecycle</h3>
+          @if (isShippingLocked()) {
+            <div class="terminal-banner cancelled">
+              <div class="refund-item-top">
+                <div>
+                  <strong>
+                    @if (canonicalStatus() === 'refunded' || ord.refund?.status === 'completed') {
+                      Order Cancelled / Refund Credited
+                    } @else if (canCompleteRefund()) {
+                      Order Cancelled / Refund Initiated
+                    } @else {
+                      Order Cancelled
+                    }
+                  </strong>
+                  @if (ord.cancellation?.reason) {
+                    <span> — Reason: {{ ord.cancellation?.reason }}</span>
+                  }
+                  @if (ord.cancellation?.initiatorType || ord.cancellation?.cancelledBy) {
+                    <div class="alert-sub">
+                      Initiated by {{ ord.cancellation?.cancelledBy || ord.cancellation?.initiatorName || ord.cancellation?.initiatorType }}
+                      @if (ord.cancellation?.cancelledAt) {
+                        · {{ ord.cancellation?.cancelledAt | date: 'medium' }}
+                      }
+                    </div>
+                  }
+                  @if (activeRefundId() || canCompleteRefund() || canonicalStatus() === 'refunded') {
+                    <div class="alert-sub">
+                      @if (activeRefundId()) {
+                        Refund ID: <span class="mono">{{ activeRefundId() }}</span> ·
+                      }
+                      Amount: <strong>{{ formatPrice(activeRefundAmount()) }}</strong>
+                      @if (ord.refund?.status) {
+                        · Status: <strong>{{ ord.refund?.status }}</strong>
+                      }
+                    </div>
+                  }
+                </div>
+                @if (canCompleteRefund()) {
+                  <button
+                    type="button"
+                    class="btn-mini primary"
+                    [disabled]="isUpdatingRefund()"
+                    (click)="markRefundCompleted()"
+                  >
+                    {{ isUpdatingRefund() ? 'Completing...' : 'Complete Refund' }}
+                  </button>
+                }
+              </div>
+            </div>
+          } @else {
+            <div class="timeline-track">
+              @for (step of timelineSteps; track step) {
+                <div class="timeline-step" [class.reached]="isStepReached(step)">
+                  <div class="step-dot"></div>
+                  <span class="step-label">{{ step }}</span>
+                </div>
+              }
+            </div>
+          }
+        </section>
+
+        <!-- Ordered Products -->
+        <section class="panel-card" aria-label="Ordered Products">
+          <h3 class="panel-title">Ordered Creations ({{ ord.items.length }})</h3>
+          <div class="items-list">
+            @for (item of ord.items; track item.productId + (item.selectedSize || '')) {
+              <div class="item-row">
+                <img [src]="item.productImage" [alt]="item.productName" class="item-thumb" />
+                <div class="item-info">
+                  <div class="item-name">{{ item.productName }}</div>
+                  <div class="item-meta">
+                    SKU: {{ item.productId }}
+                    @if (item.selectedSize) {
+                      · <strong>Size: {{ item.selectedSize }}</strong>
+                    }
+                    · Qty: {{ item.quantity }} × {{ formatPrice(item.unitPrice) }}
+                  </div>
+                </div>
+                <div class="item-subtotal">{{ formatPrice(item.subtotal) }}</div>
+              </div>
+            }
+          </div>
+
+          <div class="totals-box">
+            <div class="total-row">
+              <span>Subtotal</span>
+              <span>{{ formatPrice(ord.subtotal) }}</span>
+            </div>
+            <div class="total-row">
+              <span>Discount</span>
+              <span>{{ ord.discount ? '-' + formatPrice(ord.discount) : formatPrice(0) }}</span>
+            </div>
+            <div class="total-row">
+              <span>Shipping Charge</span>
+              <span>{{ ord.shippingCharge === 0 ? 'Complimentary' : formatPrice(ord.shippingCharge) }}</span>
+            </div>
+            <div class="total-row grand">
+              <span>Final Total</span>
+              <span>{{ formatPrice(ord.totalAmount) }}</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Customer & Shipping Address -->
+        <div class="two-col-info">
+          <section class="panel-card" aria-label="Customer Information">
+            <h3 class="panel-title">Customer Information</h3>
+            @if (customerInfo(); as cust) {
+              <dl class="info-list">
+                <div class="info-row">
+                  <dt>Name</dt>
+                  <dd>{{ cust.name }}</dd>
+                </div>
+                <div class="info-row">
+                  <dt>Email</dt>
+                  <dd>{{ cust.email }}</dd>
+                </div>
+                @if (cust.mobile) {
+                  <div class="info-row">
+                    <dt>Mobile</dt>
+                    <dd>{{ cust.mobile }}</dd>
+                  </div>
+                }
+              </dl>
+            } @else {
+              <p class="muted-text">Customer profile details unavailable.</p>
+            }
+          </section>
+
+          <section class="panel-card" aria-label="Shipping Address">
+            <h3 class="panel-title">Shipping Address</h3>
+            <div class="address-lines">
+              <strong>{{ ord.shippingAddress.recipientName }}</strong>
+              <span>{{ ord.shippingAddress.address }}</span>
+              <span>{{ ord.shippingAddress.city }}, {{ ord.shippingAddress.state }} – {{ ord.shippingAddress.pincode }}</span>
+              <span>{{ ord.shippingAddress.country }}</span>
+              <span>Mobile: {{ ord.shippingAddress.mobile }}</span>
+            </div>
+          </section>
+        </div>
+
+        <!-- Refund Management -->
+        <section class="panel-card" aria-label="Refund Management">
+          <div class="panel-head-row">
+            <h3 class="panel-title">Refund Management</h3>
+            <span class="refund-status-pill" [attr.data-status]="ord.refundStatus || 'Not Required'">
+              {{ ord.refundStatus || 'Not Required' }}
+            </span>
+          </div>
+
+          <div class="refund-summary-grid">
+            <div class="summary-stat">
+              <span>Actually Paid</span>
+              <strong>{{ formatPrice(paidAmount()) }}</strong>
+            </div>
+            <div class="summary-stat">
+              <span>Completed Refunds</span>
+              <strong>{{ formatPrice(completedRefundsTotal()) }}</strong>
+            </div>
+            <div class="summary-stat">
+              <span>Remaining Refundable</span>
+              <strong>{{ formatPrice(remainingRefundable()) }}</strong>
+            </div>
+          </div>
+
+          @if (refundSuccess()) {
+            <div class="inline-alert success" role="status">{{ refundSuccess() }}</div>
+          }
+          @if (refundError()) {
+            <div class="inline-alert error" role="alert">{{ refundError() }}</div>
+          }
+
+          @if (canCompleteRefund()) {
+            <div class="sub-form-box" style="margin-bottom: 1rem;">
+              <div class="refund-item-top">
+                <div>
+                  <strong>Active Refund Ready for Completion</strong>
+                  @if (ord.refund?.refundId) {
+                    <div class="muted-small">Refund ID: <span class="mono">{{ ord.refund?.refundId }}</span> · {{ formatPrice(ord.refund?.amount || ord.totalAmount) }}</div>
+                  }
+                </div>
+                <button
+                  type="button"
+                  class="btn-mini primary"
+                  [disabled]="isUpdatingRefund()"
+                  (click)="markRefundCompleted()"
+                >
+                  {{ isUpdatingRefund() ? 'Completing...' : 'Mark Refund Completed' }}
+                </button>
+              </div>
+            </div>
+          }
+
+          @if (ord.refunds && ord.refunds.length > 0) {
+            <div class="refunds-list">
+              @for (ref of ord.refunds; track ref.refundId) {
+                <div class="refund-item-card">
+                  <div class="refund-item-top">
+                    <div>
+                      <strong class="mono">{{ ref.refundId }}</strong>
+                      <span class="refund-amt">{{ formatPrice(ref.amount) }}</span>
+                      <span class="refund-method-tag">{{ ref.method }}</span>
+                    </div>
+                    <span class="refund-status-pill" [attr.data-status]="ref.status">{{ ref.status }}</span>
+                  </div>
+                  <div class="refund-item-meta">
+                    <div>Reason: {{ ref.reason }}</div>
+                    @if (ref.transactionRef) {
+                      <div>Ref ID: <span class="mono">{{ ref.transactionRef }}</span></div>
+                    }
+                    @if (ref.failureReason) {
+                      <div class="text-danger">Failure: {{ ref.failureReason }}</div>
+                    }
+                    <div class="muted-small">
+                      Created by {{ ref.createdByName || 'Admin' }} on {{ ref.createdAt | date: 'medium' }}
+                      @if (ref.processedAt) {
+                        · Processed {{ ref.processedAt | date: 'medium' }}
+                      }
+                    </div>
+                  </div>
+                  @if (ref.status !== 'Refunded') {
+                    <div class="refund-actions-row">
+                      @if (ref.status === 'Pending' || ref.status === 'Failed') {
+                        <button type="button" class="btn-mini" (click)="openRefundEdit(ref, 'Processing')">
+                          Mark Processing
+                        </button>
+                      }
+                      @if (ref.status === 'Pending' || ref.status === 'Processing') {
+                        <button type="button" class="btn-mini primary" (click)="openRefundEdit(ref, 'Refunded')">
+                          Confirm Refunded
+                        </button>
+                        <button type="button" class="btn-mini danger" (click)="openRefundEdit(ref, 'Failed')">
+                          Mark Failed
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="muted-text">No refund records on this order.</p>
+          }
+
+          @if (remainingRefundable() > 0) {
+            <div class="sub-form-box">
+              <h4 class="sub-form-title">Record New Refund (Manual Tracking)</h4>
+              <p class="muted-small">
+                Automatic Razorpay refund API is not enabled without gateway refund credentials. Record manual refunds after initiating payout in your Razorpay/bank dashboard.
+              </p>
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="refund-amount">Refund Amount (₹)</label>
+                  <input
+                    id="refund-amount"
+                    type="number"
+                    min="1"
+                    [max]="remainingRefundable()"
+                    [ngModel]="refundAmountInput()"
+                    (ngModelChange)="refundAmountInput.set($event)"
+                  />
+                </div>
+                <div class="form-field">
+                  <label for="refund-method">Refund Method</label>
+                  <select
+                    id="refund-method"
+                    [ngModel]="refundMethodInput()"
+                    (ngModelChange)="refundMethodInput.set($event)"
+                    class="form-select-inline"
+                  >
+                    @for (m of refundMethods; track m) {
+                      <option [value]="m">{{ m }}</option>
+                    }
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="refund-init-status">Initial Status</label>
+                  <select
+                    id="refund-init-status"
+                    [ngModel]="refundInitialStatusInput()"
+                    (ngModelChange)="refundInitialStatusInput.set($event)"
+                    class="form-select-inline"
+                  >
+                    <option value="Pending">Pending</option>
+                    <option value="Processing">Processing</option>
+                    <option value="Refunded">Refunded (requires Ref ID)</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="refund-txref">Transaction / Reference ID</label>
+                  <input
+                    id="refund-txref"
+                    type="text"
+                    [ngModel]="refundTxRefInput()"
+                    (ngModelChange)="refundTxRefInput.set($event)"
+                    placeholder="Required when marking Refunded"
+                  />
+                </div>
+              </div>
+              <div class="form-field mt-sm">
+                <label for="refund-reason">Refund Reason *</label>
+                <input
+                  id="refund-reason"
+                  type="text"
+                  [ngModel]="refundReasonInput()"
+                  (ngModelChange)="refundReasonInput.set($event)"
+                  placeholder="e.g., Customer cancelled paid order"
+                />
+              </div>
+              <button
+                type="button"
+                class="btn-primary mt-sm"
+                [disabled]="isCreatingRefund()"
+                (click)="submitCreateRefund()"
+              >
+                {{ isCreatingRefund() ? 'Creating Refund...' : 'Create Refund Record' }}
+              </button>
+            </div>
+          }
+        </section>
+
+        <!-- Chronological Order Audit Timeline -->
+        <section class="panel-card" aria-label="Order Audit Timeline">
+          <h3 class="panel-title">Chronological Order Timeline</h3>
+          @if (timelineEvents().length > 0) {
+            <ol class="audit-timeline">
+              @for (ev of timelineEvents(); track $index) {
+                <li class="audit-entry">
+                  <div class="audit-dot"></div>
+                  <div class="audit-body">
+                    <div class="audit-head">
+                      <strong>{{ ev.summary }}</strong>
+                      <span class="audit-actor">{{ ev.actorType }} · {{ ev.actorName }}</span>
+                    </div>
+                    @if (ev.reason) {
+                      <div class="audit-reason">Note: {{ ev.reason }}</div>
+                    }
+                    <div class="audit-time">{{ ev.timestamp | date: 'medium' }}</div>
+                  </div>
+                </li>
+              }
+            </ol>
+          } @else {
+            <p class="muted-text">No timeline events recorded for this order.</p>
+          }
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: Payment & Razorpay Attempts, COD Collection, Status Transitions, Tracking -->
+      <div class="right-stack">
+        <!-- Payment & Gateway Info -->
+        <section class="panel-card" aria-label="Payment Information">
+          <h3 class="panel-title">Payment Information</h3>
+          <dl class="info-list">
+            <div class="info-row">
+              <dt>Method</dt>
+              <dd>{{ ord.paymentMethod }}</dd>
+            </div>
+            <div class="info-row">
+              <dt>Status</dt>
+              <dd>
+                <span class="payment-badge" [ngClass]="getPaymentStatusClass(ord.paymentStatus)">
+                  {{ ord.paymentStatus }}
+                </span>
+              </dd>
+            </div>
+            @if (ord.payment?.razorpayOrderId || ord.payment?.txnid) {
+              <div class="info-row">
+                <dt>Razorpay Order ID</dt>
+                <dd class="mono">{{ ord.payment?.razorpayOrderId || ord.payment?.txnid }}</dd>
+              </div>
+            }
+            @if (ord.payment?.razorpayPaymentId) {
+              <div class="info-row">
+                <dt>Razorpay Payment ID</dt>
+                <dd class="mono">{{ ord.payment?.razorpayPaymentId }}</dd>
+              </div>
+            }
+            @if (ord.payment?.mode) {
+              <div class="info-row">
+                <dt>Payment Mode</dt>
+                <dd>{{ ord.payment?.mode }}</dd>
+              </div>
+            }
+            @if (ord.payment?.bankRefNum) {
+              <div class="info-row">
+                <dt>Bank Ref #</dt>
+                <dd class="mono">{{ ord.payment?.bankRefNum }}</dd>
+              </div>
+            }
+            @if (ord.payment?.paidAt) {
+              <div class="info-row">
+                <dt>Paid At</dt>
+                <dd>{{ ord.payment?.paidAt | date: 'medium' }}</dd>
+              </div>
+            }
+            @if (ord.payment?.failureReason) {
+              <div class="info-row">
+                <dt>Failure Reason</dt>
+                <dd class="text-danger">{{ ord.payment?.failureReason }}</dd>
+              </div>
+            }
+            @if (ord.payment?.lastDiagnostic) {
+              <div class="info-row">
+                <dt>Diagnostic</dt>
+                <dd>{{ ord.payment?.lastDiagnostic }}</dd>
+              </div>
+            }
+          </dl>
+
+          @if (ord.payment?.attempts && ord.payment!.attempts!.length > 0) {
+            <div class="attempts-box">
+              <h4 class="sub-form-title">Razorpay Attempt History ({{ ord.payment!.attempts!.length }})</h4>
+              @for (att of ord.payment!.attempts!; track att.razorpayOrderId || att.txnid) {
+                <div class="attempt-row">
+                  <div class="attempt-top">
+                    <span class="mono">{{ att.razorpayOrderId || att.txnid }}</span>
+                    <span class="attempt-badge" [attr.data-status]="att.status">{{ att.status }}</span>
+                  </div>
+                  <div class="muted-small">
+                    {{ formatPrice(att.amount) }}
+                    @if (att.mode) { · {{ att.mode }} }
+                    @if (att.razorpayPaymentId) { · Payment: {{ att.razorpayPaymentId }} }
+                  </div>
+                  @if (att.failureReason) {
+                    <div class="text-danger muted-small">{{ att.failureReason }}</div>
+                  }
+                  <div class="muted-small">{{ att.initiatedAt | date: 'short' }}</div>
+                </div>
+              }
+            </div>
+          }
+        </section>
+
+        <!-- COD Payment Collection -->
+        @if (ord.paymentMethod === 'COD') {
+          <section class="panel-card" aria-label="COD Collection">
+            <h3 class="panel-title">COD Payment Collection</h3>
+
+            @if (codSuccess()) {
+              <div class="inline-alert success" role="status">{{ codSuccess() }}</div>
+            }
+            @if (codError()) {
+              <div class="inline-alert error" role="alert">{{ codError() }}</div>
+            }
+
+            @if (ord.codCollection?.collected) {
+              <dl class="info-list">
+                <div class="info-row">
+                  <dt>Collection Status</dt>
+                  <dd><span class="payment-badge pay-paid">Collected</span></dd>
+                </div>
+                <div class="info-row">
+                  <dt>Collected Amount</dt>
+                  <dd>{{ formatPrice(ord.codCollection?.collectedAmount || ord.totalAmount) }}</dd>
+                </div>
+                <div class="info-row">
+                  <dt>Collected At</dt>
+                  <dd>{{ ord.codCollection?.collectedAt | date: 'medium' }}</dd>
+                </div>
+                <div class="info-row">
+                  <dt>Recorded By</dt>
+                  <dd>{{ ord.codCollection?.collectedByName || 'Admin' }}</dd>
+                </div>
+                @if (ord.codCollection?.notes) {
+                  <div class="info-row">
+                    <dt>Notes</dt>
+                    <dd>{{ ord.codCollection?.notes }}</dd>
+                  </div>
+                }
+              </dl>
+            } @else if (ord.orderStatus === 'Cancelled') {
+              <p class="muted-text">COD collection cannot be recorded for cancelled orders.</p>
+            } @else {
+              <p class="muted-small">
+                Delivery alone does not mark COD orders as Paid. Confirm cash/UPI receipt upon delivery settlement.
+              </p>
+              <div class="tracking-form mt-sm">
+                <div class="form-field">
+                  <label for="cod-amount">Collected Amount (Max {{ formatPrice(ord.totalAmount) }})</label>
+                  <input
+                    id="cod-amount"
+                    type="number"
+                    min="1"
+                    [max]="ord.totalAmount"
+                    [ngModel]="codAmountInput()"
+                    (ngModelChange)="codAmountInput.set($event)"
+                  />
+                </div>
+                <div class="form-field">
+                  <label for="cod-date">Collection Date & Time</label>
+                  <input
+                    id="cod-date"
+                    type="datetime-local"
+                    [ngModel]="codCollectedAtInput()"
+                    (ngModelChange)="codCollectedAtInput.set($event)"
+                  />
+                </div>
+                <div class="form-field">
+                  <label for="cod-notes">Collection Notes (Optional)</label>
+                  <input
+                    id="cod-notes"
+                    type="text"
+                    [ngModel]="codNotesInput()"
+                    (ngModelChange)="codNotesInput.set($event)"
+                    placeholder="e.g., Settled via courier cash receipt"
+                  />
+                </div>
+                <button
+                  type="button"
+                  class="btn-primary full"
+                  [disabled]="isRecordingCod()"
+                  (click)="openCodConfirmModal()"
+                >
+                  Mark COD Payment as Collected
+                </button>
+              </div>
+            }
+          </section>
+        }
+
+        <!-- Status Transition Control -->
+        <section class="panel-card" aria-label="Update Order Status">
+          <h3 class="panel-title">Update Order Status</h3>
+          <p class="panel-desc">
+            Current Status: <strong>{{ ord.orderStatus }}</strong>
+          </p>
+
+          @if (statusSuccess()) {
+            <div class="inline-alert success" role="status">{{ statusSuccess() }}</div>
+          }
+          @if (statusError()) {
+            <div class="inline-alert error" role="alert">{{ statusError() }}</div>
+          }
+
+          @if (isOnlinePaymentBlocked() && allowedNextStatuses().length > 0) {
+            <div class="inline-alert warning" role="status">
+              <strong>Payment not received. This order cannot be confirmed or dispatched.</strong>
+              <div class="alert-sub">
+                Current Payment Status: <strong>{{ ord.paymentStatus }}</strong>
+              </div>
+            </div>
+          }
+
+          @if (isShippingLocked()) {
+            <div class="terminal-banner cancelled">
+              <strong>
+                @if (canCompleteRefund()) {
+                  Order Cancelled / Refund Initiated
+                } @else if (canonicalStatus() === 'refunded' || ord.refund?.status === 'completed') {
+                  Order Cancelled / Refund Credited
+                } @else {
+                  Order Cancelled
+                }
+              </strong>
+              <div class="alert-sub">
+                Shipment status transitions are locked because this order is cancelled or refunded.
+              </div>
+              @if (activeRefundId() || canCompleteRefund()) {
+                <div class="alert-sub">
+                  @if (activeRefundId()) {
+                    Refund ID: <span class="mono">{{ activeRefundId() }}</span> ·
+                  }
+                  Amount: <strong>{{ formatPrice(activeRefundAmount()) }}</strong>
+                </div>
+              }
+            </div>
+            @if (canCompleteRefund()) {
+              <button
+                type="button"
+                class="btn-primary full mt-sm"
+                [disabled]="isUpdatingRefund()"
+                (click)="markRefundCompleted()"
+              >
+                {{ isUpdatingRefund() ? 'Completing Refund...' : 'Complete Refund' }}
+              </button>
+            }
+          } @else if (allowedNextStatuses().length === 0) {
+            <div class="terminal-banner">
+              This order is in a terminal state (<strong>{{ ord.orderStatus }}</strong>).
+            </div>
+          } @else {
+            <div class="transition-buttons">
+              @for (nextStatus of allowedNextStatuses(); track nextStatus) {
+                <button
+                  type="button"
+                  class="btn-transition"
+                  [class.danger]="nextStatus === 'Cancelled'"
+                  [disabled]="isUpdatingStatus() || isTransitionBlocked(nextStatus)"
+                  [title]="isTransitionBlocked(nextStatus) ? 'Payment not received. This order cannot be confirmed or dispatched.' : ''"
+                  (click)="promptStatusChange(nextStatus)"
+                >
+                  Mark as {{ nextStatus }}
+                </button>
+              }
+            </div>
+          }
+
+          @if (canAdminCancelSeparately()) {
+            <button
+              type="button"
+              class="btn-transition danger full mt-sm"
+              (click)="openAdminCancelModal()"
+            >
+              Cancel Eligible Order
+            </button>
+          }
+
+          @if (canRecoverOrder()) {
+            <button
+              type="button"
+              class="btn-transition full mt-sm"
+              (click)="openRecoverModal()"
+            >
+              Authorized Recovery Workflow
+            </button>
+          }
+        </section>
+
+        <!-- Return Request Workflow -->
+        @if (ord.returnRequest && ord.returnRequest.status !== 'None') {
+          <section class="panel-card" aria-label="Return Request Management">
+            <div class="panel-head-row">
+              <h3 class="panel-title">Return Request</h3>
+              <span class="refund-status-pill" [attr.data-status]="ord.returnRequest.status">
+                {{ ord.returnRequest.status }}
+              </span>
+            </div>
+
+            @if (returnSuccess()) {
+              <div class="inline-alert success" role="status">{{ returnSuccess() }}</div>
+            }
+            @if (returnError()) {
+              <div class="inline-alert error" role="alert">{{ returnError() }}</div>
+            }
+
+            <dl class="info-list">
+              <div class="info-row">
+                <dt>Reason</dt>
+                <dd>{{ ord.returnRequest.reason || '—' }}</dd>
+              </div>
+              @if (ord.returnRequest.notes) {
+                <div class="info-row">
+                  <dt>Customer Notes</dt>
+                  <dd>{{ ord.returnRequest.notes }}</dd>
+                </div>
+              }
+              @if (ord.returnRequest.requestedAt) {
+                <div class="info-row">
+                  <dt>Requested On</dt>
+                  <dd>{{ ord.returnRequest.requestedAt | date: 'medium' }}</dd>
+                </div>
+              }
+              <div class="info-row">
+                <dt>Restocked</dt>
+                <dd>{{ ord.returnRequest.restocked ? 'Yes (Restocked to Inventory)' : 'No' }}</dd>
+              </div>
+            </dl>
+
+            @if (ord.returnRequest.items && ord.returnRequest.items.length > 0) {
+              <div class="return-items-summary">
+                <strong>Items in Return Request:</strong>
+                @for (ri of ord.returnRequest.items; track ri.productId + (ri.selectedSize || '')) {
+                  <div class="muted-small">
+                    {{ ri.productName || ri.productId }}
+                    @if (ri.selectedSize) { (Size: {{ ri.selectedSize }}) }
+                    × {{ ri.quantity }}
+                  </div>
+                }
+              </div>
+            }
+
+            @if (allowedNextReturnStatuses().length > 0) {
+              <div class="tracking-form mt-sm">
+                <div class="form-field">
+                  <label for="return-admin-notes">Admin Review Notes</label>
+                  <input
+                    id="return-admin-notes"
+                    type="text"
+                    [ngModel]="returnAdminNotesInput()"
+                    (ngModelChange)="returnAdminNotesInput.set($event)"
+                    placeholder="Inspection notes or rejection reason"
+                  />
+                </div>
+
+                @if (canShowRestockOption()) {
+                  <label class="return-restock-check">
+                    <input
+                      type="checkbox"
+                      [ngModel]="returnRestockInput()"
+                      (ngModelChange)="returnRestockInput.set($event)"
+                    />
+                    <span>Restock inspected jewellery into product inventory</span>
+                  </label>
+                }
+
+                <div class="transition-buttons">
+                  @for (nextRet of allowedNextReturnStatuses(); track nextRet) {
+                    <button
+                      type="button"
+                      class="btn-transition"
+                      [class.danger]="nextRet === 'Rejected'"
+                      [disabled]="isUpdatingReturn()"
+                      (click)="submitReturnStatus(nextRet)"
+                    >
+                      Mark {{ nextRet }}
+                    </button>
+                  }
+                </div>
+              </div>
+            } @else {
+              <div class="terminal-banner mt-sm">
+                Return is in terminal state (<strong>{{ ord.returnRequest.status }}</strong>).
+              </div>
+            }
+
+            @if (ord.returnRequest.history && ord.returnRequest.history.length > 0) {
+              <div class="return-history-box">
+                @for (rh of ord.returnRequest.history; track $index) {
+                  <div class="muted-small">
+                    <strong>{{ rh.newStatus }}</strong> · {{ rh.actorType }} · {{ rh.timestamp | date: 'short' }}
+                    @if (rh.reason || rh.notes) { — {{ rh.reason || rh.notes }} }
+                  </div>
+                }
+              </div>
+            }
+          </section>
+        }
+
+        <!-- Tracking Management -->
+        <section class="panel-card" aria-label="Tracking Management">
+          <h3 class="panel-title">Shipment & Tracking</h3>
+
+          @if (trackingSuccess()) {
+            <div class="inline-alert success" role="status">{{ trackingSuccess() }}</div>
+          }
+          @if (trackingError()) {
+            <div class="inline-alert error" role="alert">{{ trackingError() }}</div>
+          }
+
+          @if (isShippingLocked()) {
+            <div class="terminal-banner cancelled">
+              <strong>
+                @if (canCompleteRefund()) {
+                  Order Cancelled / Refund Initiated
+                } @else if (canonicalStatus() === 'refunded' || ord.refund?.status === 'completed') {
+                  Order Cancelled / Refund Credited
+                } @else {
+                  Order Cancelled
+                }
+              </strong>
+              @if (activeRefundId() || canCompleteRefund() || canonicalStatus() === 'refunded') {
+                <div class="alert-sub">
+                  @if (activeRefundId()) {
+                    Refund ID: <span class="mono">{{ activeRefundId() }}</span> ·
+                  }
+                  Amount: <strong>{{ formatPrice(activeRefundAmount()) }}</strong>
+                </div>
+              }
+              <div class="alert-sub">
+                Shipment status actions (Confirmed, Packed, Shipped, Out for Delivery, Delivered) are disabled for cancelled and refunded orders.
+              </div>
+            </div>
+
+            @if (canCompleteRefund()) {
+              <button
+                type="button"
+                class="btn-primary full mt-sm"
+                [disabled]="isUpdatingRefund()"
+                (click)="markRefundCompleted()"
+              >
+                {{ isUpdatingRefund() ? 'Completing Refund...' : 'Complete Refund' }}
+              </button>
+            }
+
+            <div class="sub-form-box">
+              <h4 class="sub-form-title">Record Return / RTO Notes (Optional)</h4>
+              <p class="muted-small">
+                Record courier return or RTO remarks without advancing shipment stages.
+              </p>
+              <div class="tracking-form mt-sm">
+                <div class="form-field">
+                  <label for="rto-notes">Return / RTO Notes</label>
+                  <input
+                    id="rto-notes"
+                    type="text"
+                    [ngModel]="rtoNotesInput()"
+                    (ngModelChange)="rtoNotesInput.set($event)"
+                    placeholder="e.g., RTO parcel received at Jaipur vault"
+                  />
+                </div>
+                <div class="form-field">
+                  <label for="rto-reason">Audit Reason (Optional)</label>
+                  <input
+                    id="rto-reason"
+                    type="text"
+                    [ngModel]="rtoReasonInput()"
+                    (ngModelChange)="rtoReasonInput.set($event)"
+                    placeholder="e.g., Customer cancelled in transit"
+                  />
+                </div>
+                <button
+                  type="button"
+                  class="btn-mini primary"
+                  [disabled]="isUpdatingTracking()"
+                  (click)="saveRtoNotes()"
+                >
+                  {{ isUpdatingTracking() ? 'Saving...' : 'Save Return / RTO Note' }}
+                </button>
+              </div>
+            </div>
+          } @else {
+            <form [formGroup]="trackingForm" (ngSubmit)="saveTracking()" novalidate class="tracking-form">
+              <div class="form-field">
+                <label for="track-status">Advance Status (Optional)</label>
+                <select id="track-status" formControlName="status" class="form-select-inline">
+                  <option value="">Keep current ({{ ord.orderStatus }})</option>
+                  <option value="confirmed">Order Confirmed</option>
+                  <option value="packed">Packed</option>
+                  <option value="shipped">Shipped</option>
+                  <option value="out_for_delivery">Out for Delivery</option>
+                  <option value="delivered">Delivered</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label for="courierName">Courier Name</label>
+                <input
+                  id="courierName"
+                  type="text"
+                  formControlName="courierName"
+                  placeholder="e.g., Sequel Logistics / BlueDart"
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="trackingNumber">Tracking ID / Number</label>
+                <input
+                  id="trackingNumber"
+                  type="text"
+                  formControlName="trackingNumber"
+                  placeholder="e.g., JST-TRK-... (auto-generated on Shipped)"
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="track-location">Location (Optional)</label>
+                <input
+                  id="track-location"
+                  type="text"
+                  formControlName="location"
+                  placeholder="e.g., Jaipur Dispatch Hub"
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="track-message">Tracking Message (Optional)</label>
+                <input
+                  id="track-message"
+                  type="text"
+                  formControlName="message"
+                  placeholder="e.g., Handed over to armored courier"
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="trackingUrl">Tracking URL</label>
+                <input
+                  id="trackingUrl"
+                  type="url"
+                  formControlName="trackingUrl"
+                  placeholder="https://tracking.example.com/..."
+                  [class.invalid]="hasTrackingUrlError()"
+                />
+                @if (hasTrackingUrlError()) {
+                  <span class="field-error">Enter a valid URL starting with http:// or https://</span>
+                }
+              </div>
+
+              <div class="form-field">
+                <label for="dispatchedAt">Dispatch Date & Time</label>
+                <input
+                  id="dispatchedAt"
+                  type="datetime-local"
+                  formControlName="dispatchedAt"
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="shippingNotes">Shipping Notes</label>
+                <input
+                  id="shippingNotes"
+                  type="text"
+                  formControlName="shippingNotes"
+                  placeholder="Insured tamper-evident vault parcel"
+                />
+              </div>
+
+              @if (isTrackingLocked()) {
+                <div class="locked-tracking-box">
+                  <label class="checkbox-row">
+                    <input type="checkbox" formControlName="authorizeCompletedEdit" />
+                    <span>Authorize tracking update on {{ ord.orderStatus }} order</span>
+                  </label>
+                  <div class="form-field mt-sm">
+                    <label for="track-reason">Authorization Reason *</label>
+                    <input
+                      id="track-reason"
+                      type="text"
+                      formControlName="reason"
+                      placeholder="Reason for modifying completed/cancelled order tracking"
+                    />
+                  </div>
+                </div>
+              }
+
+              <button
+                type="submit"
+                class="btn-primary full"
+                [disabled]="isUpdatingTracking()"
+              >
+                {{ isUpdatingTracking() ? 'Saving Tracking...' : 'Save Tracking Details' }}
+              </button>
+            </form>
+          }
+
+          @if (ord.tracking?.history && ord.tracking.history!.length > 0) {
+            <div class="attempts-box">
+              <h4 class="sub-form-title">Tracking History</h4>
+              @for (th of ord.tracking.history!; track th.updatedAt) {
+                <div class="attempt-row">
+                  <div><strong>{{ th.courierName || 'Courier' }}</strong> · {{ th.trackingNumber || '—' }}</div>
+                  @if (th.shippingNotes) {
+                    <div class="muted-small">{{ th.shippingNotes }}</div>
+                  }
+                  <div class="muted-small">{{ th.updatedByName || 'Admin' }} · {{ th.updatedAt | date: 'short' }}</div>
+                </div>
+              }
+            </div>
+          }
+        </section>
+      </div>
+    </div>
+  }
+
+  <!-- Status Confirmation Modal -->
+  @if (pendingStatusTarget(); as target) {
+    <div class="modal-backdrop" (click)="cancelStatusPrompt()"></div>
+    <div class="confirm-modal" role="dialog" aria-modal="true">
+      <h3>Confirm Status Change</h3>
+      <p>
+        Transition order <strong>#{{ order()?.orderNumber }}</strong> from
+        <strong>{{ order()?.orderStatus }}</strong> to <strong>{{ target }}</strong>?
+      </p>
+      @if (target === 'Cancelled' && order()?.paymentMethod === 'Online' && order()?.paymentStatus === 'Paid') {
+        <div class="inline-alert warning">
+          This Paid Online order will automatically generate a Pending refund record for the paid amount.
+        </div>
+      }
+      <div class="form-field">
+        <label for="status-reason">Reason / Audit Note (Optional)</label>
+        <input
+          id="status-reason"
+          type="text"
+          [ngModel]="statusReasonInput()"
+          (ngModelChange)="statusReasonInput.set($event)"
+          placeholder="Add reason or internal note..."
+        />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-mini" (click)="cancelStatusPrompt()" [disabled]="isUpdatingStatus()">Cancel</button>
+        <button
+          type="button"
+          class="btn-mini"
+          [class.danger]="target === 'Cancelled'"
+          [class.primary]="target !== 'Cancelled'"
+          (click)="confirmStatusUpdate()"
+          [disabled]="isUpdatingStatus()"
+        >
+          {{ isUpdatingStatus() ? 'Updating...' : 'Confirm Change' }}
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Admin Cancel Modal (Processing Orders) -->
+  @if (showCancelModal()) {
+    <div class="modal-backdrop" (click)="closeAdminCancelModal()"></div>
+    <div class="confirm-modal" role="dialog" aria-modal="true">
+      <h3>Cancel Order #{{ order()?.orderNumber }}</h3>
+      <p>Cancelling this order will restore reserved inventory and initiate a refund record if payment was received.</p>
+      <div class="form-field">
+        <label for="admin-cancel-reason">Cancellation Reason *</label>
+        <input
+          id="admin-cancel-reason"
+          type="text"
+          [ngModel]="cancelReasonInput()"
+          (ngModelChange)="cancelReasonInput.set($event)"
+          placeholder="Enter reason for cancellation"
+        />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-mini" (click)="closeAdminCancelModal()" [disabled]="isCancelling()">Close</button>
+        <button type="button" class="btn-mini danger" (click)="submitAdminCancel()" [disabled]="isCancelling()">
+          {{ isCancelling() ? 'Cancelling...' : 'Confirm Cancel Order' }}
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Order Recovery Modal -->
+  @if (showRecoverModal()) {
+    <div class="modal-backdrop" (click)="closeRecoverModal()"></div>
+    <div class="confirm-modal" role="dialog" aria-modal="true">
+      <h3>Recover Cancelled Order</h3>
+      <p>Re-reserve inventory and restore order #{{ order()?.orderNumber }} from Cancelled state.</p>
+      @if (recoverError()) {
+        <div class="inline-alert error">{{ recoverError() }}</div>
+      }
+      <div class="form-field">
+        <label for="recover-target">Target Status</label>
+        <select
+          id="recover-target"
+          [ngModel]="recoverTargetStatus()"
+          (ngModelChange)="recoverTargetStatus.set($event)"
+          class="form-select-inline"
+        >
+          <option value="Pending">Pending</option>
+          <option value="Confirmed">Confirmed (requires Paid if Online)</option>
+        </select>
+      </div>
+      <div class="form-field mt-sm">
+        <label for="recover-reason">Authorization Reason *</label>
+        <input
+          id="recover-reason"
+          type="text"
+          [ngModel]="recoverReasonInput()"
+          (ngModelChange)="recoverReasonInput.set($event)"
+          placeholder="Explain why this cancelled order is being restored"
+        />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-mini" (click)="closeRecoverModal()" [disabled]="isRecovering()">Cancel</button>
+        <button type="button" class="btn-mini primary" (click)="submitRecoverOrder()" [disabled]="isRecovering()">
+          {{ isRecovering() ? 'Recovering...' : 'Authorize Recovery' }}
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- COD Confirmation Modal -->
+  @if (showCodConfirmModal()) {
+    <div class="modal-backdrop" (click)="closeCodConfirmModal()"></div>
+    <div class="confirm-modal" role="dialog" aria-modal="true">
+      <h3>Confirm COD Collection</h3>
+      <p>
+        Record COD payment collection of <strong>{{ formatPrice(codAmountInput()) }}</strong> for order
+        <strong>#{{ order()?.orderNumber }}</strong>? This cannot be duplicated once recorded.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn-mini" (click)="closeCodConfirmModal()" [disabled]="isRecordingCod()">Cancel</button>
+        <button type="button" class="btn-mini primary" (click)="confirmCodCollection()" [disabled]="isRecordingCod()">
+          {{ isRecordingCod() ? 'Recording...' : 'Confirm Collection' }}
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Refund Status Update Modal -->
+  @if (editingRefund(); as editRef) {
+    <div class="modal-backdrop" (click)="closeRefundEdit()"></div>
+    <div class="confirm-modal" role="dialog" aria-modal="true">
+      <h3>Update Refund {{ editRef.refundId }}</h3>
+      <p>Change status from <strong>{{ editRef.status }}</strong> to <strong>{{ editingRefundStatus() }}</strong>.</p>
+      @if (refundError()) {
+        <div class="inline-alert error">{{ refundError() }}</div>
+      }
+      @if (editingRefundStatus() === 'Refunded' || editingRefundStatus() === 'Processing') {
+        <div class="form-field">
+          <label for="edit-ref-tx">Transaction / Bank Reference ID {{ editingRefundStatus() === 'Refunded' ? '*' : '' }}</label>
+          <input
+            id="edit-ref-tx"
+            type="text"
+            [ngModel]="editingRefundTxRef()"
+            (ngModelChange)="editingRefundTxRef.set($event)"
+            placeholder="e.g., rfnd_123456789"
+          />
+        </div>
+      }
+      @if (editingRefundStatus() === 'Failed') {
+        <div class="form-field">
+          <label for="edit-ref-fail">Failure Reason *</label>
+          <input
+            id="edit-ref-fail"
+            type="text"
+            [ngModel]="editingRefundFailureReason()"
+            (ngModelChange)="editingRefundFailureReason.set($event)"
+            placeholder="Reason refund failed"
+          />
+        </div>
+      }
+      <div class="form-field mt-sm">
+        <label for="edit-ref-notes">Notes (Optional)</label>
+        <input
+          id="edit-ref-notes"
+          type="text"
+          [ngModel]="editingRefundNotes()"
+          (ngModelChange)="editingRefundNotes.set($event)"
+        />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-mini" (click)="closeRefundEdit()" [disabled]="isUpdatingRefund()">Cancel</button>
+        <button type="button" class="btn-mini primary" (click)="submitRefundStatusUpdate()" [disabled]="isUpdatingRefund()">
+          {{ isUpdatingRefund() ? 'Saving...' : 'Update Refund' }}
+        </button>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,511 @@
+<div class="category-form-page">
+  <!-- Header -->
+  <div class="form-header-bar">
+    <div class="header-titles">
+      <nav class="breadcrumb-strip" aria-label="Breadcrumb">
+        <a routerLink="/admin/categories" class="crumb-link">Categories</a>
+        <span class="crumb-sep">/</span>
+        <span class="crumb-current">{{ isEditMode() ? 'Edit Category' : 'Add Category' }}</span>
+      </nav>
+      <h2 class="page-title">
+        {{ isEditMode() ? 'Edit Category' : 'Add New Category' }}
+      </h2>
+    </div>
+
+    <a routerLink="/admin/categories" class="btn-back">
+      ← Back to Categories
+    </a>
+  </div>
+
+  <!-- Alerts -->
+  @if (successMessage()) {
+    <div class="alert-banner success" role="alert">
+      <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="12" r="10" />
+        <polyline points="9 12 11 14 15 10" />
+      </svg>
+      <span>{{ successMessage() }}</span>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert-banner error" role="alert">
+      <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
+      </svg>
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
+
+  @if (uploadError()) {
+    <div class="alert-banner warning" role="alert">
+      <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+        <line x1="12" y1="9" x2="12" y2="13" />
+        <line x1="12" y1="17" x2="12.01" y2="17" />
+      </svg>
+      <span>Image Upload: {{ uploadError() }}</span>
+    </div>
+  }
+
+  <!-- 3-Section Tabs -->
+  <div class="form-tabs-bar" role="tablist" aria-label="Category form sections">
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn"
+      [class.active]="activeTab() === 'core'"
+      [class.has-error]="hasTabErrors('core')"
+      [attr.aria-selected]="activeTab() === 'core'"
+      (click)="setTab('core')"
+    >
+      <span class="tab-num">1</span>
+      <span>Core Information & Hero</span>
+      @if (hasTabErrors('core')) {
+        <span class="tab-error-dot" title="Required fields need attention"></span>
+      }
+    </button>
+
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn"
+      [class.active]="activeTab() === 'shortcuts'"
+      [class.has-error]="hasTabErrors('shortcuts')"
+      [attr.aria-selected]="activeTab() === 'shortcuts'"
+      (click)="setTab('shortcuts')"
+    >
+      <span class="tab-num">2</span>
+      <span>Category Shortcuts</span>
+      @if (hasTabErrors('shortcuts')) {
+        <span class="tab-error-dot" title="Required fields need attention"></span>
+      }
+    </button>
+
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn"
+      [class.active]="activeTab() === 'editorial'"
+      [attr.aria-selected]="activeTab() === 'editorial'"
+      (click)="setTab('editorial')"
+    >
+      <span class="tab-num">3</span>
+      <span>Editorial Storytelling</span>
+    </button>
+  </div>
+
+  <!-- Form Root -->
+  <form [formGroup]="categoryForm" (ngSubmit)="onSubmit()" class="category-form" novalidate>
+
+    <!-- SECTION 1: CORE INFORMATION & HERO -->
+    <div [hidden]="activeTab() !== 'core'" class="tab-panel" role="tabpanel">
+      <section class="form-section-card">
+        <div class="section-header">
+          <h3 class="section-title">Core Information</h3>
+          <p class="section-desc">Set the category name, storefront route slug, and visibility.</p>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-group" [class.has-error]="categoryForm.get('name')?.invalid && categoryForm.get('name')?.touched">
+            <label class="form-label" for="cat-name">
+              <span>Category Name</span>
+              <span class="req">*</span>
+            </label>
+            <input
+              id="cat-name"
+              type="text"
+              formControlName="name"
+              placeholder="e.g. Necklaces, Earrings, Rings"
+              class="form-input"
+            />
+            @if (categoryForm.get('name')?.invalid && categoryForm.get('name')?.touched) {
+              <span class="field-error">Category name is required.</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="cat-slug">
+              <span>Slug</span>
+              <span class="req">*</span>
+            </label>
+            <select id="cat-slug" formControlName="slug" class="form-select">
+              @for (s of slugOptions; track s.value) {
+                <option [value]="s.value">{{ s.label }}</option>
+              }
+            </select>
+            <span class="field-hint">Routes to /jewellery/{{ categoryForm.get('slug')?.value }}</span>
+          </div>
+
+          <div class="form-group">
+            <span class="form-label">Visibility</span>
+            <label class="toggle-card-simple">
+              <input type="checkbox" formControlName="isActive" class="toggle-checkbox" />
+              <div class="toggle-text">
+                <span class="toggle-title">Category Active</span>
+                <span class="toggle-desc">Show in boutique navigation</span>
+              </div>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="form-section-card" formGroupName="hero">
+        <div class="section-header">
+          <h3 class="section-title">Hero Banner</h3>
+          <p class="section-desc">Configure the hero banner displayed at the top of the category page.</p>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group" [class.has-error]="categoryForm.get('hero.title')?.invalid && categoryForm.get('hero.title')?.touched">
+            <label class="form-label" for="hero-title">
+              <span>Hero Title</span>
+              <span class="req">*</span>
+            </label>
+            <input
+              id="hero-title"
+              type="text"
+              formControlName="title"
+              placeholder="e.g. Necklaces & Pendants"
+              class="form-input"
+            />
+            @if (categoryForm.get('hero.title')?.invalid && categoryForm.get('hero.title')?.touched) {
+              <span class="field-error">Hero title is required.</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="hero-sub">Hero Subtitle</label>
+            <input
+              id="hero-sub"
+              type="text"
+              formControlName="subtitle"
+              placeholder="e.g. Imperial Polki Chokers & Diamond Collars"
+              class="form-input"
+            />
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label class="form-label" for="hero-kicker">Eyebrow Kicker</label>
+            <input
+              id="hero-kicker"
+              type="text"
+              formControlName="kicker"
+              placeholder="e.g. HAUTE JOAILLERIE"
+              class="form-input"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="hero-badge">Hero Badge Text</label>
+            <input
+              id="hero-badge"
+              type="text"
+              formControlName="badgeText"
+              placeholder="e.g. Archive 2026 Edition"
+              class="form-input"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="hero-curation">Curation Label</label>
+            <input
+              id="hero-curation"
+              type="text"
+              formControlName="curationLabel"
+              placeholder="e.g. Curation 01"
+              class="form-input"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="hero-desc">Description</label>
+          <textarea
+            id="hero-desc"
+            formControlName="description"
+            rows="3"
+            class="form-textarea"
+            placeholder="Brief description introducing this category..."
+          ></textarea>
+        </div>
+
+        <div class="form-group" [class.has-error]="categoryForm.get('hero.image')?.invalid && categoryForm.get('hero.image')?.touched">
+          <label class="form-label" for="hero-image">
+            <span>Hero Image</span>
+            <span class="req">*</span>
+          </label>
+          <div class="url-input-row">
+            <input
+              id="hero-image"
+              type="url"
+              formControlName="image"
+              placeholder="https://res.cloudinary.com/..."
+              class="form-input"
+            />
+            <label class="upload-btn-label">
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                (change)="handleImageUpload($event, 'hero')"
+                class="hidden-file-input"
+                [disabled]="isUploadingHero()"
+              />
+              @if (isUploadingHero()) {
+                <span class="uploading-spinner"></span>
+                <span>Uploading...</span>
+              } @else {
+                <span>Upload</span>
+              }
+            </label>
+          </div>
+          @if (categoryForm.get('hero.image')?.invalid && categoryForm.get('hero.image')?.touched) {
+            <span class="field-error">A valid hero image URL is required.</span>
+          }
+          @if (categoryForm.get('hero.image')?.value) {
+            <div class="img-preview-box">
+              <img [src]="categoryForm.get('hero.image')?.value" alt="Hero preview" class="preview-img" />
+              <div class="preview-actions">
+                <span class="preview-tag">Hero Preview</span>
+                <button type="button" class="btn-remove-img" (click)="clearImage('hero')">Remove</button>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+
+      <div class="tab-nav-footer">
+        <span></span>
+        <button type="button" class="btn-tab-next" (click)="setTab('shortcuts')">
+          Next: Category Shortcuts →
+        </button>
+      </div>
+    </div>
+
+    <!-- SECTION 2: CATEGORY SHORTCUTS -->
+    <div [hidden]="activeTab() !== 'shortcuts'" class="tab-panel" role="tabpanel">
+      <section class="form-section-card">
+        <div class="section-header-flex">
+          <div>
+            <h3 class="section-title">Category Shortcuts</h3>
+            <p class="section-desc">Quick filter tiles shown beneath the category hero banner.</p>
+          </div>
+          <button type="button" class="btn-add-spec" (click)="addShortcut()">
+            + Add Shortcut
+          </button>
+        </div>
+
+        <div formArrayName="shortcuts" class="shortcuts-list">
+          @for (sc of shortcutsArray.controls; track $index) {
+            <div [formGroupName]="$index" class="shortcut-item-card">
+              <div class="shortcut-card-header">
+                <span class="shortcut-num">Shortcut #{{ $index + 1 }}</span>
+                <button type="button" class="btn-remove-shortcut" (click)="removeShortcut($index)">
+                  Remove
+                </button>
+              </div>
+
+              <div class="form-grid-4">
+                <div class="form-group">
+                  <label class="spec-label">Shortcut Link / ID <span class="req">*</span></label>
+                  <input type="text" formControlName="id" placeholder="e.g. solitaire" class="form-input" />
+                </div>
+
+                <div class="form-group">
+                  <label class="spec-label">Shortcut Title <span class="req">*</span></label>
+                  <input type="text" formControlName="name" placeholder="e.g. Solitaires" class="form-input" />
+                </div>
+
+                <div class="form-group">
+                  <label class="spec-label">Filter Type</label>
+                  <input type="text" formControlName="filterType" placeholder="e.g. type, style" class="form-input" />
+                </div>
+
+                <div class="form-group">
+                  <label class="spec-label">Tagline</label>
+                  <input type="text" formControlName="tagline" placeholder="e.g. Single Stone Heirlooms" class="form-input" />
+                </div>
+              </div>
+
+              <div class="form-group mt-1">
+                <label class="spec-label">Shortcut Image</label>
+                <div class="url-input-row">
+                  <input type="url" formControlName="image" placeholder="https://res.cloudinary.com/..." class="form-input" />
+                  <label class="upload-btn-label">
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      (change)="handleShortcutImageUpload($event, $index)"
+                      class="hidden-file-input"
+                      [disabled]="uploadingShortcutIndex() === $index"
+                    />
+                    @if (uploadingShortcutIndex() === $index) {
+                      <span class="uploading-spinner"></span>
+                      <span>Uploading...</span>
+                    } @else {
+                      <span>Upload</span>
+                    }
+                  </label>
+                </div>
+                @if (sc.get('image')?.value) {
+                  <div class="img-preview-box">
+                    <img [src]="sc.get('image')?.value" alt="Shortcut preview" class="preview-img" />
+                    <span class="preview-tag">Thumbnail Preview</span>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          @if (shortcutsArray.length === 0) {
+            <div class="no-specs-notice">
+              No shortcuts added. Click "+ Add Shortcut" to create quick filter tiles.
+            </div>
+          }
+        </div>
+      </section>
+
+      <div class="tab-nav-footer">
+        <button type="button" class="btn-tab-prev" (click)="setTab('core')">
+          ← Previous: Core & Hero
+        </button>
+        <button type="button" class="btn-tab-next" (click)="setTab('editorial')">
+          Next: Editorial Storytelling →
+        </button>
+      </div>
+    </div>
+
+    <!-- SECTION 3: EDITORIAL STORYTELLING -->
+    <div [hidden]="activeTab() !== 'editorial'" class="tab-panel" role="tabpanel">
+      <section class="form-section-card" formGroupName="editorialSection">
+        <div class="section-header">
+          <h3 class="section-title">Editorial Storytelling</h3>
+          <p class="section-desc">Configure the editorial story block featured on the category page.</p>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="ed-title">Editorial Title</label>
+            <input
+              id="ed-title"
+              type="text"
+              formControlName="title"
+              placeholder="e.g. The Jaipur Enameling Atelier"
+              class="form-input"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="ed-sub">Editorial Subtitle</label>
+            <input
+              id="ed-sub"
+              type="text"
+              formControlName="subtitle"
+              placeholder="e.g. Five Generations of Meenakari Mastery"
+              class="form-input"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="ed-desc">Editorial Description</label>
+          <textarea
+            id="ed-desc"
+            formControlName="description"
+            rows="3"
+            class="form-textarea"
+            placeholder="Story describing artisan techniques and atelier heritage..."
+          ></textarea>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="ed-quote">Master Quote</label>
+            <input
+              id="ed-quote"
+              type="text"
+              formControlName="quote"
+              placeholder="e.g. 'Gold is not merely sculpted; it is awakened.'"
+              class="form-input"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="ed-badge">Editorial Badge</label>
+            <input
+              id="ed-badge"
+              type="text"
+              formControlName="badge"
+              placeholder="e.g. Maison Heritage"
+              class="form-input"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="ed-image">Editorial Image</label>
+          <div class="url-input-row">
+            <input
+              id="ed-image"
+              type="url"
+              formControlName="image"
+              placeholder="https://res.cloudinary.com/..."
+              class="form-input"
+            />
+            <label class="upload-btn-label">
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                (change)="handleImageUpload($event, 'editorial')"
+                class="hidden-file-input"
+                [disabled]="isUploadingEditorial()"
+              />
+              @if (isUploadingEditorial()) {
+                <span class="uploading-spinner"></span>
+                <span>Uploading...</span>
+              } @else {
+                <span>Upload</span>
+              }
+            </label>
+          </div>
+          @if (categoryForm.get('editorialSection.image')?.value) {
+            <div class="img-preview-box">
+              <img [src]="categoryForm.get('editorialSection.image')?.value" alt="Editorial preview" class="preview-img" />
+              <div class="preview-actions">
+                <span class="preview-tag">Editorial Preview</span>
+                <button type="button" class="btn-remove-img" (click)="clearImage('editorial')">Remove</button>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+
+      <div class="tab-nav-footer">
+        <button type="button" class="btn-tab-prev" (click)="setTab('shortcuts')">
+          ← Previous: Category Shortcuts
+        </button>
+        <span></span>
+      </div>
+    </div>
+
+    <!-- Bottom Sticky Action Bar -->
+    <div class="form-actions-sticky">
+      <a routerLink="/admin/categories" class="btn-cancel-form">
+        Cancel
+      </a>
+
+      <button type="submit" class="btn-save-category" [disabled]="isSubmitting()">
+        @if (isSubmitting()) {
+          <span class="saving-spinner"></span>
+          <span>Saving Category...</span>
+        } @else {
+          <span>{{ isEditMode() ? 'Save Changes' : 'Save Category' }}</span>
+        }
+      </button>
+    </div>
+  </form>
+</div>

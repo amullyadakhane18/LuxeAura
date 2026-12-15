@@ -1,0 +1,671 @@
+<div class="product-form-page">
+  <!-- Header -->
+  <div class="form-header-bar">
+    <div class="header-titles">
+      <nav class="breadcrumb-strip" aria-label="Breadcrumb">
+        <a routerLink="/admin/products" class="crumb-link">Products</a>
+        <span class="crumb-sep">/</span>
+        <span class="crumb-current">{{ isEditMode() ? 'Edit Product' : 'Add Product' }}</span>
+      </nav>
+      <h2 class="page-title">
+        {{ isEditMode() ? 'Edit Product' : 'Add New Product' }}
+      </h2>
+    </div>
+
+    <a routerLink="/admin/products" class="btn-back">
+      ← Back to Products
+    </a>
+  </div>
+
+  <!-- Alerts -->
+  @if (successMessage()) {
+    <div class="alert-banner success" role="status" aria-live="polite">
+      <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="12" r="10" />
+        <polyline points="9 12 11 14 15 10" />
+      </svg>
+      <span>{{ successMessage() }}</span>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert-banner error" role="alert">
+      <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
+      </svg>
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
+
+  @if (uploadError()) {
+    <div class="alert-banner warning" role="alert">
+      <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+        <line x1="12" y1="9" x2="12" y2="13" />
+        <line x1="12" y1="17" x2="12.01" y2="17" />
+      </svg>
+      <span>Image Upload: {{ uploadError() }}</span>
+    </div>
+  }
+
+  <!-- 3-Tab Navigation -->
+  <div class="form-tabs-bar" role="tablist" aria-label="Product form sections">
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn"
+      [class.active]="activeTab() === 'basic'"
+      [class.has-error]="hasTabErrors('basic')"
+      [attr.aria-selected]="activeTab() === 'basic'"
+      (click)="setTab('basic')"
+    >
+      <span class="tab-num">1</span>
+      <span>Basic Information & Pricing</span>
+      @if (hasTabErrors('basic')) {
+        <span class="tab-error-dot" title="Required fields need attention"></span>
+      }
+    </button>
+
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn"
+      [class.active]="activeTab() === 'media'"
+      [class.has-error]="hasTabErrors('media')"
+      [attr.aria-selected]="activeTab() === 'media'"
+      (click)="setTab('media')"
+    >
+      <span class="tab-num">2</span>
+      <span>Images & Description</span>
+      @if (hasTabErrors('media')) {
+        <span class="tab-error-dot" title="Required fields need attention"></span>
+      }
+    </button>
+
+    <button
+      type="button"
+      role="tab"
+      class="tab-btn"
+      [class.active]="activeTab() === 'specs'"
+      [class.has-error]="hasTabErrors('specs')"
+      [attr.aria-selected]="activeTab() === 'specs'"
+      (click)="setTab('specs')"
+    >
+      <span class="tab-num">3</span>
+      <span>Specifications & Storefront</span>
+      @if (hasTabErrors('specs')) {
+        <span class="tab-error-dot" title="Required fields need attention"></span>
+      }
+    </button>
+  </div>
+
+  <!-- Form Root -->
+  <form [formGroup]="productForm" (ngSubmit)="onSubmit()" class="product-form" novalidate>
+
+    <!-- TAB 1: BASIC INFORMATION & PRICING -->
+    <div [hidden]="activeTab() !== 'basic'" class="tab-panel" role="tabpanel">
+      <section class="form-section-card">
+        <div class="section-header">
+          <h3 class="section-title">Basic Information</h3>
+          <p class="section-desc">Core product title, unique SKU, category, and material classification.</p>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-group span-2" [class.has-error]="productForm.get('title')?.invalid && productForm.get('title')?.touched">
+            <label class="form-label" for="prod-title">
+              <span>Product Title</span>
+              <span class="req">*</span>
+            </label>
+            <input
+              id="prod-title"
+              type="text"
+              formControlName="title"
+              placeholder="e.g. Rajvilas Emerald & Diamond Guluband Choker"
+              class="form-input"
+            />
+            @if (productForm.get('title')?.invalid && productForm.get('title')?.touched) {
+              <span class="field-error">Title is required (minimum 3 characters).</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="prod-sku">
+              <span>SKU / Product ID</span>
+            </label>
+            <div class="sku-readonly-wrap">
+              <input
+                id="prod-sku"
+                name="id"
+                type="text"
+                [value]="skuDisplayValue()"
+                readonly
+                aria-readonly="true"
+                aria-describedby="prod-sku-hint"
+                class="form-input sku-readonly-input"
+              />
+              <span class="sku-auto-badge">
+                {{ isEditMode() ? 'Assigned' : 'Auto-generated' }}
+              </span>
+            </div>
+            <span id="prod-sku-hint" class="field-hint">
+              @if (isEditMode()) {
+                Assigned Product ID / SKU (read-only).
+              } @else {
+                Automatically assigned sequentially by category when saved.
+              }
+            </span>
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label class="form-label" for="prod-category">
+              <span>Category</span>
+              <span class="req">*</span>
+            </label>
+            <select id="prod-category" formControlName="categorySlug" (change)="onCategoryChange($event)" class="form-select">
+              @for (cat of categoryOptions; track cat.slug) {
+                <option [value]="cat.slug">{{ cat.name }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="prod-mat-cat">
+              <span>Material Collection</span>
+              <span class="req">*</span>
+            </label>
+            <select id="prod-mat-cat" formControlName="materialCategory" class="form-select">
+              @for (mat of materialCategoryOptions; track mat.value) {
+                <option [value]="mat.value">{{ mat.label }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="prod-subcat">Subcategory / Style</label>
+            <input
+              id="prod-subcat"
+              type="text"
+              formControlName="subCategory"
+              placeholder="e.g. Choker, Solitaire, Kada"
+              class="form-input"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section class="form-section-card">
+        <div class="section-header">
+          <h3 class="section-title">Pricing, Material & Status</h3>
+          <p class="section-desc">Set retail price in INR, metal purity, gemstones, and boutique visibility.</p>
+        </div>
+
+        <div class="form-grid-4">
+          <div class="form-group" [class.has-error]="productForm.get('priceINR')?.invalid && productForm.get('priceINR')?.touched">
+            <label class="form-label" for="prod-price">
+              <span>Price (INR)</span>
+              <span class="req">*</span>
+            </label>
+            <div class="input-prefix-wrap">
+              <span class="currency-prefix">₹</span>
+              <input
+                id="prod-price"
+                type="number"
+                formControlName="priceINR"
+                placeholder="75000"
+                class="form-input has-prefix"
+                min="0"
+              />
+            </div>
+            @if (productForm.get('priceINR')?.invalid && productForm.get('priceINR')?.touched) {
+              <span class="field-error">Valid price in INR is required.</span>
+            }
+          </div>
+
+          <div class="form-group" [class.has-error]="productForm.get('material')?.invalid && productForm.get('material')?.touched">
+            <label class="form-label" for="prod-material">
+              <span>Material</span>
+              <span class="req">*</span>
+            </label>
+            <input
+              id="prod-material"
+              type="text"
+              formControlName="material"
+              placeholder="e.g. 22K Yellow Gold"
+              class="form-input"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="prod-karat">Karat / Purity</label>
+            <input
+              id="prod-karat"
+              type="text"
+              formControlName="karat"
+              placeholder="e.g. 22K, 18K, 925 Silver"
+              class="form-input"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="prod-gemstone">Gemstone</label>
+            <input
+              id="prod-gemstone"
+              type="text"
+              formControlName="gemstone"
+              placeholder="e.g. Natural Diamond"
+              class="form-input"
+            />
+          </div>
+        </div>
+
+        <div class="form-grid-2 mt-1">
+          <div class="form-group">
+            <label class="form-label" for="prod-avail">Availability</label>
+            <select id="prod-avail" formControlName="availability" class="form-select">
+              @for (avail of availabilityOptions; track avail) {
+                <option [value]="avail">{{ avail }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="prod-stock">Stock Quantity</label>
+            <input
+              id="prod-stock"
+              type="number"
+              min="0"
+              step="1"
+              formControlName="stockQuantity"
+              placeholder="Leave blank if unconfigured"
+              class="form-input"
+            />
+            <span class="field-hint">Required for checkout. Existing unconfigured products must be set manually by admin.</span>
+          </div>
+        </div>
+
+        <div class="form-grid-2 mt-1">
+          <div class="form-group">
+            <span class="form-label">Visibility Status</span>
+            <label class="toggle-card" for="prod-active">
+              <input id="prod-active" type="checkbox" switch formControlName="isActive" class="toggle-checkbox" />
+              <div class="toggle-text">
+                <span class="toggle-title">Active in Boutique</span>
+                <span class="toggle-desc">Uncheck to vault/hide this product from customers.</span>
+              </div>
+            </label>
+          </div>
+
+          <div class="form-group">
+            <span class="form-label">Home Editorial Placement</span>
+            <label class="toggle-card" for="prod-editorial">
+              <input id="prod-editorial" type="checkbox" switch formControlName="isEditorial" class="toggle-checkbox" />
+              <div class="toggle-text">
+                <span class="toggle-title">Show on Home Page (Editorial Section)</span>
+                <span class="toggle-desc">Feature this product directly in the Home page's Editorial curation showcase.</span>
+              </div>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <div class="tab-nav-footer">
+        <span></span>
+        <button type="button" class="btn-tab-next" (click)="setTab('media')">
+          Next: Images & Description →
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB 2: IMAGES & DESCRIPTION -->
+    <div [hidden]="activeTab() !== 'media'" class="tab-panel" role="tabpanel">
+      <section class="form-section-card">
+        <div class="section-header">
+          <h3 class="section-title">Product Photography</h3>
+          <p class="section-desc">Upload studio photos directly to Cloudinary or paste image URLs.</p>
+        </div>
+
+        <div class="form-grid-2">
+          <!-- Primary Image -->
+          <div class="form-group" [class.has-error]="productForm.get('image')?.invalid && productForm.get('image')?.touched">
+            <label class="form-label" for="prod-image">
+              <span>Primary Image</span>
+              <span class="req">*</span>
+            </label>
+            <div class="url-input-row">
+              <input
+                id="prod-image"
+                type="url"
+                formControlName="image"
+                placeholder="https://res.cloudinary.com/..."
+                class="form-input"
+              />
+              <label class="upload-btn-label">
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  (change)="handleImageUpload($event, 'main')"
+                  class="hidden-file-input"
+                  [disabled]="isUploadingMain()"
+                />
+                @if (isUploadingMain()) {
+                  <span class="uploading-spinner"></span>
+                  <span>Uploading...</span>
+                } @else {
+                  <span>Upload</span>
+                }
+              </label>
+            </div>
+            @if (productForm.get('image')?.invalid && productForm.get('image')?.touched) {
+              <span class="field-error">A valid primary image URL is required.</span>
+            }
+            @if (productForm.get('image')?.value) {
+              <div class="img-preview-box">
+                <img [src]="productForm.get('image')?.value" alt="Primary product preview" class="preview-img" />
+                <div class="preview-actions">
+                  <span class="preview-tag">Primary</span>
+                  <button type="button" class="btn-remove-img" (click)="clearImage('main')" title="Remove primary image">
+                    Remove
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Secondary Image -->
+          <div class="form-group">
+            <label class="form-label" for="prod-sec-image">Secondary / Angle Image</label>
+            <div class="url-input-row">
+              <input
+                id="prod-sec-image"
+                type="url"
+                formControlName="secondaryImage"
+                placeholder="https://res.cloudinary.com/..."
+                class="form-input"
+              />
+              <label class="upload-btn-label">
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  (change)="handleImageUpload($event, 'secondary')"
+                  class="hidden-file-input"
+                  [disabled]="isUploadingSecondary()"
+                />
+                @if (isUploadingSecondary()) {
+                  <span class="uploading-spinner"></span>
+                  <span>Uploading...</span>
+                } @else {
+                  <span>Upload</span>
+                }
+              </label>
+            </div>
+            @if (productForm.get('secondaryImage')?.value) {
+              <div class="img-preview-box">
+                <img [src]="productForm.get('secondaryImage')?.value" alt="Secondary product preview" class="preview-img" />
+                <div class="preview-actions">
+                  <span class="preview-tag">Secondary</span>
+                  <button type="button" class="btn-remove-img" (click)="clearImage('secondary')" title="Remove secondary image">
+                    Remove
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Gallery Images -->
+        <div class="form-group mt-1">
+          <div class="gallery-header-row">
+            <label class="form-label" for="prod-gallery">Gallery Images (One URL per line)</label>
+            <label class="upload-btn-label-inline">
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                (change)="handleImageUpload($event, 'gallery')"
+                class="hidden-file-input"
+                [disabled]="isUploadingGallery()"
+              />
+              @if (isUploadingGallery()) {
+                <span>Uploading...</span>
+              } @else {
+                <span>+ Upload to Gallery</span>
+              }
+            </label>
+          </div>
+          <textarea
+            id="prod-gallery"
+            formControlName="galleryText"
+            rows="3"
+            class="form-textarea"
+            placeholder="https://res.cloudinary.com/luxeaura/gallery-01.jpg&#10;https://res.cloudinary.com/luxeaura/gallery-02.jpg"
+          ></textarea>
+
+          @if (galleryUrls.length > 0) {
+            <div class="gallery-preview-strip">
+              @for (url of galleryUrls; track $index) {
+                <div class="gallery-thumb-item">
+                  <img [src]="url" alt="Gallery preview {{ $index + 1 }}" class="gallery-thumb-img" />
+                  <button
+                    type="button"
+                    class="gallery-thumb-remove"
+                    (click)="removeGalleryImage($index)"
+                    title="Remove gallery image"
+                    aria-label="Remove gallery image"
+                  >
+                    ×
+                  </button>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="form-section-card">
+        <div class="section-header">
+          <h3 class="section-title">Product Description</h3>
+          <p class="section-desc">Write a concise summary for product cards and a detailed story for the product page.</p>
+        </div>
+
+        <div class="form-group" [class.has-error]="productForm.get('description')?.invalid && productForm.get('description')?.touched">
+          <label class="form-label" for="prod-desc">
+            <span>Short Description</span>
+            <span class="req">*</span>
+          </label>
+          <textarea
+            id="prod-desc"
+            formControlName="description"
+            rows="2"
+            class="form-textarea"
+            placeholder="Brief luxury excerpt highlighting craftsmanship and silhouette..."
+          ></textarea>
+          @if (productForm.get('description')?.invalid && productForm.get('description')?.touched) {
+            <span class="field-error">Short description is required (at least 10 characters).</span>
+          }
+        </div>
+
+        <div class="form-group mt-1">
+          <label class="form-label" for="prod-long-desc">Detailed Editorial Story</label>
+          <textarea
+            id="prod-long-desc"
+            formControlName="longDescription"
+            rows="4"
+            class="form-textarea"
+            placeholder="Detailed story describing inspiration, stone provenance, and artisan techniques..."
+          ></textarea>
+        </div>
+      </section>
+
+      <div class="tab-nav-footer">
+        <button type="button" class="btn-tab-prev" (click)="setTab('basic')">
+          ← Previous: Basic Info
+        </button>
+        <button type="button" class="btn-tab-next" (click)="setTab('specs')">
+          Next: Specifications & Storefront →
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB 3: SPECIFICATIONS & STOREFRONT SETTINGS -->
+    <div [hidden]="activeTab() !== 'specs'" class="tab-panel" role="tabpanel">
+      <section class="form-section-card">
+        <div class="section-header-flex">
+          <div>
+            <h3 class="section-title">Product Specifications</h3>
+            <p class="section-desc">Record hallmarking, weights, and certification details.</p>
+          </div>
+          <button type="button" class="btn-add-spec" (click)="addSpecification()">
+            + Add Specification
+          </button>
+        </div>
+
+        <div formArrayName="specifications" class="specifications-list">
+          @for (specGroup of specificationsArray.controls; track $index) {
+            <div [formGroupName]="$index" class="spec-row">
+              <div class="spec-input-wrap">
+                <label class="spec-label">Label</label>
+                <input
+                  type="text"
+                  formControlName="label"
+                  placeholder="e.g. Gold Purity"
+                  class="form-input"
+                />
+              </div>
+              <div class="spec-input-wrap flex-2">
+                <label class="spec-label">Value</label>
+                <input
+                  type="text"
+                  formControlName="value"
+                  placeholder="e.g. 22K (916 BIS Hallmarked)"
+                  class="form-input"
+                />
+              </div>
+              <button
+                type="button"
+                class="btn-remove-spec"
+                (click)="removeSpecification($index)"
+                title="Remove specification"
+                aria-label="Remove specification"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+          }
+
+          @if (specificationsArray.length === 0) {
+            <div class="no-specs-notice">
+              No specifications added. Click "+ Add Specification" to record hallmarking or weight details.
+            </div>
+          }
+        </div>
+      </section>
+
+      <section class="form-section-card">
+        <div class="section-header">
+          <h3 class="section-title">Sizing, Care & Storefront Display</h3>
+          <p class="section-desc">Configure available sizes, care instructions, badges, and storefront layout.</p>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="prod-sizes">Available Sizes (comma separated)</label>
+            <input
+              id="prod-sizes"
+              type="text"
+              formControlName="availableSizesText"
+              placeholder="e.g. Small, Medium, Large or 12, 14, 16"
+              class="form-input"
+            />
+            <span class="field-hint">
+              Rings: e.g. 10, 12, 14, 16, 18 · Bangles: e.g. 2.2, 2.4, 2.6, 2.8 · Leave blank if one-size.
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="prod-related">Related Product SKUs (comma separated)</label>
+            <input
+              id="prod-related"
+              type="text"
+              formControlName="relatedProductIdsText"
+              placeholder="e.g. neck-01, ring-05, ear-03"
+              class="form-input"
+            />
+            <span class="field-hint">Optional SKUs to recommend alongside this piece.</span>
+          </div>
+        </div>
+
+        <div class="form-group mt-1">
+          <label class="form-label" for="prod-care">Care Instructions (one per line)</label>
+          <textarea
+            id="prod-care"
+            formControlName="careInstructionsText"
+            rows="3"
+            class="form-textarea"
+            placeholder="Store in original velvet pouch&#10;Clean with soft microfibre cloth"
+          ></textarea>
+        </div>
+
+        <div class="form-grid-3 mt-1">
+          <div class="form-group">
+            <label class="form-label" for="prod-layout">Layout Variant</label>
+            <select id="prod-layout" formControlName="layoutVariant" class="form-select">
+              @for (opt of layoutVariantOptions; track opt.value) {
+                <option [value]="opt.value">{{ opt.label }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="prod-badge">Product Badge</label>
+            <select id="prod-badge" formControlName="badge" class="form-select">
+              @for (badge of badgeOptions; track badge) {
+                <option [value]="badge">{{ badge }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="prod-editorial-tag">Editorial Badge Text (Optional)</label>
+            <input
+              id="prod-editorial-tag"
+              type="text"
+              formControlName="editorialTag"
+              placeholder="e.g. Editor's Pick, Atelier Spotlight"
+              class="form-input"
+            />
+            <span class="field-hint">Displayed on the Home Editorial card when featured.</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="tab-nav-footer">
+        <button type="button" class="btn-tab-prev" (click)="setTab('media')">
+          ← Previous: Images & Description
+        </button>
+        <span></span>
+      </div>
+    </div>
+
+    <!-- Bottom Sticky Action Bar -->
+    <div class="form-actions-sticky">
+      <a routerLink="/admin/products" class="btn-cancel-form">
+        Discard Changes
+      </a>
+
+      <button type="submit" class="btn-save-jewel" [disabled]="isSubmitting()">
+        @if (isSubmitting()) {
+          <span class="saving-spinner"></span>
+          <span>Saving Product...</span>
+        } @else {
+          <span>{{ isEditMode() ? 'Save Changes' : 'Save Product' }}</span>
+        }
+      </button>
+    </div>
+  </form>
+</div>

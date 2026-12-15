@@ -1,0 +1,279 @@
+<section id="featured-creations" class="editorial-featured" aria-label="Featured High Jewellery">
+  <div class="editorial-container">
+    
+    <!-- Section Header -->
+    <div class="featured-header">
+      <div class="header-pre-title">
+        <span class="editorial-kicker">High Jewellery Selection</span>
+        <span class="archival-stamp">LIMITED EDITIONS · 2026 ARCHIVE</span>
+      </div>
+      <div class="header-title-flex">
+        <h2 class="featured-heading">Selected Masterpieces</h2>
+        <p class="featured-sub">
+          Individual works of high jewellery, handcrafted in limited numbers. Each accompanied by GIA certification and Maison provenance documentation.
+        </p>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="editorial-spread-empty" *ngIf="jewelleryService.isEditorialLoading()" style="text-align: center; padding: 64px 24px;">
+      <p class="featured-sub">Loading curated masterpieces from the LuxeAura vault...</p>
+    </div>
+
+    <!-- Error State -->
+    <div class="editorial-spread-empty" *ngIf="!jewelleryService.isEditorialLoading() && jewelleryService.editorialError()" style="text-align: center; padding: 64px 24px;">
+      <p class="featured-sub">{{ jewelleryService.editorialError() }}</p>
+      <button type="button" class="btn-editorial-dark" style="margin-top: 16px;" (click)="jewelleryService.loadEditorialProducts()">
+        Try Again
+      </button>
+    </div>
+
+    <!-- Empty State -->
+    <div class="editorial-spread-empty" *ngIf="!jewelleryService.isEditorialLoading() && !jewelleryService.editorialError() && products().length === 0" style="text-align: center; padding: 64px 24px;">
+      <p class="featured-sub">No featured masterpieces are currently available in the vault.</p>
+    </div>
+
+    <!-- Editorial Product Arrangement (Asymmetric & Varied Sizes) -->
+    <div class="editorial-spread-layout" *ngIf="!jewelleryService.isEditorialLoading() && !jewelleryService.editorialError() && products().length > 0">
+      
+      <!-- HERO MASTERPIECE (Wide Editorial Spotlight) -->
+      <article class="spread-item item-masterpiece" *ngIf="products()[0]" (click)="openProductDetails(products()[0])">
+        <div class="masterpiece-grid">
+          
+          <div class="masterpiece-image-col">
+            <div class="masterpiece-img-box">
+              <img 
+                [src]="products()[0].image" 
+                [alt]="products()[0].title" 
+                class="masterpiece-img"
+              />
+              <span class="edition-badge edition-badge-oos" *ngIf="isOutOfStock(products()[0])">Out of Stock</span>
+              <span class="edition-badge" *ngIf="!isOutOfStock(products()[0])">{{ getEditorialTagLabel(products()[0]) }}</span>
+            </div>
+          </div>
+
+          <div class="masterpiece-narrative-col">
+            <div class="item-tag-row">
+              <span class="item-cat">{{ products()[0].category }}</span>
+              <span class="item-purity" *ngIf="products()[0].karat">{{ products()[0].karat }}</span>
+              <code class="editorial-sku-id">{{ products()[0].id }}</code>
+              <span class="editorial-stock-pill" [class.oos]="isOutOfStock(products()[0])">
+                {{ getStockStatusLabel(products()[0]) }}
+              </span>
+            </div>
+
+            <h3 class="masterpiece-title">{{ products()[0].title }}</h3>
+            
+            <p class="masterpiece-desc">
+              {{ products()[0].description }}
+            </p>
+
+            <div class="masterpiece-specs-list">
+              <div class="spec-row">
+                <span class="spec-key">Gemstone Provenance</span>
+                <span class="spec-val">{{ products()[0].gemstone || 'Natural Gemstone' }}</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-key">Metal Setting</span>
+                <span class="spec-val">{{ products()[0].material || 'Hallmarked Gold' }}</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-key">Availability Status</span>
+                <span class="spec-val" [class.spec-oos]="isOutOfStock(products()[0])">{{ getStockStatusLabel(products()[0]) }}</span>
+              </div>
+            </div>
+
+            <div class="masterpiece-footer-row">
+              <div class="price-container">
+                <span class="price-label">Acquisition Value</span>
+                <span class="price-amount">{{ formatProductPrice(products()[0]) }} <small class="currency-tax">INR (Incl. Taxes)</small></span>
+              </div>
+
+              <div class="action-btn-group">
+                <button 
+                  type="button" 
+                  class="btn-curate" 
+                  (click)="toggleCurate(products()[0], $event)"
+                  [class.curated]="isCurated(products()[0])">
+                  {{ isCurated(products()[0]) ? '✓ In Curated Selection' : '+ Curate Piece' }}
+                </button>
+                <button type="button" class="btn-inspect" (click)="navigateToProduct(products()[0], $event)">
+                  Examine Jewel →
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </article>
+
+      <!-- STAGGERED PAIR (Varied Aspect Ratios) -->
+      <div class="spread-staggered-row" *ngIf="products().length > 1">
+        
+        <!-- Left: Tall Editorial Portrait -->
+        <article class="spread-item item-tall" *ngIf="products()[1]" (click)="openProductDetails(products()[1])">
+          <div class="item-tall-img-box">
+            <img [src]="products()[1].image" [alt]="products()[1].title" class="product-img" />
+            <span class="edition-badge edition-badge-oos" *ngIf="isOutOfStock(products()[1])">Out of Stock</span>
+            <span class="edition-badge" *ngIf="!isOutOfStock(products()[1]) && products()[1].editorialTag">{{ products()[1].editorialTag }}</span>
+            <button 
+              type="button" 
+              class="quick-curate-icon" 
+              (click)="toggleCurate(products()[1], $event)"
+              [title]="isCurated(products()[1]) ? 'Curated' : 'Add to curation'">
+              {{ isCurated(products()[1]) ? '★' : '☆' }}
+            </button>
+          </div>
+
+          <div class="item-tall-info">
+            <div class="meta-line">
+              <span class="item-category">{{ products()[1].category }} · <code class="editorial-sku-id">{{ products()[1].id }}</code></span>
+              <span class="editorial-stock-pill" [class.oos]="isOutOfStock(products()[1])">{{ getStockStatusLabel(products()[1]) }}</span>
+            </div>
+            <h4 class="product-title">{{ products()[1].title }}</h4>
+            <p class="product-sub-desc">{{ products()[1].description }}</p>
+            <div class="product-price-line">
+              <span class="inr-price">{{ formatProductPrice(products()[1]) }} INR</span>
+              <span class="inquire-text" (click)="navigateToProduct(products()[1], $event)">Examine Jewel →</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Right: Offset Compact Negative Space -->
+        <article class="spread-item item-compact-offset" *ngIf="products()[2]" (click)="openProductDetails(products()[2])">
+          <div class="item-compact-inner">
+            
+            <div class="compact-header-meta">
+              <code class="editorial-sku-id">{{ products()[2].id }}</code>
+              <span class="editorial-stock-pill" [class.oos]="isOutOfStock(products()[2])">{{ getStockStatusLabel(products()[2]) }}</span>
+            </div>
+
+            <div class="item-compact-img-box">
+              <img [src]="products()[2].image" [alt]="products()[2].title" class="product-img" />
+              <span class="edition-badge edition-badge-oos" *ngIf="isOutOfStock(products()[2])">Out of Stock</span>
+              <span class="edition-badge" *ngIf="!isOutOfStock(products()[2]) && products()[2].editorialTag">{{ products()[2].editorialTag }}</span>
+              <button 
+                type="button" 
+                class="quick-curate-icon" 
+                (click)="toggleCurate(products()[2], $event)"
+                [title]="isCurated(products()[2]) ? 'Curated' : 'Add to curation'">
+                {{ isCurated(products()[2]) ? '★' : '☆' }}
+              </button>
+            </div>
+
+            <div class="item-compact-info">
+              <h4 class="product-title">{{ products()[2].title }}</h4>
+              <p class="product-sub-desc">{{ products()[2].description }}</p>
+              <div class="product-price-line">
+                <span class="inr-price">{{ formatProductPrice(products()[2]) }} INR</span>
+                <span class="inquire-text" (click)="navigateToProduct(products()[2], $event)">Examine Jewel →</span>
+              </div>
+            </div>
+
+          </div>
+        </article>
+
+      </div>
+
+      <!-- LOWER ASYMMETRIC PAIR (Varied Proportions) -->
+      <div class="spread-dual-row" *ngIf="products().length > 3">
+        
+        <!-- Left Item -->
+        <article class="spread-item item-medium-card" *ngIf="products()[3]" (click)="openProductDetails(products()[3])">
+          <div class="medium-card-grid">
+            <div class="medium-img-box">
+              <img [src]="products()[3].image" [alt]="products()[3].title" class="product-img" />
+              <span class="edition-badge edition-badge-oos" *ngIf="isOutOfStock(products()[3])">Out of Stock</span>
+              <span class="edition-badge" *ngIf="!isOutOfStock(products()[3]) && products()[3].editorialTag">{{ products()[3].editorialTag }}</span>
+            </div>
+            <div class="medium-info-box">
+              <div class="meta-line">
+                <span class="item-category">{{ products()[3].category }} · <code class="editorial-sku-id">{{ products()[3].id }}</code></span>
+                <span class="editorial-stock-pill" [class.oos]="isOutOfStock(products()[3])">{{ getStockStatusLabel(products()[3]) }}</span>
+              </div>
+              <h4 class="product-title">{{ products()[3].title }}</h4>
+              <p class="product-sub-desc">{{ products()[3].description }}</p>
+              <div class="product-price-line">
+                <span class="inr-price">{{ formatProductPrice(products()[3]) }} INR</span>
+                <button 
+                  type="button" 
+                  class="btn-curate-inline" 
+                  (click)="toggleCurate(products()[3], $event)">
+                  {{ isCurated(products()[3]) ? 'Curated ✓' : '+ Curate' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Right Item -->
+        <article class="spread-item item-medium-card" *ngIf="products()[4]" (click)="openProductDetails(products()[4])">
+          <div class="medium-card-grid">
+            <div class="medium-img-box">
+              <img [src]="products()[4].image" [alt]="products()[4].title" class="product-img" />
+              <span class="edition-badge edition-badge-oos" *ngIf="isOutOfStock(products()[4])">Out of Stock</span>
+              <span class="edition-badge" *ngIf="!isOutOfStock(products()[4]) && products()[4].editorialTag">{{ products()[4].editorialTag }}</span>
+            </div>
+            <div class="medium-info-box">
+              <div class="meta-line">
+                <span class="item-category">{{ products()[4].category }} · <code class="editorial-sku-id">{{ products()[4].id }}</code></span>
+                <span class="editorial-stock-pill" [class.oos]="isOutOfStock(products()[4])">{{ getStockStatusLabel(products()[4]) }}</span>
+              </div>
+              <h4 class="product-title">{{ products()[4].title }}</h4>
+              <p class="product-sub-desc">{{ products()[4].description }}</p>
+              <div class="product-price-line">
+                <span class="inr-price">{{ formatProductPrice(products()[4]) }} INR</span>
+                <button 
+                  type="button" 
+                  class="btn-curate-inline" 
+                  (click)="toggleCurate(products()[4], $event)">
+                  {{ isCurated(products()[4]) ? 'Curated ✓' : '+ Curate' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- ADDITIONAL ADMIN-FEATURED EDITORIAL ITEMS (6+) -->
+      <div class="spread-extra-grid" *ngIf="products().length > 5">
+        <article
+          class="spread-item item-extra-card"
+          *ngFor="let prod of products().slice(5)"
+          (click)="openProductDetails(prod)"
+        >
+          <div class="extra-img-box">
+            <img [src]="prod.image" [alt]="prod.title" class="product-img" />
+            <span class="edition-badge edition-badge-oos" *ngIf="isOutOfStock(prod)">Out of Stock</span>
+            <span class="edition-badge" *ngIf="!isOutOfStock(prod)">{{ prod.editorialTag || 'EDITORIAL' }}</span>
+          </div>
+          <div class="extra-info-box">
+            <div class="meta-line">
+              <span class="item-category">{{ prod.category }} · <code class="editorial-sku-id">{{ prod.id }}</code></span>
+              <span class="editorial-stock-pill" [class.oos]="isOutOfStock(prod)">{{ getStockStatusLabel(prod) }}</span>
+            </div>
+            <h4 class="product-title extra-title">{{ prod.title }}</h4>
+            <div class="product-price-line">
+              <span class="inr-price">{{ formatProductPrice(prod) }} INR</span>
+              <span class="inquire-text" (click)="navigateToProduct(prod, $event)">Examine Jewel →</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+    </div>
+
+    <!-- Editorial Curation Footer Callout -->
+    <div class="creations-curation-strip">
+      <div class="strip-text">
+        <span class="strip-icon">✦</span>
+        <span>Looking for a bespoke creation or bespoke bridal commission? Consult our Master Gemologist.</span>
+      </div>
+      <button type="button" class="btn-editorial-dark" (click)="openAppointment()">
+        Reserve Bespoke Salon
+      </button>
+    </div>
+
+  </div>
+</section>

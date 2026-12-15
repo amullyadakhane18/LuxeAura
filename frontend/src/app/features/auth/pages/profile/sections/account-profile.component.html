@@ -1,0 +1,153 @@
+<div class="sec-head">
+  <div>
+    <span class="sec-kicker">Clientele Dossier</span>
+    <h2 class="sec-title">Personal Information</h2>
+    <p class="sec-subtitle">
+      Your verified LuxeAura identity, contact details, and private salon profile.
+    </p>
+  </div>
+  <div class="sec-actions">
+    <button
+      *ngIf="!isEditing()"
+      type="button"
+      class="la-btn la-btn-outline"
+      (click)="enterEditMode()"
+    >
+      Edit Profile
+    </button>
+  </div>
+</div>
+
+<!-- Identity Header Card -->
+<div class="profile-dossier-card" *ngIf="profile as user">
+  <div class="dossier-avatar" aria-hidden="true">{{ initials }}</div>
+  <div>
+    <h3 class="dossier-name">{{ user.name }}</h3>
+    <p class="dossier-email">{{ user.email }}</p>
+    <div class="dossier-badges">
+      <span class="status-pill" [class.verified]="user.isEmailVerified" [class.pending]="!user.isEmailVerified">
+        {{ user.isEmailVerified ? 'Email Verified' : 'Email Unverified' }}
+      </span>
+      <span class="status-pill">Member since {{ memberSince }}</span>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="feedback() as fb" class="inline-feedback" [ngClass]="fb.type" role="status">
+  <span>{{ fb.message }}</span>
+</div>
+
+<!-- Read-Only Summary View -->
+<div class="atelier-panel" *ngIf="!isEditing() && profile as user">
+  <div class="panel-head">
+    <h3 class="panel-title">Account Summary</h3>
+    <button type="button" class="panel-link" (click)="enterEditMode()">Modify Details</button>
+  </div>
+
+  <div class="summary-grid">
+    <div class="summary-item">
+      <div class="summary-label">Full Name</div>
+      <div class="summary-value">{{ user.name }}</div>
+    </div>
+
+    <div class="summary-item">
+      <div class="summary-label">Email Address</div>
+      <div class="summary-value">{{ user.email }}</div>
+    </div>
+
+    <div class="summary-item">
+      <div class="summary-label">Mobile Number</div>
+      <div class="summary-value">{{ user.mobile || '—' }}</div>
+    </div>
+
+    <div class="summary-item">
+      <div class="summary-label">Email Verification</div>
+      <div class="summary-value">
+        {{ user.isEmailVerified ? 'Verified via LuxeAura OTP' : 'Pending Verification' }}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Profile Mode -->
+<form
+  *ngIf="isEditing()"
+  class="atelier-panel"
+  [formGroup]="profileForm"
+  (ngSubmit)="submitUpdate()"
+  novalidate
+>
+  <div class="panel-head">
+    <h3 class="panel-title">Edit Personal Details</h3>
+  </div>
+
+  <div class="form-grid-2">
+    <div class="field-group">
+      <label class="field-label" for="prof-name">Full Name</label>
+      <input
+        id="prof-name"
+        type="text"
+        class="field-input"
+        [class.is-invalid]="hasError('name')"
+        formControlName="name"
+        autocomplete="name"
+        required
+      />
+      <span class="field-error" *ngIf="hasError('name')">
+        Please enter your full name (2–80 characters).
+      </span>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="prof-email">Email Address (Verified Identity)</label>
+      <input
+        id="prof-email"
+        type="email"
+        class="field-input"
+        [value]="profile?.email || ''"
+        readonly
+        aria-readonly="true"
+      />
+      <span class="field-hint">Email address is locked to your verified LuxeAura account.</span>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="prof-mobile">Mobile Number</label>
+      <input
+        id="prof-mobile"
+        type="tel"
+        class="field-input"
+        [class.is-invalid]="hasError('mobile')"
+        formControlName="mobile"
+        autocomplete="tel"
+        inputmode="numeric"
+        required
+      />
+      <span class="field-error" *ngIf="hasError('mobile')">
+        Enter a valid 10-digit Indian mobile number.
+      </span>
+    </div>
+  </div>
+
+  <!-- Unsaved Changes Confirmation Bar -->
+  <div class="unsaved-bar" *ngIf="showUnsavedWarning()" role="alert">
+    <span>You have unsaved changes. Discard them and exit edit mode?</span>
+    <div class="unsaved-bar-actions">
+      <button type="button" class="la-btn la-btn-outline la-btn-sm" (click)="keepEditing()">
+        Keep Editing
+      </button>
+      <button type="button" class="la-btn la-btn-danger-outline la-btn-sm" (click)="discardAndExitEdit()">
+        Discard Changes
+      </button>
+    </div>
+  </div>
+
+  <div class="form-actions-row">
+    <button type="button" class="la-btn la-btn-outline" (click)="attemptCancelEdit()" [disabled]="isSaving()">
+      Cancel Changes
+    </button>
+    <button type="submit" class="la-btn la-btn-primary" [disabled]="isSaving()">
+      {{ isSaving() ? 'Checking...' : 'Save Changes' }}
+    </button>
+  </div>
+</form>

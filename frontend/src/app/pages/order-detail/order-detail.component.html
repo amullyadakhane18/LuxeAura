@@ -1,0 +1,640 @@
+<div class="order-detail-wrapper">
+  <div class="editorial-container">
+    <!-- Preface Strip -->
+    <div class="detail-preface-row">
+      <nav class="editorial-breadcrumbs" aria-label="Breadcrumb">
+        <a [routerLink]="['/']" class="crumb-link">Home</a>
+        <span class="crumb-separator" aria-hidden="true">/</span>
+        <a [routerLink]="['/orders']" class="crumb-link">My Orders</a>
+        <span class="crumb-separator" aria-hidden="true">/</span>
+        <span class="crumb-current">Order Dossier</span>
+      </nav>
+      <div class="preface-divider-line" aria-hidden="true"></div>
+      <a [routerLink]="['/orders']" class="back-link">← All My Orders</a>
+    </div>
+
+    @if (isLoading()) {
+      <div class="detail-skeleton-card">
+        <div class="skeleton-line w-35"></div>
+        <div class="skeleton-line title"></div>
+        <div class="skeleton-line w-60"></div>
+      </div>
+    } @else if (errorMessage()) {
+      <div class="detail-error-card" role="alert">
+        <h2>Unable to Load Order</h2>
+        <p>{{ errorMessage() }}</p>
+        <div class="error-actions">
+          <button type="button" class="btn-editorial-dark" (click)="retryLoad()">Retry</button>
+          <a [routerLink]="['/orders']" class="btn-editorial-outline">Back to My Orders</a>
+        </div>
+      </div>
+    } @else if (order(); as ord) {
+      <!-- Header -->
+      <header class="detail-header-card">
+        <div class="header-left">
+          <span class="editorial-kicker">Acquisition Dossier</span>
+          <h1 class="detail-title">Order #{{ ord.orderNumber }}</h1>
+          <p class="detail-date">
+            Placed on {{ ord.createdAt | date: 'fullDate' }} at {{ ord.createdAt | date: 'shortTime' }}
+          </p>
+        </div>
+
+        <div class="header-right">
+          <app-order-status-badge [order]="ord"></app-order-status-badge>
+          @if (canRetryPayment()) {
+            <button
+              type="button"
+              class="btn-retry-payment"
+              [disabled]="isRetryingPayment() || isCancelling()"
+              (click)="retryPayment()"
+            >
+              @if (isRetryingPayment()) {
+                <span>Opening Razorpay...</span>
+              } @else {
+                <span>Retry Payment · {{ ord.totalAmount | inrCurrency }}</span>
+              }
+            </button>
+          }
+          @if (canCancel()) {
+            <button
+              type="button"
+              class="btn-cancel-order"
+              [disabled]="isCancelling() || isRetryingPayment()"
+              (click)="openCancelDialog()"
+            >
+              @if (isCancelling()) {
+                <span>Cancelling...</span>
+              } @else {
+                <span>Cancel Order</span>
+              }
+            </button>
+          }
+          @if (canRequestReturn()) {
+            <button
+              type="button"
+              class="btn-request-return"
+              [disabled]="isSubmittingReturn()"
+              (click)="openReturnDialog()"
+            >
+              @if (isSubmittingReturn()) {
+                <span>Submitting Return...</span>
+              } @else {
+                <span>Request Return</span>
+              }
+            </button>
+          }
+        </div>
+      </header>
+
+      <!-- Action Feedback Banners -->
+      @if (actionSuccess()) {
+        <div class="feedback-banner success" role="status">
+          {{ actionSuccess() }}
+        </div>
+      }
+      @if (actionError()) {
+        <div class="feedback-banner error" role="alert">
+          {{ actionError() }}
+        </div>
+      }
+
+      @if (ord.latePaymentReview?.flagged) {
+        <div class="feedback-banner error" role="status">
+          Your online payment was received after this order was cancelled.
+          An automatic refund review has been opened ({{ formatStatusLabel(ord.refundStatus || 'Pending') }}).
+        </div>
+      }
+
+      <!-- Order Progress Timeline -->
+      <section class="detail-card timeline-card" aria-label="Order Progress Timeline">
+        <div class="timeline-head-row">
+          <h2 class="section-heading no-margin">Order Progress Timeline</h2>
+          <div class="timeline-head-meta">
+            @if (ord.tracking?.estimatedDelivery && ord.orderStatus !== 'Cancelled') {
+              <span class="eta-chip">
+                Est. Delivery: {{ ord.tracking.estimatedDelivery | date: 'mediumDate' }}
+              </span>
+            }
+            @if (isLivePollingActive()) {
+              <span class="live-poll-badge" title="Updates automatically every 10 seconds">
+                <span class="live-dot" aria-hidden="true"></span>
+                Live Updates
+              </span>
+            }
+          </div>
+        </div>
+
+        @if (currentTrackingStatus() === 'pending') {
+          <p class="pending-confirm-note">
+            Your order has been received and is awaiting confirmation.
+          </p>
+        }
+
+        <ol class="tracking-stepper" role="list">
+          @for (stage of progressMilestones(); track stage.key) {
+            <li
+              class="tracking-stage"
+              [class.completed]="stage.state === 'completed'"
+              [class.active]="stage.state === 'active'"
+              [class.upcoming]="stage.state === 'upcoming'"
+              [class.cancelled]="stage.state === 'cancelled'"
+              [class.refund-active]="stage.state === 'refund-active'"
+              [class.refund-completed]="stage.state === 'refund-completed'"
+            >
+              <div class="stage-marker" aria-hidden="true">
+                @if (stage.state === 'completed' || stage.state === 'refund-completed') {
+                  <span class="stage-check">✓</span>
+                } @else if (stage.state === 'cancelled') {
+                  <span class="stage-check">✕</span>
+                } @else {
+                  <span class="stage-circle"></span>
+                }
+              </div>
+              <div class="stage-body">
+                <div class="stage-title">{{ stage.label }}</div>
+                @if (stage.timestamp) {
+                  <div class="stage-time">{{ stage.timestamp | date: 'medium' }}</div>
+                } @else if (stage.state === 'upcoming') {
+                  <div class="stage-pending-text">Pending</div>
+                }
+                @if (stage.location) {
+                  <div class="stage-location">{{ stage.location }}</div>
+                }
+                @if (stage.note) {
+                  <div class="stage-note">{{ stage.note }}</div>
+                }
+                @if (stage.refundAmount) {
+                  <div class="stage-refund-meta">
+                    <span>Refund Amount: {{ stage.refundAmount | inrCurrency }}</span>
+                  </div>
+                }
+                @if (stage.courierName || stage.trackingId || stage.trackingUrl) {
+                  <div class="stage-tracking-box">
+                    @if (stage.courierName) {
+                      <div class="stage-tracking-courier">{{ stage.courierName }}</div>
+                    }
+                    @if (stage.trackingId) {
+                      <div class="stage-tracking-id-row">
+                        <code id="timeline-tracking-id" class="mono">{{ stage.trackingId }}</code>
+                        <span class="copy-control">
+                          <button
+                            type="button"
+                            class="btn-copy-id"
+                            [attr.data-copied]="copyFeedback() === 'copied' ? '' : null"
+                            [attr.data-failed]="copyFeedback() === 'failed' ? '' : null"
+                            aria-label="Copy tracking ID"
+                            (click)="copyTrackingId()"
+                          >
+                            {{ copyFeedback() === 'copied' ? 'Copied' : 'Copy' }}
+                          </button>
+                          <span class="copy-tip" [class.visible]="!!copyStatusMessage()" role="status">
+                            {{ copyStatusMessage() }}
+                          </span>
+                        </span>
+                      </div>
+                    }
+                    @if (stage.trackingUrl) {
+                      <a
+                        [href]="stage.trackingUrl"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="stage-tracking-link"
+                      >
+                        Track Package ↗
+                      </a>
+                    }
+                  </div>
+                }
+              </div>
+            </li>
+          }
+        </ol>
+
+        @if (isReturnWindowExpired()) {
+          <p class="muted-note return-window-note">
+            The 7-day post-delivery return window for this order has closed.
+          </p>
+        }
+      </section>
+
+      <!-- Main Grid -->
+      <div class="detail-grid">
+        <!-- Left Stack: Products, Refunds, Chronological History -->
+        <div class="detail-main-stack">
+          <section class="detail-card" aria-label="Ordered Products">
+            <h2 class="section-heading">Creations in This Order</h2>
+            <div class="items-list">
+              @for (item of ord.items; track item.productId + (item.selectedSize || '')) {
+                <article class="item-row">
+                  <a [routerLink]="['/product', item.productId]" class="item-thumb-link">
+                    <img [src]="item.productImage" [alt]="item.productName" class="item-thumb" />
+                  </a>
+                  <div class="item-info">
+                    <a [routerLink]="['/product', item.productId]" class="item-name">
+                      {{ item.productName }}
+                    </a>
+                    <div class="item-meta">
+                      @if (item.selectedSize) {
+                        <span><strong>Size: {{ item.selectedSize }}</strong></span>
+                        <span>·</span>
+                      }
+                      <span>Quantity: {{ item.quantity }}</span>
+                      <span>·</span>
+                      <span>Unit Price: {{ item.unitPrice | inrCurrency }}</span>
+                    </div>
+                  </div>
+                  <div class="item-subtotal">
+                    {{ item.subtotal | inrCurrency }}
+                  </div>
+                </article>
+              }
+            </div>
+
+            <div class="valuation-breakdown">
+              <div class="val-row">
+                <span>Subtotal</span>
+                <span>{{ ord.subtotal | inrCurrency }}</span>
+              </div>
+              @if (ord.discount) {
+                <div class="val-row">
+                  <span>Discount</span>
+                  <span>-{{ ord.discount | inrCurrency }}</span>
+                </div>
+              }
+              <div class="val-row">
+                <span>Shipping Charge</span>
+                <span>{{ ord.shippingCharge === 0 ? 'Complimentary' : (ord.shippingCharge | inrCurrency) }}</span>
+              </div>
+              <div class="val-row total">
+                <span>Total Amount</span>
+                <span>{{ ord.totalAmount | inrCurrency }}</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Return Request Status & History -->
+          @if (ord.returnRequest && ord.returnRequest.status !== 'None') {
+            <section class="detail-card" aria-label="Return Request Status">
+              <div class="refund-head-row">
+                <h2 class="section-heading no-margin">Return Request & Status</h2>
+                <app-order-status-badge [status]="ord.returnRequest.status"></app-order-status-badge>
+              </div>
+              <div class="cust-refund-card">
+                <div class="cust-refund-meta">
+                  @if (ord.returnRequest.reason) {
+                    <div><strong>Reason:</strong> {{ ord.returnRequest.reason }}</div>
+                  }
+                  @if (ord.returnRequest.notes) {
+                    <div><strong>Your Notes:</strong> {{ ord.returnRequest.notes }}</div>
+                  }
+                  @if (ord.returnRequest.adminNotes) {
+                    <div><strong>Atelier Review Note:</strong> {{ ord.returnRequest.adminNotes }}</div>
+                  }
+                  @if (ord.returnRequest.restocked) {
+                    <div><strong>Inspection:</strong> Returned pieces inspected and restocked</div>
+                  }
+                  <div class="refund-dates">
+                    @if (ord.returnRequest.requestedAt) {
+                      Requested: {{ ord.returnRequest.requestedAt | date: 'medium' }}
+                    }
+                    @if (ord.returnRequest.reviewedAt) {
+                      · Reviewed: {{ ord.returnRequest.reviewedAt | date: 'medium' }}
+                    }
+                    @if (ord.returnRequest.receivedAt) {
+                      · Received: {{ ord.returnRequest.receivedAt | date: 'medium' }}
+                    }
+                    @if (ord.returnRequest.completedAt) {
+                      · Completed: {{ ord.returnRequest.completedAt | date: 'medium' }}
+                    }
+                  </div>
+                </div>
+              </div>
+              @if (ord.returnRequest.history && ord.returnRequest.history.length > 0) {
+                <ol class="cust-timeline-list return-history-list">
+                  @for (rh of ord.returnRequest.history; track $index) {
+                    <li class="cust-timeline-item">
+                      <span class="cust-timeline-dot" aria-hidden="true"></span>
+                      <div class="cust-timeline-content">
+                        <div class="cust-timeline-summary">{{ formatStatusLabel('Return ' + rh.newStatus) }}</div>
+                        @if (rh.reason || rh.notes) {
+                          <div class="cust-timeline-reason">{{ formatTimelineText(rh.reason || rh.notes, 'pending') }}</div>
+                        }
+                        <div class="cust-timeline-meta">
+                          {{ rh.timestamp | date: 'medium' }}
+                        </div>
+                      </div>
+                    </li>
+                  }
+                </ol>
+              }
+            </section>
+          }
+
+          <!-- Refund Status & History -->
+          @if ((ord.refundStatus && ord.refundStatus !== 'Not Required') || (ord.refunds && ord.refunds.length > 0)) {
+            <section class="detail-card" aria-label="Refund Status and History">
+              <div class="refund-head-row">
+                <h2 class="section-heading no-margin">Refund Status & History</h2>
+                <app-order-status-badge [status]="ord.refundStatus || 'Pending'"></app-order-status-badge>
+              </div>
+              @if (ord.refunds && ord.refunds.length > 0) {
+                <div class="refund-cards-stack">
+                  @for (ref of ord.refunds; track $index) {
+                    <div class="cust-refund-card">
+                      <div class="cust-refund-top">
+                        <strong>{{ ref.amount | inrCurrency }}</strong>
+                        <span class="refund-state-tag">{{ formatStatusLabel(ref.status) }}</span>
+                      </div>
+                      <div class="cust-refund-meta">
+                        <div>Method: {{ ref.method }}</div>
+                        @if (ref.reason) {
+                          <div>Details: {{ formatTimelineText(ref.reason, ref.status === 'Refunded' ? 'refunded' : 'refund_initiated') }}</div>
+                        }
+                        @if (ref.failureReason) {
+                          <div class="refund-fail-note">Update Note: {{ formatTimelineText(ref.failureReason, 'cancelled') }}</div>
+                        }
+                        <div class="refund-dates">
+                          Initiated: {{ ref.createdAt | date: 'medium' }}
+                          @if (ref.processedAt) {
+                            · Credited: {{ ref.processedAt | date: 'medium' }}
+                          }
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+            </section>
+          }
+
+          <!-- Chronological Activity Timeline -->
+          @if (timelineEvents().length > 0) {
+            <section class="detail-card" aria-label="Order Activity History">
+              <h2 class="section-heading">Order Activity Timeline</h2>
+              <ol class="cust-timeline-list">
+                @for (ev of timelineEvents(); track $index) {
+                  <li class="cust-timeline-item">
+                    <span class="cust-timeline-dot" aria-hidden="true"></span>
+                    <div class="cust-timeline-content">
+                      <div class="cust-timeline-summary">{{ formatTimelineText(ev.summary) }}</div>
+                      @if (ev.reason) {
+                        <div class="cust-timeline-reason">{{ formatTimelineText(ev.reason) }}</div>
+                      }
+                      <div class="cust-timeline-meta">
+                        {{ ev.timestamp | date: 'medium' }}
+                      </div>
+                    </div>
+                  </li>
+                }
+              </ol>
+            </section>
+          }
+        </div>
+
+        <!-- Right: Address, Payment, Tracking -->
+        <div class="detail-side-stack">
+          <!-- Tracking -->
+          <section class="detail-card" aria-label="Shipment Tracking">
+            <h2 class="section-heading">Shipment & Tracking</h2>
+            @if (hasTracking()) {
+              <dl class="info-list">
+                @if (hasRealCourier() && ord.tracking.courierName) {
+                  <div class="info-row">
+                    <dt>Courier Partner</dt>
+                    <dd>{{ ord.tracking.courierName }}</dd>
+                  </div>
+                }
+                @if (hasRealCourier() && effectiveTrackingId(); as trackId) {
+                  <div class="info-row">
+                    <dt>Tracking ID</dt>
+                    <dd class="tracking-id-cell">
+                      <code id="order-tracking-id" class="mono">{{ trackId }}</code>
+                      <span class="copy-control">
+                        <button
+                          type="button"
+                          class="btn-copy-id"
+                          [attr.data-copied]="copyFeedback() === 'copied' ? '' : null"
+                          [attr.data-failed]="copyFeedback() === 'failed' ? '' : null"
+                          aria-label="Copy tracking ID"
+                          (click)="copyTrackingId()"
+                        >
+                          {{ copyFeedback() === 'copied' ? 'Copied' : 'Copy' }}
+                        </button>
+                        <span class="copy-tip" [class.visible]="!!copyStatusMessage()" role="status">
+                          {{ copyStatusMessage() }}
+                        </span>
+                      </span>
+                    </dd>
+                  </div>
+                }
+                @if (ord.tracking.estimatedDelivery) {
+                  <div class="info-row">
+                    <dt>Estimated Delivery</dt>
+                    <dd>{{ ord.tracking.estimatedDelivery | date: 'mediumDate' }}</dd>
+                  </div>
+                }
+                @if (ord.tracking.dispatchedAt) {
+                  <div class="info-row">
+                    <dt>Dispatched On</dt>
+                    <dd>{{ ord.tracking.dispatchedAt | date: 'mediumDate' }}</dd>
+                  </div>
+                }
+                @if (ord.tracking.shippingNotes) {
+                  <div class="info-row">
+                    <dt>Courier Note</dt>
+                    <dd>{{ ord.tracking.shippingNotes }}</dd>
+                  </div>
+                }
+              </dl>
+              @if (safeTrackingUrl(); as trackUrl) {
+                <a
+                  [href]="trackUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-track-external"
+                >
+                  Track Shipment Externally ↗
+                </a>
+              }
+            } @else if (isCancelledOrRefunded()) {
+              <p class="muted-note">
+                This order was cancelled; shipment tracking is no longer active.
+              </p>
+            } @else {
+              <p class="muted-note">
+                Tracking details will appear here once your creation is dispatched from our atelier.
+              </p>
+            }
+          </section>
+
+          <!-- Shipping Address -->
+          <section class="detail-card" aria-label="Shipping Address">
+            <h2 class="section-heading">Delivery Address</h2>
+            <div class="address-lines">
+              <strong>{{ ord.shippingAddress.recipientName }}</strong>
+              <span>{{ ord.shippingAddress.address }}</span>
+              <span>
+                {{ ord.shippingAddress.city }}, {{ ord.shippingAddress.state }} – {{ ord.shippingAddress.pincode }}
+              </span>
+              <span>{{ ord.shippingAddress.country }}</span>
+              <span class="phone-line">Mobile: {{ ord.shippingAddress.mobile }}</span>
+            </div>
+          </section>
+
+          <!-- Payment Info -->
+          <section class="detail-card" aria-label="Payment Information">
+            <h2 class="section-heading">Payment Information</h2>
+            <dl class="info-list">
+              <div class="info-row">
+                <dt>Payment Method</dt>
+                <dd>{{ ord.paymentMethod }}</dd>
+              </div>
+              <div class="info-row">
+                <dt>Payment Status</dt>
+                <dd>{{ ord.paymentStatus }}</dd>
+              </div>
+              @if (ord.paymentMethod === 'Online' && ord.payment?.mode && ord.payment?.mode !== 'mock') {
+                <div class="info-row">
+                  <dt>Payment Mode</dt>
+                  <dd>{{ ord.payment?.mode }}</dd>
+                </div>
+              }
+              @if (ord.paymentMethod === 'Online' && ord.payment?.paidAt) {
+                <div class="info-row">
+                  <dt>Paid At</dt>
+                  <dd>{{ ord.payment?.paidAt | date: 'medium' }}</dd>
+                </div>
+              }
+              @if (ord.paymentMethod === 'COD' && ord.codCollection?.collected) {
+                <div class="info-row">
+                  <dt>COD Collected</dt>
+                  <dd>{{ (ord.codCollection?.collectedAmount || ord.totalAmount) | inrCurrency }}</dd>
+                </div>
+                <div class="info-row">
+                  <dt>Collected On</dt>
+                  <dd>{{ ord.codCollection?.collectedAt | date: 'mediumDate' }}</dd>
+                </div>
+              }
+            </dl>
+            @if (ord.paymentMethod === 'Online' && ord.paymentStatus !== 'Paid' && ord.paymentStatus !== 'Refunded') {
+              <p class="payment-pending-note">
+                Payment verification is still pending; your account has not been charged online.
+              </p>
+              @if (canRetryPayment()) {
+                <button
+                  type="button"
+                  class="btn-retry-payment full-width"
+                  [disabled]="isRetryingPayment() || isCancelling()"
+                  (click)="retryPayment()"
+                >
+                  @if (isRetryingPayment()) {
+                    <span>Opening Razorpay...</span>
+                  } @else {
+                    <span>Retry Payment · {{ ord.totalAmount | inrCurrency }}</span>
+                  }
+                </button>
+              }
+            }
+          </section>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Cancel Order Confirmation Dialog -->
+<dialog #cancelDialog class="la-dialog" aria-labelledby="cancel-dialog-title">
+  <div class="la-dialog-box">
+    <span class="editorial-kicker">Confirm Cancellation</span>
+    <h1 id="cancel-dialog-title" class="la-dialog-title">Cancel Order #{{ order()?.orderNumber }}?</h1>
+    @if (isOrderPaidForRefundNotice(); as isPaid) {
+      <div class="dialog-refund-notice" role="status">
+        Your payment of <strong>{{ (order()?.totalAmount || 0) | inrCurrency }}</strong> will be automatically refunded upon cancellation.
+      </div>
+    } @else {
+      <p class="la-dialog-message">
+        Please select or share a reason for cancelling this order.
+      </p>
+    }
+    @if (cancelDialogError()) {
+      <div class="feedback-banner error" role="alert">{{ cancelDialogError() }}</div>
+    }
+    <div class="dialog-field">
+      <label for="cust-cancel-reason-preset" class="dialog-field-label">Select Reason</label>
+      <select
+        id="cust-cancel-reason-preset"
+        class="dialog-select"
+        [ngModel]="cancelReasonPreset()"
+        (ngModelChange)="onCancelPresetChange($event)"
+      >
+        <option value="">Choose a reason...</option>
+        @for (opt of cancelPresetOptions; track opt) {
+          <option [value]="opt">{{ opt }}</option>
+        }
+      </select>
+    </div>
+    <div class="dialog-field">
+      <label for="cust-cancel-reason" class="dialog-field-label">Cancellation Details *</label>
+      <textarea
+        id="cust-cancel-reason"
+        rows="3"
+        [ngModel]="cancelReason()"
+        (ngModelChange)="cancelReason.set($event)"
+        placeholder="e.g., Need to change ring size / delivery timing"
+        class="dialog-textarea"
+      ></textarea>
+    </div>
+    <div class="la-dialog-actions">
+      <button type="button" class="dialog-btn dialog-btn-cancel" autofocus (click)="closeCancelDialog()">
+        Keep Order
+      </button>
+      <button type="button" class="dialog-btn dialog-btn-danger" (click)="confirmCancelOrder()">
+        Yes, Cancel Order
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Request Return Dialog -->
+<dialog #returnDialog class="la-dialog" aria-labelledby="return-dialog-title">
+  <div class="la-dialog-box">
+    <span class="editorial-kicker">Post-Delivery Concierge</span>
+    <h2 id="return-dialog-title" class="la-dialog-title">Request Return · #{{ order()?.orderNumber }}</h2>
+    <p class="la-dialog-message">
+      Delivered creations are eligible for return within 7 days of delivery. Once reviewed, our concierge will coordinate insured pickup.
+    </p>
+    @if (returnDialogError()) {
+      <div class="feedback-banner error" role="alert">{{ returnDialogError() }}</div>
+    }
+    <div class="dialog-field">
+      <label for="cust-return-reason" class="dialog-field-label">Return Reason *</label>
+      <textarea
+        id="cust-return-reason"
+        rows="3"
+        [ngModel]="returnReason()"
+        (ngModelChange)="returnReason.set($event)"
+        placeholder="e.g., Ring size adjustment needed / stone setting concern"
+        class="dialog-textarea"
+      ></textarea>
+    </div>
+    <div class="dialog-field">
+      <label for="cust-return-notes" class="dialog-field-label">Additional Notes (Optional)</label>
+      <textarea
+        id="cust-return-notes"
+        rows="2"
+        [ngModel]="returnNotes()"
+        (ngModelChange)="returnNotes.set($event)"
+        placeholder="Preferred pickup instructions or packaging details"
+        class="dialog-textarea"
+      ></textarea>
+    </div>
+    <div class="la-dialog-actions">
+      <button type="button" class="dialog-btn dialog-btn-cancel" (click)="closeReturnDialog()">
+        Keep Order
+      </button>
+      <button type="button" class="dialog-btn dialog-btn-primary" (click)="submitReturnRequest()">
+        Submit Return Request
+      </button>
+    </div>
+  </div>
+</dialog>

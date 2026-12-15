@@ -1,0 +1,83 @@
+.collection-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 1.75rem;
+}
+
+.vault-card {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 1.25rem;
+  padding: 1.35rem;
+  background: var(--c-beige-subtle);
+  border: 1px solid var(--c-beige);
+}
+
+.vault-thumb {
+  width: 120px;
+  height: 150px;
+  object-fit: cover;
+  border: 1px solid var(--c-beige);
+}
+
+.vault-title {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  color: var(--c-espresso);
+}
+
+.vault-meta {
+  font-size: 0.78rem;
+  color: var(--c-espresso-muted);
+  margin-top: 0.3rem;
+  line-height: 1.55;
+}
+
+.care-dossier-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.75rem;
+}
+
+.care-dossier-card {
+  padding: 1.35rem;
+  background: #ffffff;
+  border: 1px solid var(--c-beige);
+}
+
+.care-dossier-kicker {
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--c-gold-deep);
+  margin-bottom: 0.4rem;
+}
+
+.care-dossier-title {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  color: var(--c-espresso);
+  margin-bottom: 0.45rem;
+}
+
+.care-dossier-copy {
+  font-size: 0.82rem;
+  color: var(--c-espresso-muted);
+  line-height: 1.6;
+}
+
+@media (max-width: 900px) {
+  .collection-gallery,
+  .care-dossier-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .vault-card {
+    grid-template-columns: 1fr;
+  }
+}

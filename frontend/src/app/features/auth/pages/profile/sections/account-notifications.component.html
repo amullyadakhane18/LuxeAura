@@ -1,0 +1,85 @@
+<div class="sec-head">
+  <div>
+    <span class="sec-kicker">Communications</span>
+    <h2 class="sec-title">Notification Preferences</h2>
+    <p class="sec-subtitle">
+      Choose how Maison LuxeAura contacts you regarding insured deliveries, private viewings, and curations.
+    </p>
+  </div>
+</div>
+
+<div *ngIf="savedNotice()" class="inline-feedback success" role="status">
+  <span>{{ savedNotice() }}</span>
+</div>
+
+<form class="atelier-panel" [formGroup]="form" (ngSubmit)="savePreferences()">
+  <div class="notif-list">
+    <div class="notif-row">
+      <div>
+        <label class="notif-title" for="notif-orders">Order &amp; Shipment Updates</label>
+        <p class="notif-desc">
+          Receive order confirmations, armoured courier dispatch alerts, and delivery verification notices.
+        </p>
+      </div>
+      <input id="notif-orders" type="checkbox" switch class="la-switch" formControlName="orderUpdates" />
+    </div>
+
+    <div class="notif-row">
+      <div>
+        <label class="notif-title" for="notif-promo">Editorial &amp; Promotional Emails</label>
+        <p class="notif-desc">
+          Seasonal high-jewellery lookbooks, archive releases, and curated collection stories.
+        </p>
+      </div>
+      <input id="notif-promo" type="checkbox" switch class="la-switch" formControlName="promotionalEmails" />
+    </div>
+
+    <div class="notif-row">
+      <div>
+        <label class="notif-title" for="notif-salon">Private Salon Invitations</label>
+        <p class="notif-desc">
+          Invitations to private trunk shows and gemologist consultations in New Delhi, Mumbai, and Jaipur.
+        </p>
+      </div>
+      <input id="notif-salon" type="checkbox" switch class="la-switch" formControlName="salonInvitations" />
+    </div>
+
+    <div class="notif-row" style="flex-direction: column; align-items: stretch;">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;">
+        <div>
+          <label class="notif-title" for="notif-wa">WhatsApp Concierge Updates</label>
+          <p class="notif-desc">
+            Real-time dispatch and concierge updates via WhatsApp (requires explicit consent below).
+          </p>
+        </div>
+        <input
+          id="notif-wa"
+          type="checkbox"
+          switch
+          class="la-switch"
+          formControlName="whatsappNotifications"
+          [attr.disabled]="!form.get('whatsappConsentGiven')?.value ? true : null"
+        />
+      </div>
+
+      <div class="whatsapp-consent-box">
+        <label class="whatsapp-consent-label">
+          <input
+            type="checkbox"
+            formControlName="whatsappConsentGiven"
+            (change)="onWhatsappConsentChange()"
+          />
+          <span>
+            I explicitly consent to receive order and concierge notifications from LuxeAura on my registered mobile number via WhatsApp.
+          </span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions-row">
+    <button type="submit" class="la-btn la-btn-primary">
+      Save Preferences
+    </button>
+  </div>
+</form>

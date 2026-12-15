@@ -1,0 +1,70 @@
+<div class="sec-head">
+  <div>
+    <span class="sec-kicker">Personal Vault</span>
+    <h2 class="sec-title">My Jewellery Collection</h2>
+    <p class="sec-subtitle">
+      Your personal archive of acquired LuxeAura heirlooms, hallmark dossiers, and care guidance.
+    </p>
+  </div>
+</div>
+
+<div class="collection-gallery" *ngIf="ownedPieces().length > 0; else emptyCollection">
+  <article class="vault-card" *ngFor="let piece of ownedPieces()">
+    <img [src]="piece.item.image" [alt]="piece.item.title" class="vault-thumb" />
+    <div>
+      <span class="status-pill verified" style="margin-bottom: 0.5rem;">Acquired Heirloom</span>
+      <h3 class="vault-title">{{ piece.item.title }}</h3>
+      <div class="vault-meta">
+        <div>Acquired: {{ piece.purchaseDate | date: 'mediumDate' }}</div>
+        <div>Order #{{ piece.orderNumber }}</div>
+        <div *ngIf="piece.item.category">Category: {{ piece.item.category }}</div>
+        <div *ngIf="piece.item.certificateNumber">Certificate: {{ piece.item.certificateNumber }}</div>
+        <div *ngIf="piece.item.warrantyInfo">Warranty: {{ piece.item.warrantyInfo }}</div>
+      </div>
+    </div>
+  </article>
+</div>
+
+<ng-template #emptyCollection>
+  <div class="atelier-empty">
+    <svg class="atelier-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+      <polygon points="6 3 18 3 22 9 12 22 2 9 6 3" />
+      <line x1="2" y1="9" x2="22" y2="9" />
+      <polyline points="12 22 8 9 12 3 16 9 12 22" />
+    </svg>
+    <h3 class="atelier-empty-title">Your Personal Vault Awaits Its First Heirloom</h3>
+    <p class="atelier-empty-copy">
+      Purchased LuxeAura creations, BIS 916 hallmark records, and GIA/IGI certificate references will appear here automatically once your orders are recorded.
+    </p>
+    <a [routerLink]="['/collections']" class="la-btn la-btn-primary">
+      Explore Signature Collections
+    </a>
+  </div>
+</ng-template>
+
+<!-- Maison Care & Certification Dossier -->
+<div class="care-dossier-grid" aria-label="Maison Certification and Care Standards">
+  <div class="care-dossier-card">
+    <div class="care-dossier-kicker">Hallmarking</div>
+    <h3 class="care-dossier-title">BIS 916 & HUID</h3>
+    <p class="care-dossier-copy">
+      Every 22K & 18K gold creation carries a laser-etched Hallmark Unique Identification code for lifelong provenance verification.
+    </p>
+  </div>
+
+  <div class="care-dossier-card">
+    <div class="care-dossier-kicker">Gemology</div>
+    <h3 class="care-dossier-title">GIA & IGI Dossiers</h3>
+    <p class="care-dossier-copy">
+      Solitaires and fine diamonds are accompanied by independent laboratory grading certificates detailing cut, clarity, carat, and colour.
+    </p>
+  </div>
+
+  <div class="care-dossier-card">
+    <div class="care-dossier-kicker">Preservation</div>
+    <h3 class="care-dossier-title">Atelier Care & Polish</h3>
+    <p class="care-dossier-copy">
+      Store pieces separately in your velvet-lined LuxeAura coffret away from fragrances. Complimentary ultrasonic cleaning is offered at our salons.
+    </p>
+  </div>
+</div>
